@@ -66,8 +66,9 @@ for (const part of ['read', 'plot', 'scales', null]) {
                 assert.deepEqual(plain(g.x), [0, 10]); assert.equal(g.step.x, 1);
             }
             if (g.axisNames?.x === 'Temperature (°C)') {
-                assert.ok([2, 5, 10].includes(g.step.x));
+                assert.ok([2, 4].includes(g.step.x));
                 assert.deepEqual(plain(g.x), [0, g.step.x * 10]);
+                assert.ok(g.x[1] <= 40, `bottom axis ends at ${g.x[1]} °C`);
             }
             if (q.input === 'choice') {
                 assert.equal(q.options.length, 4);
@@ -199,6 +200,8 @@ test('scatter graphs: 500 seeds give every plot-scaled target a point a pupil ca
         assert.equal((g.y[1] - g.y[0]) / g.step.y, 10);
         assert.deepEqual(plain(g.x), [0, g.step.x * 10]);
         assert.deepEqual(plain(g.y), [0, g.step.y * 10]);
+        // Ice cream weather: ten squares of temperature never reach past 40 °C.
+        assert.ok(g.x[1] <= 40, `bottom axis ends at ${g.x[1]} °C`);
         // The target is a grid point strictly inside the axes, never on an edge.
         assert.equal(a % g.step.x, 0);
         assert.equal(b % g.step.y, 0);
@@ -207,6 +210,15 @@ test('scatter graphs: 500 seeds give every plot-scaled target a point a pupil ca
         // The solver reads the two numbers off the prompt and taps that point.
         assert.deepEqual((q.prompt.match(/\d+/g) || []).map(Number), [a, b]);
         assert.equal(q.widget.mark([a, b]).correct, true);
+
+        // Square-worth: the right answer is the step, offered once, and the four
+        // options stay different on either temperature scale (step 4 is 4, 20, 1, 5).
+        const worth = build({ type: 'square-worth', seed }), w = worth.model;
+        assert.ok(w.graph.x[1] <= 40, `bottom axis ends at ${w.graph.x[1]} °C`);
+        assert.equal(worth.options.length, 4);
+        assert.equal(new Set(worth.options.map(option => option.label)).size, 4);
+        assert.equal(worth.options.filter(option => option.correct).length, 1);
+        assert.equal(Number(worth.options.find(option => option.correct).label), w.graph.step[w.axis]);
     }
 });
 
