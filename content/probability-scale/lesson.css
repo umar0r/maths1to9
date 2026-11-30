@@ -223,7 +223,7 @@
 }
 .prob-try3-tick {
     position: absolute;
-    top: 50%;
+    top: 2.5rem;
     width: 28px;
     height: 28px;
     transform: translate(-50%, -50%);
@@ -234,7 +234,7 @@
 }
 .prob-try3-dot {
     position: absolute;
-    top: 50%;
+    top: 2.5rem;
     width: 12px;
     height: 12px;
     border-radius: 50%;
@@ -244,3 +244,1122 @@
     transition: background 0.15s;
 }
 .prob-try3-dot.is-correct { background: #16a34a; border-color: #15803d; }
+.prob-equation {
+    font-size: clamp(1.2rem, 4vw, 1.8rem);
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.prob-line {
+    padding: 1.5rem 1rem;
+    margin-block: 1rem;
+}
+
+.prob-track {
+    position: relative;
+    height: 6rem;
+}
+
+.prob-ticks {
+    position: absolute;
+    top: 2.5rem;
+    width: 100%;
+    border-top: 3px solid #64748b;
+}
+
+.prob-ticks span {
+    position: absolute;
+    padding-top: .7rem;
+    transform: translateX(-50%);
+    font-size: .75rem;
+}
+
+.prob-ticks span::before {
+    content: '';
+    position: absolute;
+    height: .5rem;
+    border-left: 1px solid;
+    top: 0;
+    left: 50%;
+}
+
+.prob-marker {
+    position: absolute;
+    top: calc(2.5rem + 1.5px);
+    transform: translate(-50%, -50%);
+    width: .85rem;
+    height: .85rem;
+    border-radius: 50%;
+    background: #126879;
+}
+
+.prob-hops-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2.5rem;
+}
+
+.prob-hops {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.prob-hop {
+    fill: none;
+    stroke-width: 2.5;
+    vector-effect: non-scaling-stroke;
+}
+
+.prob-hop--left {
+    stroke: #bb4826;
+}
+
+.prob-hop--right {
+    stroke: #087e65;
+}
+
+.prob-ticks .prob-zero {
+    color: #7c46c4;
+    font-size: 1.05rem;
+    font-weight: 900;
+}
+
+.prob-ticks .prob-zero::before {
+    height: .9rem;
+    border-left: 3px solid #7c46c4;
+    transform: translateX(-1px);
+}
+
+/* The dot and its number turn green when the pupil lands on the answer. */
+.prob-line--solved .prob-marker {
+    background: #1d9e75;
+}
+
+.prob-line--solved .prob-dot-value {
+    color: #1d9e75;
+}
+
+.prob-ticks .prob-no-label {
+    font-size: 0;
+}
+
+.prob-hop-count {
+    position: absolute;
+    top: -1.1rem;
+    transform: translateX(-50%);
+    color: #087e65;
+    font-size: .9rem;
+    font-weight: 800;
+}
+
+.prob-hop-count--left {
+    color: #bb4826;
+}
+
+.prob-dot-value {
+    position: absolute;
+    top: 4.6rem;
+    transform: translateX(-50%);
+    color: #126879;
+    font-size: .9rem;
+    font-weight: 800;
+}
+
+.prob-slider {
+    display: block;
+    margin-block: 1rem;
+}
+
+.prob-slider input {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    accent-color: #126879;
+    touch-action: pan-y;
+}
+
+@media (max-width: 600px) {
+    .prob-ticks span { font-size: .65rem; }
+    .prob-ticks .prob-small-tick { font-size: 0; }
+}
+
+.prob-drag-hint {
+    margin-bottom: 0;
+    color: #175ca1;
+}
+
+.prob-line--movable {
+    cursor: grab;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.prob-line--movable:active {
+    cursor: grabbing;
+}
+
+.prob-line--movable .prob-marker {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.prob-answer-control[aria-disabled="false"] {
+    cursor: pointer;
+    touch-action: pan-y;
+}
+
+.prob-answer-control:focus-visible {
+    outline: 2px solid #175ca1;
+    border-radius: .5rem;
+}
+
+.prob-answer-widget--thermometer .nn-thermometer {
+    max-width: 46rem;
+    margin-inline: auto;
+}
+
+.prob-answer-widget--thermometer .nn-side-level-label {
+    font-size: 1.6rem;
+    font-weight: 800;
+    text-anchor: middle;
+}
+
+@media (max-width: 600px) {
+    .prob-answer-widget--thermometer .nn-side-level-label {
+        font-size: 2.4rem;
+    }
+}
+
+.prob-answer-widget--thermometer .nn-thermometer[aria-disabled="false"] {
+    cursor: grab;
+    touch-action: none;
+}
+
+/* The sign grid on Try it, drawn like the Place value table: thin grey
+   lines, a rounded edge and a dark grey top row and first column. */
+.nn-sign-grid {
+    display: grid;
+    grid-template-columns: 3.5rem 5rem 5rem;
+    grid-template-rows: 3.25rem 5rem 5rem;
+    gap: 2px;
+    width: fit-content;
+    margin: 1.25rem auto;
+    padding: 2px;
+    border-radius: 8px;
+    background: #cbd5e1;
+    font-size: 1.8rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.nn-sign-grid > * {
+    display: grid;
+    place-items: center;
+}
+
+/* The top row and first column: dark grey, like the sign machine. */
+.nn-sign-grid .nn-grid-label {
+    background: #3c4a63;
+    color: #fff;
+}
+
+.nn-sign-grid .nn-grid-label:first-child { border-top-left-radius: 6px; }
+.nn-sign-grid .nn-grid-label:nth-child(3) { border-top-right-radius: 6px; }
+.nn-sign-grid > :nth-last-child(3) { border-bottom-left-radius: 6px; }
+.nn-sign-grid > :last-child { border-bottom-right-radius: 6px; }
+
+/* The question takes focus for screen readers; it isn't something to tap. */
+.question-prompt:focus {
+    outline: none;
+}
+
+.nn-grid-cell {
+    height: 100%;
+    background: #f8fafc;
+    color: #94a3b8;
+}
+
+.nn-grid-cell[role="button"] { cursor: pointer; }
+
+.nn-grid-plus { color: var(--nn-positive, #087e65); }
+.nn-grid-minus { color: var(--nn-negative, #bb4826); }
+
+/* The square just tapped, marked like the Place value table. */
+.nn-grid-last {
+    background: #ecfeff;
+    box-shadow: inset 0 0 0 2px #155e75;
+}
+
+.nn-learn .nn-grid-sum {
+    font-size: 1.4rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+/* Learn visuals are scoped so the question sections keep their existing style. */
+.nn-learn {
+    --nn-negative: #bb4826;
+    --nn-positive: #087e65;
+    --nn-blue: #287fd1;
+}
+
+.nn-learn p {
+    line-height: 1.65;
+}
+
+/* The heading takes focus for screen readers; it isn't something to tap. */
+.nn-learn [data-screen-heading]:focus {
+    outline: none;
+}
+
+.nn-learn .nn-instruction {
+    color: #175ca1;
+}
+
+.nn-learn .nn-sum {
+    font-size: clamp(1.7rem, 5vw, 2.5rem);
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.nn-number-line {
+    width: 100%;
+    margin-block: 1.5rem;
+}
+
+.nn-awaiting-tap {
+    border-radius: .75rem;
+    background: #287fd10a;
+    box-shadow: inset 0 0 0 2px #287fd155;
+}
+
+.nn-number-line svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+}
+
+.nn-number-line text {
+    text-anchor: middle;
+    font-family: inherit;
+    font-size: 24px;
+    fill: currentColor;
+}
+
+.nn-number-line .nn-end-label {
+    fill: #65655f;
+    font-size: 11px;
+}
+
+/* Small enough for all 21 numbers to fit on one row. */
+.nn-number-line .nn-value {
+    font-size: 12px;
+}
+
+.nn-number-line .nn-hop-count {
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.nn-number-line .nn-negative {
+    color: var(--nn-negative);
+}
+
+.nn-number-line .nn-positive {
+    color: var(--nn-positive);
+}
+
+.nn-number-line .nn-axis {
+    stroke: #898981;
+    stroke-width: 1.5;
+}
+
+.nn-number-line .nn-tick {
+    stroke: currentColor;
+    stroke-width: 1;
+}
+
+.nn-number-line .nn-value.nn-zero,
+.nn-thermometer .nn-scale.nn-zero {
+    color: #7c46c4;
+}
+
+.nn-number-line .nn-zero {
+    font-weight: 900;
+    stroke-width: 2.5;
+}
+
+.nn-number-line .nn-hop {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+}
+
+.nn-number-line .nn-dot {
+    fill: var(--nn-blue);
+    stroke: white;
+    stroke-width: 2;
+}
+
+.nn-number-line .nn-start-dot {
+    fill: #898981;
+}
+
+/* The upright thermometer on the first two Learn screens. */
+.nn-thermometer {
+    display: flex;
+    justify-content: center;
+    margin-block: 1rem;
+}
+
+.nn-thermometer svg {
+    display: block;
+    width: 160px;
+    height: auto;
+    overflow: visible;
+}
+
+.nn-thermometer.nn-side svg {
+    width: 100%;
+}
+
+.nn-thermometer.nn-side .nn-scale {
+    text-anchor: middle;
+}
+
+.nn-thermometer .nn-tube {
+    fill: white;
+    stroke: #898981;
+    stroke-width: 2;
+}
+
+.nn-thermometer .nn-bulb {
+    fill: #d6452f;
+    stroke: #898981;
+    stroke-width: 2;
+}
+
+.nn-thermometer .nn-mercury {
+    fill: #d6452f;
+}
+
+.nn-thermometer .nn-tick {
+    stroke: #898981;
+}
+
+.nn-thermometer .nn-level {
+    stroke: #1f2a44;
+    stroke-width: 3;
+}
+
+.nn-thermometer text {
+    font-family: inherit;
+    fill: currentColor;
+}
+
+.nn-thermometer .nn-scale {
+    font-size: 12px;
+}
+
+.nn-thermometer .nn-negative {
+    color: var(--nn-negative);
+}
+
+.nn-thermometer .nn-positive {
+    color: var(--nn-positive);
+}
+
+.nn-thermometer .nn-zero {
+    font-weight: 900;
+}
+
+.nn-thermometer .nn-level-label {
+    font-size: 13px;
+    font-weight: 800;
+    text-anchor: end;
+    color: #1f2a44;
+}
+
+.nn-explore {
+    touch-action: none;
+    cursor: grab;
+}
+
+.nn-explore:active {
+    cursor: grabbing;
+}
+
+.nn-learn [role="button"] {
+    cursor: pointer;
+}
+
+.nn-learn [tabindex="0"]:focus-visible {
+    outline: 3px solid var(--nn-blue);
+    outline-offset: 5px;
+    border-radius: 5px;
+}
+
+.nn-learn .nn-caption {
+    text-align: center;
+    font-weight: 800;
+}
+
+.nn-box-sum {
+    display: block;
+    margin-top: .25rem;
+    font-size: clamp(1rem, 4.1vw, 1.3rem);
+    font-weight: 900;
+}
+
+/* Inside a feedback box the working is smaller, to match the 14px feedback. */
+.question-feedback .nn-box-sum {
+    font-size: 1rem;
+}
+
+.question-feedback .nn-box-sum:first-child {
+    margin-top: 0;
+}
+
+.nn-read-sum {
+    display: grid;
+    grid-template-columns: auto 1fr 1.7fr;
+    gap: .4rem;
+    max-width: 400px;
+    margin: 2.5rem auto 1rem;
+    padding-bottom: 3.5rem;
+    font-size: clamp(2.5rem, 9vw, 4rem);
+    font-weight: 900;
+    align-items: start;
+}
+
+.nn-part {
+    position: relative;
+    text-align: center;
+    border: 2px solid transparent;
+    border-radius: .5rem;
+    color: #175ca1;
+    min-height: 54px;
+}
+
+.nn-part.nn-negative {
+    color: var(--nn-negative);
+}
+
+.nn-part.nn-selected {
+    border-color: currentColor;
+}
+
+.nn-part small {
+    position: absolute;
+    top: calc(100% + 1rem);
+    left: 0;
+    width: 100%;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.nn-part.nn-selected::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    height: .9rem;
+    border-left: 2px solid currentColor;
+}
+
+.nn-learn .nn-fee-sum {
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.nn-statement {
+    max-width: 360px;
+    margin: 1.25rem 0;
+    padding: .9rem 1.1rem;
+    border: 2px solid #c9d5e6;
+    border-radius: .8rem;
+    font-weight: 700;
+}
+
+.nn-statement-title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .6rem;
+    color: #175ca1;
+    font-weight: 800;
+}
+
+.nn-statement-title svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+}
+
+.nn-statement-row {
+    display: flex;
+    justify-content: space-between;
+    padding: .45rem .5rem;
+}
+
+.nn-statement .nn-fee {
+    border: 2px dashed var(--nn-negative);
+    border-radius: .5rem;
+    color: var(--nn-negative);
+}
+
+.nn-statement .nn-fee-removed {
+    border-color: transparent;
+    opacity: .55;
+    text-decoration: line-through;
+}
+
+.nn-statement-total {
+    margin-top: .4rem;
+    border-top: 2px solid #c9d5e6;
+    font-weight: 900;
+}
+
+.nn-pattern {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) auto;
+    grid-auto-rows: minmax(3rem, auto);
+    align-items: center;
+    justify-content: center;
+    column-gap: .5rem;
+    margin: 1.5rem auto;
+}
+
+.nn-pattern .nn-pattern-card {
+    --nn-pattern-card-glow: 0 0 0 3px rgb(37 99 235 / .22), 0 0 10px 2px rgb(37 99 235 / .35);
+    grid-column: 2;
+    width: 2.2em;
+    min-height: 44px;
+    padding-inline: 0;
+    font-size: 1.5rem;
+    font-weight: 800;
+    box-shadow: 0 5px 0 var(--primary-dark), var(--nn-pattern-card-glow);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+@media (hover: hover) {
+    .nn-pattern .nn-pattern-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 7px 0 var(--primary-dark), var(--nn-pattern-card-glow);
+    }
+}
+
+.nn-pattern .nn-pattern-card:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--primary-dark), var(--nn-pattern-card-glow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nn-pattern .nn-pattern-card {
+        transition: none;
+    }
+}
+
+.nn-pattern-row {
+    display: grid;
+    grid-column: 1;
+    grid-template-columns: 4.9em 1.8em 2.3em;
+    padding: .25rem .4rem;
+    font-weight: 900;
+    font-size: clamp(1.05rem, 5vw, 2rem);
+    white-space: nowrap;
+}
+
+.nn-pattern-row small {
+    font-size: .7em;
+    color: var(--nn-positive);
+    align-self: center;
+}
+
+.nn-pattern-row.nn-highlight {
+    background: #fbefdb;
+}
+
+.nn-transform {
+    display: flex;
+    align-items: center;
+    gap: .3em;
+}
+
+.nn-transform-signs {
+    display: inline-grid;
+    width: 2.1em;
+    position: relative;
+    border-radius: .3rem;
+    background: #fbefdb;
+    text-align: center;
+}
+
+.nn-transform-signs > span {
+    grid-area: 1 / 1;
+}
+
+.nn-transform-signs .nn-after {
+    visibility: hidden;
+}
+
+.nn-transform-signs.nn-changed .nn-before {
+    opacity: 0;
+    animation: nn-fade-out .35s;
+}
+
+.nn-transform-signs.nn-changed .nn-after {
+    visibility: visible;
+    animation: nn-fade-in .35s;
+}
+
+.nn-gone {
+    visibility: hidden;
+}
+@keyframes nn-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes nn-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nn-transform-signs.nn-changed > span {
+        animation: none;
+    }
+}
+
+@media (max-width: 600px) {
+    /* Reach across the card's 20 px padding without changing shared layout. */
+    .nn-number-line {
+        width: calc(100% + 40px);
+        margin-inline: -20px;
+    }
+
+    .nn-number-line text {
+        font-size: 30px;
+    }
+
+    .nn-number-line .nn-end-label {
+        font-size: 16px;
+    }
+
+    .nn-number-line .nn-value {
+        font-size: 19px;
+    }
+
+    .nn-number-line .nn-hop-count {
+        font-size: 26px;
+    }
+
+    .nn-thermometer.nn-side .nn-scale {
+        font-size: 19px;
+    }
+
+}
+
+.nn-reveal .nn-reveal__equation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .25em;
+    margin: 1.25rem 0 1rem;
+    font-size: clamp(1.8rem, 7vw, 2.25rem);
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.nn-reveal__slot {
+    display: grid;
+    min-width: 1.6em;
+    height: 1.6em;
+    place-items: center;
+    border: 2px dashed var(--border-dark);
+    border-radius: .35em;
+}
+
+.nn-reveal__slot.is-filled {
+    border: 2px solid var(--primary);
+    background: var(--primary-light);
+}
+
+.nn-reveal__equation .is-revealed { color: var(--nn-positive); }
+
+.nn-reveal__cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .7rem;
+    max-width: 16rem;
+    margin: 0 auto 1.25rem;
+}
+
+.lesson-section .nn-reveal__cards[role="group"] > .button {
+    min-height: 56px;
+    padding: .5rem;
+    font-size: 1.45rem;
+}
+
+.lesson-section .nn-reveal__cards[role="group"] > .button.is-used:not(.is-selected) {
+    background: var(--background-deep);
+    color: var(--text-muted);
+}
+
+.lesson-section .nn-reveal__cards[role="group"] > .button.is-selected:hover {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border-color: var(--primary);
+    box-shadow: 0 3px 0 var(--primary);
+}
+
+.lesson-section .nn-reveal__cards[role="group"] > .button:disabled { opacity: 1; }
+
+@media (hover: none) {
+    .lesson-section .nn-reveal__cards[role="group"] > .button:not(.is-used):hover {
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border-dark);
+        box-shadow: 0 3px 0 var(--border-dark);
+        transform: none;
+    }
+}
+
+/* Try it: the sign machine. Two punch cards sit in the machine; tapping
+   one flips its sign, and the answer rides out along the belt to the tray. */
+.nn-machine {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    margin: 1.5rem 0;
+    font-size: clamp(2rem, 8vw, 3.2rem);
+    font-weight: 800;
+}
+
+.nn-machine__body {
+    position: relative;
+    z-index: 1;
+    padding: .35em .45em .45em;
+    border-radius: .3em;
+    background: #3c4a63;
+    box-shadow: inset 0 -.18em 0 rgb(0 0 0 / .25);
+}
+
+.nn-machine__lights {
+    display: flex;
+    justify-content: center;
+    gap: .2em;
+    margin-bottom: .25em;
+}
+
+.nn-machine__lights span {
+    width: .22em;
+    height: .22em;
+    border-radius: 50%;
+    background: #6b7a94;
+}
+
+.nn-machine.is-running .nn-machine__lights span {
+    background: #ffd166;
+    animation: nn-light 1s ease-in-out infinite;
+}
+
+.nn-machine.is-running .nn-machine__lights span:nth-child(2) { animation-delay: .2s; }
+.nn-machine.is-running .nn-machine__lights span:nth-child(3) { animation-delay: .4s; }
+
+.nn-machine__front {
+    display: flex;
+    align-items: center;
+    gap: .2em;
+    color: #fff;
+}
+
+/* A blue punch card: a row of punched holes along the top, the sign below. */
+.nn-punch-card {
+    position: relative;
+    width: 1.5em;
+    height: 1.75em;
+    padding-top: .3em;
+    color: #fff;
+    font: inherit;
+    border: 0;
+    border-radius: .2em;
+    background: var(--primary);
+    box-shadow: 0 .1em 0 var(--primary-dark);
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.nn-punch-card::before {
+    position: absolute;
+    top: .18em;
+    left: 50%;
+    width: 1em;
+    height: .14em;
+    background-image: radial-gradient(circle, #3c4a63 .045em, transparent .055em);
+    background-size: .2em .14em;
+    content: "";
+    transform: translateX(-50%);
+}
+
+.nn-punch-card:hover { background: #3d7af0; }
+.nn-punch-card:focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
+.nn-punch-card.is-flipping { animation: nn-flip .35s ease-in-out; }
+
+.nn-machine__belt {
+    position: relative;
+    flex: 0 1 4.5em;
+    min-width: 2.5em;
+    height: .7em;
+    margin: 0 -.1em .35em;
+    border-block: .12em solid #3c4a63;
+    background: repeating-linear-gradient(90deg, #8a97ad 0 .3em, #c5cedb .3em .6em);
+    background-size: .6em 100%;
+}
+
+.nn-machine.is-running .nn-machine__belt { animation: nn-belt .6s linear infinite; }
+
+.nn-machine__token {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    display: grid;
+    width: 1em;
+    height: 1em;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 1px 3px rgb(0 0 0 / .3);
+    font-size: .8em;
+    opacity: 0;
+}
+
+.nn-machine__token[hidden] { display: none; }
+.nn-machine__token.is-moving { animation: nn-token .7s ease-in forwards; }
+
+/* The answer sits white on the dark grey tray, like the machine. */
+.nn-machine__tray {
+    display: grid;
+    width: 1.6em;
+    height: 1.6em;
+    place-items: center;
+    border-radius: 0 0 .3em .3em;
+    background: #3c4a63;
+    color: #fff;
+}
+
+.nn-machine__tray.is-moving { animation: nn-tray .9s ease-out; }
+
+@keyframes nn-flip {
+    50% { transform: scaleX(0); }
+}
+
+@keyframes nn-belt { to { background-position: .6em 0; } }
+@keyframes nn-light { 50% { opacity: .35; } }
+
+@keyframes nn-token {
+    0% { left: 0; opacity: 1; }
+    90% { opacity: 1; }
+    100% { left: calc(100% - 1em); opacity: 0; }
+}
+
+@keyframes nn-tray {
+    0%, 70% { color: transparent; }
+    85% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nn-machine.is-running .nn-machine__belt,
+    .nn-machine.is-running .nn-machine__lights span,
+    .nn-punch-card.is-flipping,
+    .nn-machine__token.is-moving,
+    .nn-machine__tray.is-moving {
+        animation: none;
+    }
+}
+
+/* Try it: the four sign rules in pastel boxes. */
+.nn-sign-rules {
+    display: grid;
+    gap: .6rem;
+    max-width: 24rem;
+    margin: 1.25rem auto;
+    padding: 0;
+    list-style: none;
+    user-select: none;
+}
+
+.nn-sign-rule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35em;
+    font-size: clamp(1.5rem, 7vw, 2rem);
+    font-weight: 700;
+}
+
+/* A given sign: a light box the same size as a blue punch card. */
+.nn-sign-symbol,
+.nn-sign-gap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 1.5em;
+    height: 1.75em;
+    border-radius: .2em;
+}
+
+.nn-sign-symbol--plus { background: #f0f9f5; color: var(--nn-positive); }
+.nn-sign-symbol--minus { background: #fdf3ed; color: var(--nn-negative); }
+
+/* The dashed gap a blue card is dragged into. */
+.nn-sign-gap {
+    border: 2px dashed #b8c2d3;
+    background: #fff;
+}
+
+.nn-sign-gap.is-over {
+    border-color: var(--primary);
+    background: #f2f6ff;
+}
+
+.nn-sign-gap.is-wrong { animation: nn-shake .35s ease-in-out; }
+
+.nn-sign-placed {
+    display: inline-block;
+    box-sizing: border-box;
+    text-align: center;
+    cursor: default;
+    animation: nn-pop .25s ease-out;
+}
+
+.nn-sign-tray {
+    display: flex;
+    justify-content: center;
+    gap: .5em;
+    margin: 1.5rem auto .5rem;
+    font-size: clamp(1.5rem, 7vw, 2rem);
+    font-weight: 700;
+}
+
+.nn-sign-tray[hidden] { display: none; }
+
+.nn-sign-card {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.nn-sign-card.is-dragging {
+    z-index: 5;
+    cursor: grabbing;
+    box-shadow: 0 .1em 0 var(--primary-dark), 0 .3em .8em rgb(30 41 59 / .2);
+}
+
+/* The words page: smaller text, so each line fits on a phone. */
+.nn-sign-rules--words .nn-sign-rule {
+    font-size: clamp(.9rem, 4.2vw, 1.25rem);
+}
+
+.nn-sign-rules--words .nn-sign-rule { gap: .3em; }
+
+.nn-sign-word {
+    padding: .35em .6em;
+    border-radius: .5rem;
+}
+
+.nn-sign-word--positive { background: #f0f9f5; color: var(--nn-positive); }
+.nn-sign-word--negative { background: #fdf3ed; color: var(--nn-negative); }
+
+@media (max-width: 600px) {
+    .nn-sign-word { padding: .35em .45em; }
+}
+
+@keyframes nn-shake {
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}
+
+@keyframes nn-pop {
+    from { transform: scale(.85); opacity: .4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nn-sign-gap.is-wrong,
+    .nn-sign-placed { animation: none; }
+}
+
+/* Learn's worked examples: the hops draw in one after another, then the
+   count and the landing dot appear. Shown finished for reduced motion. */
+.nn-drawn .nn-hop {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: nn-draw-hop .22s ease-out forwards;
+    animation-delay: calc(.3s + var(--hop) * .2s);
+}
+
+.nn-drawn .nn-hop-count,
+.nn-drawn .nn-end,
+.nn-drawn .nn-dot {
+    opacity: 0;
+    animation: nn-appear .25s ease-out forwards;
+    animation-delay: calc(.3s + var(--hop) * .2s);
+}
+
+@keyframes nn-draw-hop {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes nn-appear {
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nn-drawn .nn-hop,
+    .nn-drawn .nn-hop-count,
+    .nn-drawn .nn-end,
+    .nn-drawn .nn-dot {
+        animation: none;
+        stroke-dashoffset: 0;
+        opacity: 1;
+    }
+}
+
+/* Worked examples: a plain black line, with only the start, the end and 0
+   in colour. */
+.nn-drawn .nn-tick,
+.nn-drawn .nn-value:not(.nn-zero) {
+    color: #1f2937;
+}
+
+.nn-drawn .nn-value.nn-key {
+    color: var(--nn-blue);
+    font-weight: 800;
+}
+
+.prob-learned { display: grid; gap: .9rem; margin: 1.25rem 0 0; padding-left: 1.25rem; line-height: 1.5; }
+.pv-notes { position: relative; }
+.pv-notes__labels { display: grid; gap: .9rem; width: fit-content; margin-top: 2.25rem; }
+.pv-notes__labels span { font-size: 1rem; }
+.pv-notes__arrows { position: absolute; inset: 0; overflow: visible; pointer-events: none; fill: none; stroke: #334155; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pv-shift .pv-number-chart, .pv-notes .pv-number-chart { flex-wrap: nowrap; }
+
+.prob-brackets { position: absolute; top: 0; left: 0; width: 100%; height: 2.5rem; pointer-events: none; }
+.prob-bracket { position: absolute; top: 0; font-size: .75rem; font-weight: 700; color: #64748b; transform: translateX(-50%); }
+.prob-bracket--left { left: 25%; }
+.prob-bracket--right { left: 75%; }
+.prob-marker { position: absolute; top: calc(2.5rem + 1.5px); transform: translate(-50%, -50%); width: .85rem; height: .85rem; border-radius: 50%; background: #2563eb; border: 1px solid #1e40af; }
+.prob-dot-value { position: absolute; top: 4.6rem; transform: translateX(-50%); color: #1e40af; font-size: .9rem; font-weight: 800; }
+.prob-words { position: absolute; top: 6.2rem; width: 100%; }
+.prob-words span { position: absolute; transform: translateX(-50%); font-size: .75rem; font-weight: 700; color: #334155; white-space: nowrap; }
+.prob-ticks--extra { position: absolute; width: 100%; border-top: 0; }
+.prob-frac-inline { display: inline-block; }

@@ -616,13 +616,17 @@
                 const scaleHost = document.createElement('div');
                 P.drawScale(scaleHost, { steps: 10, labels: 'ends' });
                 body.append(scaleHost);
-                const container = scaleHost.querySelector('.prob-scale');
-                const inner = container.querySelector('.prob-scale__inner');
-                const lineWrap = inner.querySelector('.prob-scale__line-wrap');
-
+                const line = scaleHost.querySelector('.prob-line');
+                const track = line.querySelector('.prob-track');
+                track.style.position = 'relative';
                 const overlay = document.createElement('div');
                 overlay.className = 'prob-try3-overlay';
-                lineWrap.append(overlay);
+                overlay.style.position = 'absolute';
+                overlay.style.top = '0';
+                overlay.style.left = '0';
+                overlay.style.width = '100%';
+                overlay.style.height = '100%';
+                track.append(overlay);
 
                 const dot = document.createElement('span');
                 dot.className = 'prob-try3-dot';

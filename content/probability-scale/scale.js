@@ -72,194 +72,159 @@
         const dots = Array.isArray(options.dots) ? options.dots : [];
         const notes = Array.isArray(options.notes) ? options.notes : [];
 
-        const container = document.createElement('div');
-        container.className = 'prob-scale';
-        host.append(container);
+        const line = document.createElement('div');
+        line.className = 'prob-line';
+        line.setAttribute('role', 'img');
+        host.append(line);
 
-        const inner = document.createElement('div');
-        inner.className = 'prob-scale__inner';
-        container.append(inner);
+        const track = document.createElement('div');
+        track.className = 'prob-track';
+        line.append(track);
 
-        const noteLabels = [];
-        const noteTargets = [];
-        if (notes.length) {
-            const notesRow = document.createElement('div');
-            notesRow.className = 'prob-scale__notes-row prob-scale__notes-row--flex';
-            inner.append(notesRow);
-            notes.forEach((note, idx) => {
-                const label = document.createElement('span');
-                label.className = 'prob-scale__note';
-                label.textContent = (typeof note === 'string') ? note : note.text;
-                if (idx === 1 && notes.length > 1) label.style.marginLeft = 'auto';
-                notesRow.append(label);
-                noteLabels.push(label);
-            });
+        // brackets above
+        if (stretches) {
+            const bracketLayer = document.createElement('div');
+            bracketLayer.className = 'prob-brackets';
+            track.append(bracketLayer);
+            const left = document.createElement('span');
+            left.className = 'prob-bracket prob-bracket--left';
+            left.textContent = 'Unlikely';
+            bracketLayer.append(left);
+            const right = document.createElement('span');
+            right.className = 'prob-bracket prob-bracket--right';
+            right.textContent = 'Likely';
+            bracketLayer.append(right);
         }
+
+        // ticks container (first label row)
+        const ticks = document.createElement('div');
+        ticks.className = 'prob-ticks';
+        track.append(ticks);
 
         const halfIndex = steps % 2 === 0 ? steps / 2 : -1;
 
-        if (stretches) {
-            const row = makeRow(inner, 'prob-scale__stretch-row');
-            posSpan(row, 'Unlikely', 25, 'prob-scale__stretch-label');
-            posSpan(row, 'Likely', 75, 'prob-scale__stretch-label');
+        function tickLabel(rowKind, i) {
+            return formatLabel(rowKind, i, steps);
         }
 
-        if (dots.length) {
-            const row = makeRow(inner, 'prob-scale__dotletters-row');
-            dots.forEach((dot, idx) => {
-                const letter = dot.label || String.fromCharCode(65 + idx);
-                const percent = dot.value * 100;
-                posSpan(row, letter, percent, 'prob-scale__dot-letter');
-            });
-        }
-
-        const svgNs = 'http://www.w3.org/2000/svg';
-        const VB = 1000;
-        const svg = document.createElementNS(svgNs, 'svg');
-        svg.setAttribute('class', 'prob-scale__svg');
-        svg.setAttribute('viewBox', `0 0 ${VB} 60`);
-        svg.setAttribute('preserveAspectRatio', 'none');
-        const lineWrap = document.createElement('div');
-        lineWrap.className = 'prob-scale__line-wrap';
-        inner.append(lineWrap);
-        lineWrap.append(svg);
-
-        const axisY = 30;
-        const coord = i => (i / steps) * VB;
-
-        if (stretches) {
-            const mid = coord(steps / 2);
-            const gap = 6;
-            const leftStart = coord(0);
-            const leftEnd = mid - gap;
-            const rightStart = mid + gap;
-            const rightEnd = coord(steps);
-            const bracketTop = axisY - 12;
-            const bracketBottom = axisY - 4;
-            const leftPath = `M ${leftStart} ${bracketTop} H ${leftEnd} M ${leftStart} ${bracketTop} V ${bracketBottom} M ${leftEnd} ${bracketTop} V ${bracketBottom}`;
-            const rightPath = `M ${rightStart} ${bracketTop} H ${rightEnd} M ${rightStart} ${bracketTop} V ${bracketBottom} M ${rightEnd} ${bracketTop} V ${bracketBottom}`;
-            const p1 = document.createElementNS(svgNs, 'path');
-            p1.setAttribute('d', leftPath); p1.setAttribute('class', 'prob-scale__stretch-line'); p1.setAttribute('vector-effect', 'non-scaling-stroke'); svg.append(p1);
-            const p2 = document.createElementNS(svgNs, 'path');
-            p2.setAttribute('d', rightPath); p2.setAttribute('class', 'prob-scale__stretch-line'); p2.setAttribute('vector-effect', 'non-scaling-stroke'); svg.append(p2);
-        }
-
-        const axis = document.createElementNS(svgNs, 'path');
-        axis.setAttribute('d', `M 0 ${axisY} H ${VB}`);
-        axis.setAttribute('class', 'prob-scale__axis');
-        axis.setAttribute('vector-effect', 'non-scaling-stroke');
-        svg.append(axis);
-
+        // first label row ticks
         for (let i = 0; i <= steps; i++) {
-            const isHalf = (i === halfIndex);
-            const isEnd = (i === 0 || i === steps);
-            let reach = 5;
-            if (isEnd) reach = 8;
-            if (isHalf && words) reach = 11;
-            const tickEl = document.createElementNS(svgNs, 'path');
-            tickEl.setAttribute('d', `M ${coord(i)} ${axisY - reach} V ${axisY + reach}`);
-            tickEl.setAttribute('class', 'prob-scale__tick' + (isHalf && words ? ' prob-scale__tick--half' : ''));
-            tickEl.setAttribute('vector-effect', 'non-scaling-stroke');
-            svg.append(tickEl);
+            const tick = document.createElement('span');
+            tick.style.left = `${(i / steps) * 100}%`;
+            const t = tickLabel(labelRows[0] || 'ends', i);
+            if (labelRows[0] === 'fractions' && t.includes('/') && t !== '0' && t !== '1') {
+                const parts = t.split('/');
+                const frac = document.createElement('span');
+                frac.className = 'prob-frac-inline';
+                frac.innerHTML = fractionHtml(parts[0], parts[1]);
+                tick.append(frac);
+            } else {
+                tick.textContent = t;
+            }
+            if (i === halfIndex && words) tick.classList.add('prob-zero');
+            ticks.append(tick);
         }
 
-        if (dots.length) {
-            const dotsLayer = document.createElement('div');
-            dotsLayer.className = 'prob-scale__dots-layer';
-            lineWrap.append(dotsLayer);
-            dots.forEach(dot => {
-                const span = document.createElement('span');
-                span.className = 'prob-scale__dot';
-                span.style.left = (dot.value * 100) + '%';
-                dotsLayer.append(span);
-            });
-        }
-
-        labelRows.forEach(rowKind => {
-            const row = makeRow(inner, 'prob-scale__labels-row');
+        // extra label rows
+        labelRows.slice(1).forEach((rowKind, ridx) => {
+            const row = document.createElement('div');
+            row.className = 'prob-ticks prob-ticks--extra';
+            row.style.top = `${2.5 + (ridx + 1) * 1.1}rem`;
+            track.append(row);
             for (let i = 0; i <= steps; i++) {
-                const text = formatLabel(rowKind, i, steps);
-                if (text === '') continue;
-                const percent = (i / steps) * 100;
-                if (rowKind === 'fractions' && text.includes('/') && text !== '0' && text !== '1') {
-                    const parts = text.split('/');
-                    const span = document.createElement('span');
-                    span.className = 'prob-scale__label prob-scale__label--frac';
-                    span.style.left = percent + '%';
-                    span.innerHTML = fractionHtml(parts[0], parts[1]);
-                    row.append(span);
+                const tick = document.createElement('span');
+                tick.style.left = `${(i / steps) * 100}%`;
+                const t = tickLabel(rowKind, i);
+                if (rowKind === 'fractions' && t.includes('/') && t !== '0' && t !== '1') {
+                    const parts = t.split('/');
+                    const frac = document.createElement('span');
+                    frac.className = 'prob-frac-inline';
+                    frac.innerHTML = fractionHtml(parts[0], parts[1]);
+                    tick.append(frac);
                 } else {
-                    posSpan(row, text, percent, 'prob-scale__label');
+                    tick.textContent = t;
                 }
+                row.append(tick);
             }
         });
 
+        // dots with letters
+        dots.forEach((dot, idx) => {
+            const letter = dot.label || String.fromCharCode(65 + idx);
+            const marker = document.createElement('span');
+            marker.className = 'prob-marker';
+            marker.style.left = `${dot.value * 100}%`;
+            track.append(marker);
+            const val = document.createElement('span');
+            val.className = 'prob-dot-value';
+            val.style.left = `${dot.value * 100}%`;
+            val.textContent = letter;
+            track.append(val);
+        });
+
+        // words row
         if (words) {
-            const row = makeRow(inner, 'prob-scale__words-row');
-            posSpan(row, 'Impossible', 0, 'prob-scale__word');
-            if (halfIndex >= 0) posSpan(row, 'Even chance', 50, 'prob-scale__word');
-            posSpan(row, 'Certain', 100, 'prob-scale__word');
+            const wrow = document.createElement('div');
+            wrow.className = 'prob-words';
+            const w0 = document.createElement('span'); w0.style.left = '0%'; w0.textContent = 'Impossible'; wrow.append(w0);
+            if (halfIndex >= 0) {
+                const w1 = document.createElement('span'); w1.style.left = '50%'; w1.textContent = 'Even chance'; wrow.append(w1);
+            }
+            const w2 = document.createElement('span'); w2.style.left = '100%'; w2.textContent = 'Certain'; wrow.append(w2);
+            track.append(wrow);
         }
 
+        // notes (arrowedChart style)
         if (notes.length) {
-            const targetsLayer = document.createElement('div');
-            targetsLayer.className = 'prob-scale__targets';
-            // targets sit on the line, inside lineWrap
-            const lw = inner.querySelector('.prob-scale__line-wrap');
-            (lw || inner).append(targetsLayer);
-
-            notes.forEach((note, idx) => {
-                if (typeof note === 'string') return;
-                const target = document.createElement('span');
-                target.className = 'prob-scale__target';
-                if (idx === 0) {
-                    target.style.left = '5%';
-                    target.style.top = '66.667%';
-                    target.style.transform = 'translate(-50%,-50%)';
-                } else {
-                    target.style.left = 'calc(30% + 10px)';
-                    target.style.top = 'calc(66.667% - 8px)';
-                    target.style.transform = 'none';
-                }
-                targetsLayer.append(target);
-                noteTargets.push(target);
+            const block = document.createElement('div');
+            block.className = 'pv-notes';
+            const labels = document.createElement('div');
+            labels.className = 'pv-notes__labels';
+            const noteTexts = notes.map(n => (typeof n === 'string' ? n : n.text));
+            const spans = noteTexts.map(t => {
+                const s = document.createElement('span');
+                s.textContent = t;
+                return labels.appendChild(s);
             });
-
-            const arrowsSvg = document.createElementNS(svgNs, 'svg');
-            arrowsSvg.setAttribute('class', 'prob-scale__arrows');
-            arrowsSvg.setAttribute('aria-hidden', 'true');
-            inner.append(arrowsSvg);
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('class', 'pv-notes__arrows');
+            svg.setAttribute('aria-hidden', 'true');
+            block.append(labels, svg);
+            // target anchors: store percentages
+            const targets = notes.map(n => (typeof n === 'string' ? 0 : (n.targetPercent || 0)));
+            host.append(block);
 
             function drawArrows() {
-                const cRect = inner.getBoundingClientRect();
-                arrowsSvg.setAttribute('width', cRect.width);
-                arrowsSvg.setAttribute('height', cRect.height);
-                arrowsSvg.replaceChildren();
-                noteLabels.forEach((label, i) => {
-                    const target = noteTargets[i];
-                    if (!target) return;
+                if (!block.isConnected) return;
+                const origin = block.getBoundingClientRect();
+                svg.setAttribute('width', origin.width);
+                svg.setAttribute('height', origin.height);
+                svg.replaceChildren();
+                // shift labels like arrowedChart
+                labels.style.marginLeft = '0px';
+                // simple: no shift
+                noteTexts.forEach((t, index) => {
+                    const label = spans[index];
+                    const targetPct = targets[index];
                     const lRect = label.getBoundingClientRect();
-                    const tRect = target.getBoundingClientRect();
-                    const sx = lRect.left + lRect.width / 2 - cRect.left;
-                    const sy = lRect.bottom - cRect.top;
-                    const tx = tRect.left + tRect.width / 2 - cRect.left;
-                    const ty = tRect.top + tRect.height / 2 - cRect.top;
-                    const path = document.createElementNS(svgNs, 'path');
-                    const cx = (sx + tx) / 2;
-                    const cy = (sy + ty) / 2 - 10;
-                    path.setAttribute('d', `M ${sx} ${sy} C ${cx} ${cy}, ${tx} ${ty + 6}, ${tx} ${ty}` +
-                        ` M ${tx - 5} ${ty - 6} L ${tx} ${ty} L ${tx + 5} ${ty - 6}`);
-                    path.setAttribute('class', 'prob-scale__note-arrow');
-                    path.setAttribute('vector-effect', 'non-scaling-stroke');
-                    arrowsSvg.append(path);
+                    const sx = lRect.right - origin.left + 8;
+                    const sy = lRect.top + lRect.height / 2 - origin.top;
+                    // target x from line position: need line rect
+                    const lineRect = line.getBoundingClientRect();
+                    const tx = lineRect.left + (targetPct / 100) * lineRect.width - origin.left;
+                    const ty = lineRect.top - origin.top + 10; // just below? adjust
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    path.setAttribute('d', `M ${sx} ${sy} C ${sx + (tx - sx) * 0.55} ${sy + 3}, ${tx + 2} ${sy - (sy - ty) * 0.35}, ${tx} ${ty}` +
+                        ` M ${tx - 6} ${ty + 9} L ${tx} ${ty} L ${tx + 6} ${ty + 8}`);
+                    svg.append(path);
                 });
             }
             const ro = new ResizeObserver(() => drawArrows());
-            ro.observe(inner);
+            ro.observe(block);
             requestAnimationFrame(drawArrows);
         }
 
-        return container;
+        return line;
     }
 
     // ---------- tap-scale widget ----------
@@ -271,12 +236,17 @@
                 const scaleHost = document.createElement('div');
                 drawScale(scaleHost, { steps: steps, labels: 'ends' });
                 host.append(scaleHost);
-                const container = scaleHost.querySelector('.prob-scale');
-                const inner = container.querySelector('.prob-scale__inner');
-                const lineWrap = inner.querySelector('.prob-scale__line-wrap');
+                const line = scaleHost.querySelector('.prob-line');
+                const track = line.querySelector('.prob-track');
+                track.style.position = 'relative';
                 const overlay = document.createElement('div');
                 overlay.className = 'prob-try3-overlay';
-                lineWrap.append(overlay);
+                overlay.style.position = 'absolute';
+                overlay.style.top = '0';
+                overlay.style.left = '0';
+                overlay.style.width = '100%';
+                overlay.style.height = '100%';
+                track.append(overlay);
                 const dot = document.createElement('span');
                 dot.className = 'prob-try3-dot';
                 overlay.append(dot);
