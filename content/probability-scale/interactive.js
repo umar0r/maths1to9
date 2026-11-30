@@ -344,7 +344,7 @@
                 });
                 return handle;
             },
-            allRightText: 'Yes. Something that can\'t happen is 0, an even chance is 1/2, and something that will happen is 1.',
+            allRightText: 'Yes. Something that can\'t happen is 0, an even chance is ' + P.fractionHtml(1, 2) + ', and something that will happen is 1.',
             isComplete(saved) { return saved.done === true; }
         },
         {
@@ -586,14 +586,14 @@
                     if (handle && handle.allCorrect()) {
                         saved.done = true;
                         saved.feedback = ts.allRightText;
-                        feedback.textContent = ts.allRightText;
+                        feedback.innerHTML = ts.allRightText;
                         feedback.className = engine.feedbackClassName('interactive', { correct: true, visible: true });
                         section.update(s => { s.slides[index] = saved; });
                         updateAction();
                     } else {
                         // show hint if present
                         if (saved.sortState && saved.sortState.hint) {
-                            feedback.textContent = saved.sortState.hint;
+                            feedback.innerHTML = saved.sortState.hint;
                             feedback.className = engine.feedbackClassName('interactive', { correct: false, visible: true });
                         }
                     }
@@ -602,10 +602,10 @@
                 handle = ts.setup(body, saved, onChange);
                 // restore feedback on render
                 if (saved.done) {
-                    feedback.textContent = ts.allRightText;
+                    feedback.innerHTML = ts.allRightText;
                     feedback.className = engine.feedbackClassName('interactive', { correct: true, visible: true });
                 } else if (saved.sortState && saved.sortState.hint) {
-                    feedback.textContent = saved.sortState.hint;
+                    feedback.innerHTML = saved.sortState.hint;
                     feedback.className = engine.feedbackClassName('interactive', { correct: false, visible: true });
                 }
                 handles.push(handle);
@@ -645,20 +645,20 @@
                             saved.locked = true;
                             dot.classList.add('is-correct');
                             saved.feedback = 'Yes. 7 steps of 0.1 from 0.';
-                            feedback.textContent = saved.feedback;
+                            feedback.innerHTML = saved.feedback;
                             feedback.className = engine.feedbackClassName('interactive', { correct: true, visible: true });
                             section.update(s => { s.slides[index] = saved; });
                             section.save();
                             updateAction();
                         } else if (val === 0.3) {
                             saved.feedback = 'That\'s 7 steps back from 1. Count 7 steps from 0 instead.';
-                            feedback.textContent = saved.feedback;
+                            feedback.innerHTML = saved.feedback;
                             feedback.className = engine.feedbackClassName('interactive', { correct: false, visible: true });
                             section.update(s => { s.slides[index] = saved; });
                             section.save();
                         } else {
                             saved.feedback = 'Each step is 0.1. Count 7 steps from 0.';
-                            feedback.textContent = saved.feedback;
+                            feedback.innerHTML = saved.feedback;
                             feedback.className = engine.feedbackClassName('interactive', { correct: false, visible: true });
                             section.update(s => { s.slides[index] = saved; });
                             section.save();
@@ -674,7 +674,7 @@
                     if (saved.locked) dot.classList.add('is-correct');
                 }
                 if (saved.feedback) {
-                    feedback.textContent = saved.feedback;
+                    feedback.innerHTML = saved.feedback;
                     feedback.className = engine.feedbackClassName('interactive', { correct: saved.locked, visible: true });
                 }
             }
