@@ -55,11 +55,11 @@
     }
 
     function fractionFeedback(label, top, bottom) {
-        const line = `${label} = ${top}/${bottom}.`;
-        if (top === 0) return line;
+        const line = `Yes. ${label} = ${top}/${bottom}`;
+        if (top === 0) return `${line}.`;
         return gcd(top, bottom) > 1
-            ? `${line} That's the same as ${simplest(top, bottom)}.`
-            : line;
+            ? `${line}, which is the same as ${simplest(top, bottom)}.`
+            : `${line}.`;
     }
 
     function valueOf(label) {
@@ -131,7 +131,7 @@
             fractions: true,
             prompt: `You roll a normal dice. What is P(${thing})?`,
             answer: `${count}/${total}`,
-            feedback: kind === 'seven' ? 'P(7) = 0.' : fractionFeedback(`P(${thing})`, count, total),
+            feedback: kind === 'seven' ? 'Yes. P(7) = 0.' : fractionFeedback(`P(${thing})`, count, total),
             rules,
             fallback: kind === 'seven'
                 ? 'A dice only has 1 to 6, so a 7 is impossible. The probability is 0.'
@@ -365,9 +365,9 @@
             questionType: 'kpop',
             input: 'number',
             fractions: true,
-            prompt: `One member is picked at random. What is P(the member ${job})?`,
+            prompt: `One member is picked at random. What is P(${job})?`,
             answer: `${count}/${total}`,
-            feedback: fractionFeedback(`P(the member ${job})`, count, total),
+            feedback: fractionFeedback(`P(${job})`, count, total),
             rules: [{
                 value: `${count}/${total - count}`,
                 feedback: `The bottom is the number of members, ${total}.`
