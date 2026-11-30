@@ -155,7 +155,7 @@
         {"folder":"possibility-spaces","title":"Possibility spaces","subtitle":"List combined outcomes systematically and calculate probabilities.","skills":["systematic-outcomes","possibility-spaces"]},
         {"folder":"venn-diagrams-and-set-notation","title":"Venn diagrams and set notation","subtitle":"Organise overlapping sets and calculate probabilities.","skills":["venn-diagrams","set-notation-probability"]},
         {"folder":"frequency-trees-and-two-way-tables","title":"Frequency trees","subtitle":"Sort outcomes with a frequency tree.","skills":["frequency-trees"]},
-        {"folder":"probability-from-two-way-tables","title":"Probability from two-way tables","subtitle":"Read a two-way table and find the probability of picking someone from it.","skills":["probability-two-way-tables"]},
+        {"folder":"probability-from-two-way-tables","title":"Probability from a table","subtitle":"Use a table to work out the chance of picking someone.","skills":["probability-two-way-tables"]},
         {"folder":"tree-diagrams","title":"Tree diagrams","subtitle":"Calculate probabilities for independent and dependent events.","skills":["tree-diagrams","independent-events","dependent-events"]}
       ]
     },

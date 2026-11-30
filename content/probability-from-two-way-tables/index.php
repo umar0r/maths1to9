@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 $lessonId = 'probability-from-two-way-tables';
-$pageTitle = 'Probability from two-way tables';
+$pageTitle = 'Probability from a table';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -71,7 +71,7 @@ $pageTitle = 'Probability from two-way tables';
 
     <!-- Data and behaviour specific to this lesson -->
     <script src="./questions.js?v=1"></script>
-    <script src="./interactive.js?v=1"></script>
+    <script src="./interactive.js?v=2"></script>
 
     <!-- Shared lesson renderer; loaded last -->
     <script src="../../assets/js/lesson-engine.js?v=83"></script>

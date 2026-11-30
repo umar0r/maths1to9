@@ -1,8 +1,8 @@
 {
     "id": "probability-from-two-way-tables",
     "slug": "probability-from-two-way-tables",
-    "title": "Probability from two-way tables",
-    "subtitle": "Read a two-way table and find the probability of picking someone from it.",
+    "title": "Probability from a table",
+    "subtitle": "Use a table to work out the chance of picking someone.",
     "navigation": {
         "back_button": true
     },

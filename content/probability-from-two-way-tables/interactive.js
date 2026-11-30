@@ -6,7 +6,7 @@
     const { tables, fractionHtml, drawTable } = window.Maths1to9TwoWayTables;
     const screens = [
         {
-            title: 'A two-way table sorts people by two things at once.',
+            title: 'This is a two-way table. It counts pupils in two ways: by their year, and by how they play games.',
             table: 'games',
             notes: [
                 { text: 'A row goes across.', target: { rowHeader: 0 }, side: 'left' },
@@ -15,25 +15,25 @@
             ]
         },
         {
-            title: 'For a probability, put the number you want over everyone in the table.',
+            title: 'The chance of picking a Year 10 pupil who plays on PC is how many there are, out of all the pupils in the table.',
             table: 'games', highlight: [{ row: 0, col: 1 }],
-            line: 'Everyone: 14 + 6 + 12 + 8 = 40 pupils.',
+            line: 'All the pupils: 14 + 6 + 12 + 8 = 40.',
             sum: `P(Year 10 and PC) = ${fractionHtml(6, 40)}`
         },
         {
-            title: 'For a whole row or column, add up the numbers in it.',
+            title: 'If you want a whole row or column, add up its numbers first.',
             table: 'games', highlight: [{ col: 1 }],
             line: '6 + 8 = 14 pupils play on PC.',
             sum: `P(PC) = ${fractionHtml(14, 40)}`
         },
         {
-            title: 'Some tables give you the totals. Everyone is the number in the bottom right.',
+            title: 'Some tables give you the totals. The number in the bottom right corner is the total for the whole table.',
             table: 'fans', highlight: [{ row: 2, col: 2 }, { row: 2, col: 1 }],
-            notes: [{ text: 'Use this for the bottom, not the row or column total.', target: { row: 2, col: 2 }, side: 'bottom' }],
+            notes: [{ text: 'This goes on the bottom of the fraction.', target: { row: 2, col: 2 }, side: 'bottom' }],
             sum: `P(child) = ${fractionHtml(18, 50)}`
         },
         {
-            title: 'If a question asks for the simplest form, divide the top and bottom by the same number.',
+            title: 'If the question asks for the simplest form, divide the top and bottom by the same number.',
             line: "3 and 20 can't both be divided by anything else, so",
             simplest: true
         }
@@ -46,7 +46,7 @@
         document.getElementById('lesson-section-explanation').append(root);
         api.gateSection('explanation');
         const section = await api.useSectionState('learn', {
-            version: 1,
+            version: 2,
             initial: () => ({ screen: 0, furthestScreen: 0, finished: false }),
             upgrade: () => null
         });
