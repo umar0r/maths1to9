@@ -1,0 +1,152 @@
+.prob-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.1; margin: 0 .15em; font-weight: 800; }
+.prob-frac-top { padding: 0 .2em; border-bottom: 2px solid currentColor; }
+.prob-frac-bottom { padding: 0 .2em; }
+
+.prob-learn {
+    max-width: 40rem;
+    margin: 0 auto;
+}
+
+.prob-learn h3 {
+    line-height: 1.35;
+}
+
+.prob-table-figure {
+    position: relative;
+    margin: 1.5rem 0;
+    padding: 0 12px;
+}
+
+.prob-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: clamp(.8rem, 2.8vw, 1rem);
+}
+
+.prob-table caption {
+    text-align: left;
+    font-size: .8rem;
+    font-weight: 800;
+    padding-bottom: .7rem;
+}
+
+.prob-table th,
+.prob-table td {
+    border: 1px solid #94a3b8;
+    height: 48px;
+    padding: 5px 3px;
+    text-align: center;
+    overflow-wrap: break-word;
+}
+
+.prob-table th {
+    font-weight: 800;
+}
+
+.prob-table-total {
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 800;
+}
+
+.prob-table .is-highlighted {
+    background: #dbeafe;
+    outline: 3px solid #2563eb;
+    outline-offset: -3px;
+    color: #1e3a8a;
+}
+
+.prob-table-tap {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.prob-table-tap:focus-visible {
+    outline: 3px solid #2563eb;
+}
+
+.prob-table-note {
+    display: block;
+    font-size: .8rem;
+    line-height: 1.35;
+    font-weight: 700;
+    max-width: 13rem;
+}
+
+.prob-table-note--top {
+    position: absolute;
+    top: 0;
+    right: 12px;
+    width: 38%;
+    text-align: center;
+}
+
+.prob-table-figure.has-top-note {
+    padding-top: 5rem;
+}
+
+.prob-table-note--left {
+    width: 32%;
+    margin-top: 5rem;
+}
+
+.prob-table-note--bottom {
+    width: 65%;
+    margin: 4rem 0 0 auto;
+}
+
+.prob-table-figure.has-left-note .prob-table-note--bottom {
+    position: absolute;
+    bottom: 0;
+    right: 12px;
+    width: 55%;
+    margin: 0;
+}
+
+.prob-table-arrows {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: visible;
+    fill: none;
+    stroke: #334155;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.prob-sum {
+    font-size: clamp(1rem, 3.5vw, 1.4rem);
+    text-align: center;
+    font-weight: 800;
+    margin-top: 1.5rem;
+}
+
+.prob-simplify {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    font-size: 2rem;
+    margin: 2rem 0;
+}
+
+.prob-divide-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 1rem;
+    line-height: 1.2;
+}
+
+.prob-divide-arrow > :nth-child(2) {
+    font-size: 3rem;
+    line-height: 1;
+}

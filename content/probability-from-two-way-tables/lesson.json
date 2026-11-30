@@ -1,0 +1,120 @@
+{
+    "id": "probability-from-two-way-tables",
+    "slug": "probability-from-two-way-tables",
+    "title": "Probability from two-way tables",
+    "subtitle": "Read a two-way table and find the probability of picking someone from it.",
+    "navigation": {
+        "back_button": true
+    },
+    "assessment": {
+        "question_types": {
+            "total": "probability-two-way-tables",
+            "cell": "probability-two-way-tables",
+            "row-or-column": "probability-two-way-tables",
+            "which-fraction": "probability-two-way-tables",
+            "totals-table": "probability-two-way-tables",
+            "simplest": "probability-two-way-tables",
+            "read-cell": "probability-two-way-tables",
+            "over-everyone": "probability-two-way-tables",
+            "whole-column": "probability-two-way-tables",
+            "tables-with-totals": "probability-two-way-tables",
+            "simplest-form": "probability-two-way-tables"
+        }
+    },
+    "explanation": {
+        "eyebrow": "Learn",
+        "title": "Learn",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "interactive": {
+        "eyebrow": "Try it",
+        "title": "Try it",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "question_bank": {
+        "eyebrow": "Practice",
+        "title": "Practice",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "session_length": 10
+    },
+    "section_order": [
+        "explanation",
+        "interactive",
+        "question-bank",
+        "comparison"
+    ],
+    "navigation_stages": [
+        {
+            "id": "learn",
+            "label": "Learn",
+            "sections": [
+                "explanation"
+            ]
+        },
+        {
+            "id": "try-it",
+            "label": "Try it",
+            "sections": [
+                "interactive"
+            ]
+        },
+        {
+            "id": "practice",
+            "label": "Practice",
+            "sections": [
+                "question-bank"
+            ]
+        },
+        {
+            "id": "check",
+            "label": "Check",
+            "sections": [
+                "comparison"
+            ]
+        }
+    ],
+    "comparison": {
+        "eyebrow": "Check",
+        "title": "Check",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "questions": [
+            {
+                "type": "read-cell"
+            },
+            {
+                "type": "over-everyone"
+            },
+            {
+                "type": "whole-column"
+            },
+            {
+                "type": "tables-with-totals"
+            },
+            {
+                "type": "simplest-form"
+            }
+        ]
+    },
+    "score_activities": [
+        {
+            "id": "step:interactive:0",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:1",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:2",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:3",
+            "kind": "guided"
+        }
+    ]
+}
