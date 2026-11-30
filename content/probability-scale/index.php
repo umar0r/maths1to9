@@ -28,7 +28,7 @@ $pageTitle = 'The probability scale';
         crossorigin
     >
     <link rel="stylesheet" href="../../assets/css/app.css?v=64">
-    <link rel="stylesheet" href="./lesson.css?v=2">
+    <link rel="stylesheet" href="./lesson.css?v=3">
 </head>
 
 <body

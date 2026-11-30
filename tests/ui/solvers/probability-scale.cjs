@@ -16,7 +16,10 @@ module.exports = async function solve(page) {
     if (await sort.count()) {
         const card = sort.locator('.correlation-sort__tray .correlation-card:visible:enabled').first();
         if (!await card.count()) return false;
-        const text = await card.innerText();
+        const fraction = card.locator('.prob-frac');
+        const text = await fraction.count()
+            ? `${await fraction.locator('.prob-frac-top').innerText()}/${await fraction.locator('.prob-frac-bottom').innerText()}`
+            : await card.innerText();
         const heading = await page.locator('[data-screen-heading]:visible').innerText();
         let bin;
         if (heading.startsWith('Put these in order')) bin = { '0.7': 0, '72%': 1, '3/4': 2 }[text];
