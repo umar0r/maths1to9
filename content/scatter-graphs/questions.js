@@ -141,12 +141,18 @@
     }
 
     const scales = [{ step: 2, labels: 5 }, { step: 5, labels: 2 }, { step: 10, labels: 2 }, { step: 20, labels: 5 }];
+    // The bottom axis is temperature, so ten squares must not reach past 40 °C:
+    // step 2 stops at 20 °C and step 4 at 40 °C, with numbers every 5 squares.
+    const temperatureScales = [{ step: 2, labels: 5 }, { step: 4, labels: 5 }];
 
     function scalesPractice(item, random, helpers) {
         const { randomInt, shuffle } = helpers;
-        const xs = scales[randomInt(0, 2, random)];
+        const xs = temperatureScales[randomInt(0, 1, random)];
         const ys = scales[randomInt(0, scales.length - 1, random)];
-        const graph = { x: [0, 40], y: [0, ys.step * 10],
+        // Ten squares on each axis: the same shape as the Learn graph, square
+        // cells and a board that fits the window. A fixed 0 to 40 bottom axis
+        // left only 4 squares, which made the graph up to 1034 px tall.
+        const graph = { x: [0, xs.step * 10], y: [0, ys.step * 10],
             step: { x: xs.step, y: ys.step }, labelEvery: { x: xs.labels, y: ys.labels },
             axisNames: { x: 'Temperature (°C)', y: 'Ice creams sold' }, label: 'Scatter graph with scaled axes.' };
         if (item.type === 'square-worth') {
@@ -175,7 +181,7 @@
         if (item.type === 'plot-scaled') {
             let across, up;
             do {
-                across = randomInt(1, Math.floor(40 / xs.step), random);
+                across = randomInt(1, 9, random);
                 up = randomInt(1, 9, random);
             } while (across % xs.labels === 0 && up % ys.labels === 0);
             const target = [across * xs.step, up * ys.step];
