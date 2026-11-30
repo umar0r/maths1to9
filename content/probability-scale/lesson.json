@@ -1,0 +1,108 @@
+{
+    "id": "probability-scale",
+    "slug": "probability-scale",
+    "title": "The probability scale",
+    "subtitle": "Describe likelihood using words, fractions, decimals and percentages.",
+    "navigation": {
+        "back_button": true
+    },
+    "assessment": {
+        "question_types": {
+            "word-for-number": "probability-scale",
+            "thing-word": "probability-scale",
+            "read-point": "probability-scale",
+            "which-letter": "probability-scale",
+            "tap-scale": "probability-scale",
+            "same-as": "probability-forms",
+            "order": "probability-forms",
+            "not-a-probability": "probability-forms"
+        }
+    },
+    "explanation": {
+        "eyebrow": "Learn",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "title": "The probability scale"
+    },
+    "interactive": {
+        "eyebrow": "Try it",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "title": "Try it",
+        "intro": ""
+    },
+    "question_bank": {
+        "hide_heading": true,
+        "eyebrow": "Practice",
+        "hide_eyebrow": true,
+        "title": "Practise",
+        "intro": "",
+        "session_length": 10
+    },
+    "section_order": [
+        "explanation",
+        "interactive",
+        "question-bank",
+        "comparison"
+    ],
+    "navigation_stages": [
+        {
+            "id": "learn",
+            "label": "Learn",
+            "sections": [
+                "explanation"
+            ]
+        },
+        {
+            "id": "try-it",
+            "label": "Try it",
+            "sections": [
+                "interactive"
+            ]
+        },
+        {
+            "id": "practice",
+            "label": "Practice",
+            "sections": [
+                "question-bank"
+            ]
+        },
+        {
+            "id": "check",
+            "label": "Check",
+            "sections": [
+                "comparison"
+            ]
+        }
+    ],
+    "comparison": {
+        "eyebrow": "Check",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "title": "Check what you have learnt",
+        "intro": "",
+        "questions": [],
+        "summary": {
+            "title": "What you have learnt",
+            "points": []
+        }
+    },
+    "score_activities": [
+        {
+            "id": "step:interactive:0",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:1",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:2",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:3",
+            "kind": "guided"
+        }
+    ]
+}

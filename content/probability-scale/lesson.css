@@ -1,0 +1,24 @@
+.prob-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.1; margin: 0 .15em; font-weight: 800; }
+.prob-frac-top { padding: 0 .2em; border-bottom: 2px solid currentColor; }
+.prob-frac-bottom { padding: 0 .2em; }
+
+.prob-scale { width: 100%; }
+.prob-scale__svg { width: 100%; height: auto; display: block; }
+.prob-scale__axis { stroke: #64748b; stroke-width: 3; fill: none; }
+.prob-scale__tick { stroke: #64748b; stroke-width: 2; }
+.prob-scale__tick--half { stroke: #64748b; stroke-width: 3; }
+.prob-scale__label { font-size: 0.75rem; fill: #334155; text-anchor: middle; dominant-baseline: middle; }
+.prob-scale__label--frac-top { font-size: 0.7rem; fill: #334155; text-anchor: middle; }
+.prob-scale__label--frac-bottom { font-size: 0.7rem; fill: #334155; text-anchor: middle; }
+.prob-scale__frac-line { stroke: #334155; stroke-width: 1; }
+.prob-scale__word { font-size: 0.75rem; font-weight: 700; fill: #334155; text-anchor: middle; }
+.prob-scale__stretch-line { stroke: #64748b; stroke-width: 2; fill: none; }
+.prob-scale__stretch-label { font-size: 0.75rem; font-weight: 700; fill: #64748b; text-anchor: middle; }
+.prob-scale__dot { fill: #2563eb; stroke: #1e40af; stroke-width: 1; }
+.prob-scale__dot-letter { font-size: 0.85rem; font-weight: 800; fill: #1e40af; text-anchor: middle; }
+.prob-scale__note { font-size: 0.8rem; fill: #334155; }
+.prob-scale__note-arrow { stroke: #64748b; stroke-width: 1.5; fill: none; }
+
+/* Learn screen spacing */
+.prob-learn-line { margin: 0.5em 0 1em; }
+.prob-under { margin: 0.5em 0; }
