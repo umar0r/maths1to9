@@ -136,7 +136,7 @@ test('theoretical probability: the Check has five questions, four options each a
         assert.equal(new Set(question.options.map(option => option.label)).size, 4, question.prompt);
         assert.ok(question.options.every(option => option.feedback), question.prompt);
         assert.ok(question.options.find(option => option.correct).feedback.startsWith('Yes.'), question.prompt);
-        assert.ok(!/[<>{}]/.test(JSON.stringify(question)), `${question.type} must stay plain text, with flat fractions`);
+        assert.ok(!/[<>]/.test(JSON.stringify(question)), `${question.type} must stay plain text, with flat fractions`);
     }
     assert.equal(value(checks[1].options[0].label), 3 / 10);
     assert.equal(value(checks[2].options[0].label), 3 / 6);
