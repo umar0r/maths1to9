@@ -21,7 +21,7 @@
             lines: []
         },
         {
-            title: 'Put something on the scale by how likely it is.',
+            title: 'The more likely something is, the closer it goes to 1.',
             draw(host) {
                 P.drawScale(host, {
                     steps: 4, labels: 'fractions', words: true,
@@ -44,7 +44,7 @@
                 P.drawScale(host, { steps: 4, labels: ['fractions', 'decimals', 'percentages'] });
             },
             lines: [
-                'A probability is never more than 1. That\'s why 100% is fine, but 100 is wrong.'
+                'A probability is never more than 1, so 100% is fine but 100 isn\'t.'
             ]
         },
         {
