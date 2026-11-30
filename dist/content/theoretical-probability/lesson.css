@@ -52,7 +52,7 @@
 .prob-figure__notes {
     position: relative;
     min-height: 1.5rem;
-    margin-top: .55rem;
+    margin-top: 2.25rem;
 }
 
 .prob-note {
@@ -76,7 +76,7 @@
 .prob-arrow path {
     fill: none;
     stroke: #334155;
-    stroke-width: 1.5;
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
 }

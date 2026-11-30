@@ -269,7 +269,8 @@
         let counted = null;
         for (let attempt = 0; attempt < 80 && !counted; attempt++) {
             const total = randomInt(0, 1, random) === 0 ? 8 : 10;
-            const first = randomInt(1, total - 2, random);
+            /* Fewer than half the slices, so "over the other colours" is below 1. */
+            const first = randomInt(1, total / 2 - 1, random);
             const second = randomInt(1, total - first - 1, random);
             const third = total - first - second;
             const labels = shareOptions(first, total);
@@ -308,9 +309,10 @@
         const colours = shuffle(GEM_COLOURS, random);
         let counted = null;
         for (let attempt = 0; attempt < 80 && !counted; attempt++) {
-            const first = randomInt(2, 9, random);
             const second = randomInt(2, 9, random);
             const third = randomInt(2, 9, random);
+            /* Fewer than half the gems, so "over the other colours" is below 1. */
+            const first = randomInt(2, Math.min(9, second + third - 1), random);
             const total = first + second + third;
             const labels = shareOptions(first, total);
             if (labels) counted = { total, first, second, third, labels };
