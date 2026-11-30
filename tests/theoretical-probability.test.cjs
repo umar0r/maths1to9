@@ -74,6 +74,12 @@ test('theoretical probability: choice questions have four different options, one
         if (type !== 'fair-or-not') {
             for (const option of question.options) assert.ok(value(option.label) !== null, `${type}: ${option.label}`);
         }
+        if (type === 'spin-wheel' || type === 'chest') {
+            for (const option of question.options) {
+                const share = value(option.label);
+                assert.ok(share > 0 && share < 1, `${type} has an option over 1: ${option.label}`);
+            }
+        }
     }
 });
 
