@@ -1,7 +1,7 @@
 (() => {
     'use strict';
 
-    const E = window.Maths1to9LessonEngine;
+    function engine() { return window.Maths1to9LessonEngine; }
 
     function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
 
@@ -263,7 +263,7 @@
     }
 
     function pick(random) {
-        const { randomInt, shuffle } = E;
+        const { randomInt, shuffle } = engine();
         const baseTypes = ['word-for-number', 'thing-word', 'read-point', 'which-letter', 'same-as', 'order', 'not-a-probability'];
         const items = baseTypes.map(t => ({ type: t }));
         items.push({ type: 'tap-scale' }, { type: 'tap-scale' });
@@ -296,12 +296,12 @@
     }
 
     function prepare(question, random) {
-        return question.options ? { ...question, options: E.shuffle(question.options, random) } : { ...question };
+        return question.options ? { ...question, options: engine().shuffle(question.options, random) } : { ...question };
     }
 
     // ---------- generators ----------
     function wordForNumber(random) {
-        const { randomInt, shuffle } = E;
+        const { randomInt, shuffle } = engine();
         // choose p representation
         const kind = randomInt(0, 5, random);
         let p, value; // value numeric 0..1
@@ -374,7 +374,7 @@
     }
 
     function thingWord(random) {
-        const { randomInt } = E;
+        const { randomInt } = engine();
         const something = thingPool[randomInt(0, thingPool.length - 1, random)];
         const answer = thingAnswer[something];
         const reason = thingReasons[something];
@@ -401,7 +401,7 @@
     }
 
     function readPoint(random) {
-        const { randomInt } = E;
+        const { randomInt } = engine();
         const steps = [4, 5, 10][randomInt(0, 2, random)];
         const i = randomInt(1, steps - 1, random);
         const answer = i / steps;
@@ -432,7 +432,7 @@
     }
 
     function whichLetter(random) {
-        const { randomInt, shuffle } = E;
+        const { randomInt, shuffle } = engine();
         // choose p tenth not 0.5
         let pTenth = randomInt(1, 9, random);
         if (pTenth === 5) pTenth = randomInt(1, 4, random); // avoid 0.5
@@ -493,7 +493,7 @@
     }
 
     function sameAs(random) {
-        const { randomInt } = E;
+        const { randomInt } = engine();
         const sub = randomInt(0, 2, random);
         if (sub === 0) {
             // decimal to percentage
@@ -557,7 +557,7 @@
     }
 
     function orderQ(random) {
-        const { randomInt } = E;
+        const { randomInt } = engine();
         // generate three values between 0.6 and 0.8, one decimal, one percentage, one fraction
         // decimal: 0.60..0.80 (3 dp maybe)
         const dec = (randomInt(600, 780, random)) / 1000; // 0.600..0.780
@@ -641,7 +641,7 @@
     }
 
     function notAProbability(random) {
-        const { randomInt, shuffle } = E;
+        const { randomInt, shuffle } = engine();
         const wrongVals = ['1.2', '1.5', '3/2', '120%', '100', '-0.5'];
         const rightVals = ['0', '1', '0.9', '99%', '100%', '1/3', '5/8'];
         const wrong = wrongVals[randomInt(0, wrongVals.length - 1, random)];
@@ -664,7 +664,7 @@
     }
 
     function tapScaleQ(random) {
-        const { randomInt } = E;
+        const { randomInt } = engine();
         const steps = [10, 4][randomInt(0, 1, random)];
         const i = randomInt(1, steps - 1, random);
         const target = i / steps;
