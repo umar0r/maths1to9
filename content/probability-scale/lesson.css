@@ -2,23 +2,49 @@
 .prob-frac-top { padding: 0 .2em; border-bottom: 2px solid currentColor; }
 .prob-frac-bottom { padding: 0 .2em; }
 
-.prob-scale { width: 100%; }
+.prob-scale { width: 100%; position: relative; }
 .prob-scale__svg { width: 100%; height: auto; display: block; }
 .prob-scale__axis { stroke: #64748b; stroke-width: 3; fill: none; }
 .prob-scale__tick { stroke: #64748b; stroke-width: 2; }
 .prob-scale__tick--half { stroke: #64748b; stroke-width: 3; }
-.prob-scale__label { font-size: 0.75rem; fill: #334155; text-anchor: middle; dominant-baseline: middle; }
-.prob-scale__label--frac-top { font-size: 0.7rem; fill: #334155; text-anchor: middle; }
-.prob-scale__label--frac-bottom { font-size: 0.7rem; fill: #334155; text-anchor: middle; }
-.prob-scale__frac-line { stroke: #334155; stroke-width: 1; }
-.prob-scale__word { font-size: 0.75rem; font-weight: 700; fill: #334155; text-anchor: middle; }
 .prob-scale__stretch-line { stroke: #64748b; stroke-width: 2; fill: none; }
-.prob-scale__stretch-label { font-size: 0.75rem; font-weight: 700; fill: #64748b; text-anchor: middle; }
-.prob-scale__dot { fill: #2563eb; stroke: #1e40af; stroke-width: 1; }
-.prob-scale__dot-letter { font-size: 0.85rem; font-weight: 800; fill: #1e40af; text-anchor: middle; }
-.prob-scale__note { font-size: 0.8rem; fill: #334155; }
+
+.prob-scale__stretch-row,
+.prob-scale__dotletters-row,
+.prob-scale__labels-row,
+.prob-scale__words-row,
+.prob-scale__notes-row {
+    position: relative;
+    width: 100%;
+    height: 1.6rem;
+    margin: 0.15rem 0;
+}
+.prob-scale__stretch-row span,
+.prob-scale__dotletters-row span,
+.prob-scale__labels-row span,
+.prob-scale__words-row span,
+.prob-scale__notes-row span {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+.prob-scale__stretch-label { font-size: 0.75rem; font-weight: 700; color: #64748b; }
+.prob-scale__dot-letter { font-size: 0.85rem; font-weight: 800; color: #1e40af; }
+.prob-scale__label { font-size: 0.75rem; color: #334155; }
+.prob-scale__label--frac { font-size: 0.75rem; color: #334155; }
+.prob-scale__word { font-size: 0.75rem; font-weight: 700; color: #334155; }
+.prob-scale__note { font-size: 0.8rem; color: #334155; }
+
+.prob-scale__target { position: absolute; top: 0; width: 4px; height: 4px; transform: translateX(-50%); }
+.prob-scale__arrows { position: absolute; top: 0; left: 0; pointer-events: none; }
 .prob-scale__note-arrow { stroke: #64748b; stroke-width: 1.5; fill: none; }
 
-/* Learn screen spacing */
-.prob-learn-line { margin: 0.5em 0 1em; }
-.prob-under { margin: 0.5em 0; }
+.prob-scale__dot { fill: #2563eb; stroke: #1e40af; stroke-width: 1; }
+
+/* Learn screen helpers */
+.prob-bold-line { font-weight: 700; }
+.prob-note-small { font-size: 0.85rem; color: #64748b; }
+
+.prob-order-table { border-collapse: collapse; margin: 0.5em 0; }
+.prob-order-table th, .prob-order-table td { border: 1px solid #cbd5e1; padding: 0.3em 0.6em; text-align: center; }
+.prob-order-table th { background: #f1f5f9; font-weight: 700; }

@@ -50,16 +50,12 @@
         {
             title: 'To read a point on the scale, count the steps from 0.',
             draw(host) {
-                const axisY = 18;
-                const span = 600;
-                const margin = 30;
-                const stepX = span / 10;
                 P.drawScale(host, {
                     steps: 10, labels: 'ends',
                     dots: [{ value: 0.3, label: 'A' }],
                     notes: [
-                        { text: 'Each step is 0.1.', targetX: margin + stepX / 2, targetY: axisY, labelX: margin + stepX + 10, labelY: axisY - 30 },
-                        { text: '3 steps, so A is 0.3.', targetX: margin + 3 * stepX, targetY: axisY, labelX: margin + 4 * stepX, labelY: axisY - 30 }
+                        { text: 'Each step is 0.1.', targetPercent: 5 },
+                        { text: '3 steps, so A is 0.3.', targetPercent: 30 }
                     ]
                 });
             },
@@ -91,21 +87,22 @@
                     if (p === '2/3') c1.innerHTML = P.fractionHtml(2, 3);
                     else c1.textContent = p;
                     const c2 = document.createElement('td');
-                    c2.textContent = d;
+                    if (p === '2/3') {
+                        c2.textContent = d;
+                        const small = document.createElement('div');
+                        small.className = 'prob-note-small';
+                        small.textContent = '2 ÷ 3';
+                        c2.append(small);
+                    } else {
+                        c2.textContent = d;
+                    }
                     tr.append(c1, c2);
                     tbody.append(tr);
                 });
                 table.append(tbody);
                 host.append(table);
-                const note = document.createElement('p');
-                note.className = 'prob-note-small';
-                note.textContent = '2 ÷ 3';
-                // place under the 2/3 row's decimal? keep simple: under table
-                host.append(note);
             },
-            lines: [
-                'Least likely to most likely: ' // handled separately
-            ],
+            lines: [],
             extra(host) {
                 const p = document.createElement('p');
                 p.className = 'prob-bold-line';
