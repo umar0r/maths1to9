@@ -305,8 +305,8 @@
     }
 
     function pickPractice(random, shared) {
-        // Every type appears. Four further typed questions keep the session mixed.
-        const pool = [...practiceTypes, 'total', 'cell', 'row-or-column', 'totals-table'];
+        // Every type appears, with six typed questions and four choices.
+        const pool = [...practiceTypes, 'cell', 'row-or-column', 'which-fraction', 'simplest'];
         let types;
         do {
             types = shared.shuffle(pool, random);
@@ -367,7 +367,9 @@
                 ];
             }
             if (!choice || (options && options.every((option, index) => options.slice(0, index)
-                .every(other => option.top * other.bottom !== other.top * option.bottom)))) break;
+                .every(other => item.type === 'simplest'
+                    ? option.top !== other.top || option.bottom !== other.bottom
+                    : option.top * other.bottom !== other.top * option.bottom)))) break;
         } while (true);
         const data = { type: item.type, contextId: item.contextId, table, target, people, person };
         if (choice) data.options = shared.shuffle(options.map(option => ({
