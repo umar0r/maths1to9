@@ -112,9 +112,12 @@
         if (notes.length) {
             line.classList.add('pv-notes');
             const labels = makeRow(line, 'pv-notes__labels');
-            const spans = notes.map(note => {
+            const spans = notes.map((note, index) => {
                 const span = document.createElement('span');
                 span.textContent = note.text;
+                // Mirror the label order as well as the arrow starts, so the
+                // leftward curves stay separate on their way up to the line.
+                span.style.gridRow = String(notes.length - index);
                 labels.append(span);
                 return span;
             });
