@@ -90,7 +90,7 @@
                 const label = document.createElement('span');
                 label.className = 'prob-scale__note';
                 label.textContent = (typeof note === 'string') ? note : note.text;
-                if (idx === 1 && notes.length > 1) label.style.marginLeft = '40%';
+                if (idx === 1 && notes.length > 1) label.style.marginLeft = 'auto';
                 notesRow.append(label);
                 noteLabels.push(label);
             });
@@ -208,14 +208,19 @@
             const lw = inner.querySelector('.prob-scale__line-wrap');
             (lw || inner).append(targetsLayer);
 
-            notes.forEach((note) => {
+            notes.forEach((note, idx) => {
                 if (typeof note === 'string') return;
                 const target = document.createElement('span');
                 target.className = 'prob-scale__target';
-                const pct = (typeof note.targetPercent === 'number') ? note.targetPercent : 0;
-                target.style.left = pct + '%';
-                target.style.top = '50%';
-                target.style.transform = 'translate(-50%,-50%)';
+                if (idx === 0) {
+                    target.style.left = '5%';
+                    target.style.top = '66.667%';
+                    target.style.transform = 'translate(-50%,-50%)';
+                } else {
+                    target.style.left = 'calc(30% + 10px)';
+                    target.style.top = 'calc(66.667% - 8px)';
+                    target.style.transform = 'none';
+                }
                 targetsLayer.append(target);
                 noteTargets.push(target);
             });

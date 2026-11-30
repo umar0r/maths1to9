@@ -56,7 +56,11 @@
 .prob-scale__stretch-row span,
 .prob-scale__dotletters-row span,
 .prob-scale__labels-row span,
-.prob-scale__words-row span,
+.prob-scale__words-row span {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
 .prob-scale__notes-row span {
     white-space: nowrap;
 }
