@@ -1,0 +1,112 @@
+{
+    "id": "theoretical-probability",
+    "slug": "theoretical-probability",
+    "title": "Calculating probability",
+    "subtitle": "Count the ways something can happen and write its probability as a fraction.",
+    "navigation": {
+        "back_button": true
+    },
+    "assessment": {
+        "question_types": {
+            "dice": "theoretical-probability",
+            "cards": "theoretical-probability",
+            "repeat-cards": "theoretical-probability",
+            "spin-wheel": "theoretical-probability",
+            "chest": "theoretical-probability",
+            "kpop": "theoretical-probability",
+            "fair-or-not": "theoretical-probability",
+            "ways-over-total": "theoretical-probability",
+            "less-than": "theoretical-probability",
+            "repeats": "theoretical-probability",
+            "the-total": "theoretical-probability",
+            "just-as-likely": "theoretical-probability"
+        }
+    },
+    "explanation": {
+        "eyebrow": "Learn",
+        "title": "Calculating probability",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "interactive": {
+        "eyebrow": "Try it",
+        "title": "Find a probability",
+        "intro": "",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "question_bank": {
+        "hide_heading": true,
+        "eyebrow": "Practice",
+        "title": "Practise calculating probability",
+        "intro": "",
+        "session_length": 10,
+        "hide_eyebrow": true
+    },
+    "section_order": [
+        "explanation",
+        "interactive",
+        "question-bank",
+        "comparison"
+    ],
+    "navigation_stages": [
+        {
+            "id": "learn",
+            "label": "Learn",
+            "sections": [
+                "explanation"
+            ]
+        },
+        {
+            "id": "try-it",
+            "label": "Try it",
+            "sections": [
+                "interactive"
+            ]
+        },
+        {
+            "id": "practice",
+            "label": "Practice",
+            "sections": [
+                "question-bank"
+            ]
+        },
+        {
+            "id": "check",
+            "label": "Check",
+            "sections": [
+                "comparison"
+            ]
+        }
+    ],
+    "comparison": {
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "eyebrow": "Check",
+        "title": "Check what you have learnt",
+        "intro": "",
+        "questions": [],
+        "summary": {
+            "title": "What you've learned",
+            "points": []
+        }
+    },
+    "score_activities": [
+        {
+            "id": "step:interactive:0",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:1",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:2",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:3",
+            "kind": "guided"
+        }
+    ]
+}
