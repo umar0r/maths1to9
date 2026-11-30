@@ -237,7 +237,8 @@
     }
 
     // Turns a picture into a figure with short notes underneath, each joined to
-    // the card or row it talks about by a thin curved arrow.
+    // the card or row it talks about by the same curved arrow Place value uses:
+    // it leaves the label's right end and hooks up into the target's bottom.
     function annotated(host, pictureBox, notes) {
         const figure = element('figure', '', 'prob-figure');
         pictureBox.replaceWith(figure);
@@ -264,15 +265,17 @@
             arrows.replaceChildren(...items.map(({ note, target }) => {
                 const label = note.getBoundingClientRect();
                 const end = target.getBoundingClientRect();
-                const startX = label.left + label.width / 2 - box.left;
-                const startY = label.top - box.top - 3;
-                const endX = end.left + end.width / 2 - box.left;
-                const endY = end.bottom - box.top + 3;
-                const middle = (startY + endY) / 2;
+                const tx = end.left + end.width / 2 - box.left;
+                const ty = end.bottom - box.top + 6;
+                const sy = label.top + label.height / 2 - box.top;
+                /* A target left of its label gets the mirrored start, so the arrow never runs back through the words. */
+                const sx = tx < label.left - box.left
+                    ? label.left - box.left - 8
+                    : label.right - box.left + 8;
                 const path = document.createElementNS(SVG_NAMESPACE, 'path');
                 path.setAttribute('d',
-                    `M ${startX} ${startY} C ${startX} ${middle}, ${endX} ${middle}, ${endX} ${endY} ` +
-                    `M ${endX - 5} ${endY + 9} L ${endX} ${endY} L ${endX + 5} ${endY + 9}`);
+                    `M ${sx} ${sy} C ${sx + (tx - sx) * 0.55} ${sy + 3}, ${tx + 2} ${sy - (sy - ty) * 0.35}, ${tx} ${ty}` +
+                    ` M ${tx - 6} ${ty + 9} L ${tx} ${ty} L ${tx + 6} ${ty + 8}`);
                 return path;
             }));
         }
