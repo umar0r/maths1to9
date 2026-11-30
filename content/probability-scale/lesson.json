@@ -15,7 +15,12 @@
             "tap-scale": "probability-scale",
             "same-as": "probability-forms",
             "order": "probability-forms",
-            "not-a-probability": "probability-forms"
+            "not-a-probability": "probability-forms",
+            "check-0-1": "probability-scale",
+            "check-words": "probability-scale",
+            "check-read-scale": "probability-scale",
+            "check-same": "probability-forms",
+            "check-order": "probability-forms"
         }
     },
     "explanation": {
@@ -81,15 +86,41 @@
         "hide_heading": true,
         "title": "Check what you have learnt",
         "intro": "",
-        "questions": [],
+        "questions": [
+            {
+                "type": "check-0-1"
+            },
+            {
+                "type": "check-words"
+            },
+            {
+                "type": "check-read-scale"
+            },
+            {
+                "type": "check-same"
+            },
+            {
+                "type": "check-order"
+            }
+        ],
         "summary": {
             "title": "What you have learnt",
             "points": [
-                { "text": "Probability is a number from 0 to 1. 0 is impossible and 1 is certain." },
-                { "text": "Less than 1/2 is unlikely, exactly 1/2 is an even chance and more than 1/2 is likely." },
-                { "text": "To read a point on the scale, count the steps from 0." },
-                { "text": "A probability can be a fraction, a decimal or a percentage, and it's never more than 1." },
-                { "text": "To put probabilities in order, change them all to decimals first." }
+                {
+                    "text": "Probability is a number from 0 to 1. 0 is impossible and 1 is certain."
+                },
+                {
+                    "text": "Less than 1/2 is unlikely, exactly 1/2 is an even chance and more than 1/2 is likely."
+                },
+                {
+                    "text": "To read a point on the scale, count the steps from 0."
+                },
+                {
+                    "text": "A probability can be a fraction, a decimal or a percentage, and it's never more than 1."
+                },
+                {
+                    "text": "To put probabilities in order, change them all to decimals first."
+                }
             ]
         }
     },

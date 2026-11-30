@@ -9,7 +9,7 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../assets/js/lesson-eng
     window, document: { body: { dataset: { lessonRenderer: 'custom' } } }
 });
 const P = loadScript(path.join(contentDir, 'probability-scale/scale.js'),
-    ['practiceTypes', 'pick', 'generate', 'checks'], { window });
+    ['practiceTypes', 'pick', 'generate', 'checks', 'snapScale', 'tapScaleWidget'], { window });
 const { seededRandom } = window.Maths1to9LessonEngine;
 
 test('probability-scale: generates all practice types', () => {
@@ -32,4 +32,52 @@ test('probability-scale: no real names in strings', () => {
     const lesson = JSON.parse(fs.readFileSync(path.join(contentDir, 'probability-scale/lesson.json'), 'utf8'));
     const strings = allStrings(lesson);
     assert.ok(Array.isArray(strings));
+});
+
+test('probability-scale: taps use the track bounds, clamp at the ends and snap to real ticks', () => {
+    for (const steps of [4, 5, 10]) {
+        for (const width of [279, 640]) {
+            for (let tick = 0; tick <= steps; tick++) {
+                assert.equal(P.snapScale(31 + width * tick / steps, 31, width, steps), tick / steps);
+            }
+        }
+        assert.equal(P.snapScale(-100, 31, 279, steps), 0);
+        assert.equal(P.snapScale(1000, 31, 279, steps), 1);
+        const widget = P.tapScaleWidget(steps, 1 / steps, 'target');
+        assert.equal(widget.isEmpty(null), true);
+        assert.equal(widget.isEmpty(0), false);
+        assert.equal(widget.mark(1 / steps).correct, true);
+        assert.equal(widget.mark(0).correct, false);
+        assert.equal(widget.mark(0).feedback, 'target is 1 steps from 0.');
+    }
+});
+
+test('probability-scale: all 200 sessions retain the mix and four distinct choice options', () => {
+    for (let index = 0; index < 200; index++) {
+        const seed = Math.imul(index + 1, 2654435761) >>> 0;
+        const items = P.pick(seededRandom(seed));
+        assert.equal(items.length, 10);
+        assert.equal(items.filter(item => item.type === 'tap-scale').length, 2);
+        assert.equal(new Set(items.map(item => item.type)).size, P.practiceTypes.length);
+        const choices = [];
+        items.forEach((item, i) => {
+            const q = P.generate(item, seededRandom(item.seed));
+            choices.push(q.input === 'choice');
+            if (q.input === 'choice') {
+                assert.equal(q.options.length, 4);
+                assert.equal(q.options.filter(option => option.correct).length, 1);
+                assert.equal(new Set(q.options.map(option => option.label)).size, 4);
+            }
+            if (i > 1) {
+                assert.ok(!choices.slice(i - 2).every(Boolean));
+                assert.ok(!items.slice(i - 2, i + 1).every(entry => entry.type === item.type));
+            }
+        });
+    }
+});
+
+test('probability-scale: Check is planned and all five Check types report a skill', () => {
+    const lesson = JSON.parse(fs.readFileSync(path.join(contentDir, 'probability-scale/lesson.json'), 'utf8'));
+    assert.equal(lesson.comparison.questions.length, 5);
+    for (const q of P.checks()) assert.ok(lesson.assessment.question_types[q.questionType]);
 });

@@ -135,6 +135,7 @@
             card.type = 'button';
             card.className = 'correlation-card';
             card.textContent = item.label;
+            if (/^\d+\/\d+$/.test(item.label)) card.innerHTML = P.fractionHtml(...item.label.split('/'));
             let press = null;
             let dragged = false;
             card.addEventListener('click', () => {
@@ -169,6 +170,7 @@
         });
         slots.forEach(slot => {
             const box = element('div', '', 'correlation-sort__slot');
+            // The box goes in first: a graph needs its container on the page.
             slotRow.append(box);
             if (figure) {
                 const figureHost = element('div', '', 'correlation-sort__figure');
@@ -188,6 +190,7 @@
                 }
             });
             box.append(drop);
+            // Only a bin title shows; a slot's label is the graph's description.
             if (slot.title) box.append(element('p', slot.title, 'correlation-sort__title'));
             drops.set(slot.id, drop);
         });
@@ -228,6 +231,10 @@
             onChange({ ...state });
             if (mode === 'try' && allPlaced()) markAll();
         }
+
+        // Try it marks every card at once, when the last empty box is filled:
+        // right cards lock green, wrong ones go back to the row and one hint
+        // tells the pupil about the first wrong card.
         function markAll() {
             const wrong = [];
             slots.forEach(slot => state.placed[slot.id].forEach(itemId => {
@@ -246,10 +253,8 @@
                     .filter(([itemId, slotId]) => Boolean(slotId) && accepts(slotId, itemId))
                     .map(([itemId]) => itemId);
             }
-            marked = true;
-            canEdit = false;
             paint();
-            onChange({ ...state, marked: true });
+            onChange({ ...state });
         }
         function allPlaced() {
             return items.every(item => Boolean(placedIn(item.id)));
@@ -271,6 +276,7 @@
                     const chip = document.createElement(mode === 'check' || mode === 'try' ? 'button' : 'span');
                     chip.className = 'correlation-card correlation-card--placed';
                     chip.textContent = item.label;
+                    if (/^\d+\/\d+$/.test(item.label)) chip.innerHTML = P.fractionHtml(...item.label.split('/'));
                     if (chip.tagName === 'BUTTON') {
                         chip.type = 'button';
                         chip.disabled = mode === 'try' && (!canEdit || state.locked.includes(itemId));
@@ -285,11 +291,14 @@
         }
 
         paint();
-        if (state.marked) { marked = true; canEdit = false; }
         return {
             root,
             state,
-            mark(next = true) { marked = next; canEdit = canEdit && !next; paint(); },
+            mark(next = true) {
+                marked = next;
+                canEdit = canEdit && !next;
+                paint();
+            },
             update({ value: next, editable: nextEditable = canEdit, marked: nextMarked = marked }) {
                 if (next) Object.assign(state, JSON.parse(JSON.stringify(next)));
                 marked = nextMarked;
@@ -304,6 +313,7 @@
             }
         };
     }
+
 
     // ---------- Try it screens data ----------
     const tryScreens = [
@@ -342,6 +352,7 @@
                     value: saved.sortState || null,
                     onChange: (s) => { saved.sortState = s; onChange(); }
                 });
+                handle.root.classList.add('prob-sort-scale');
                 return handle;
             },
             allRightText: 'Yes. Something that can\'t happen is 0, an even chance is ' + P.fractionHtml(1, 2) + ', and something that will happen is 1.',
@@ -421,6 +432,7 @@
                     value: saved.sortState || null,
                     onChange: (s) => { saved.sortState = s; onChange(); }
                 });
+                handle.root.classList.add('prob-sort-order');
                 return handle;
             },
             allRightText: 'Yes. 0.7, then 0.72, then 0.75.',
@@ -442,7 +454,7 @@
         const api = window.Maths1to9Lesson;
         sectionEvent('explanation', 'gate');
         const section = await api.useSectionState('learn', {
-            version: 1,
+            version: 2,
             initial: () => ({ screen: 0, furthestScreen: 0, finished: false }),
             upgrade: () => null
         });
@@ -515,7 +527,7 @@
         api.setSectionAction('interactive', { label: 'Check', disabled: true, onClick() {} });
 
         const section = await api.useSectionState('interactive', {
-            version: 1,
+            version: 2,
             initial: () => ({
                 screen: 0, furthestScreen: 0, finished: false,
                 slides: tryScreens.map(() => ({}))
@@ -598,6 +610,7 @@
                         }
                     }
                     section.save();
+                    updateReset();
                 };
                 handle = ts.setup(body, saved, onChange);
                 // restore feedback on render
@@ -612,74 +625,31 @@
             }
 
             if (ts.kind === 'tap') {
-                // scale
-                const scaleHost = document.createElement('div');
-                P.drawScale(scaleHost, { steps: 10, labels: 'ends' });
-                body.append(scaleHost);
-                const line = scaleHost.querySelector('.prob-line');
-                const track = line.querySelector('.prob-track');
-                track.style.position = 'relative';
-                const overlay = document.createElement('div');
-                overlay.className = 'prob-try3-overlay';
-                overlay.style.position = 'absolute';
-                overlay.style.top = '0';
-                overlay.style.left = '0';
-                overlay.style.width = '100%';
-                overlay.style.height = '100%';
-                track.append(overlay);
-
-                const dot = document.createElement('span');
-                dot.className = 'prob-try3-dot';
-                overlay.append(dot);
-
-                const taps = [];
-                for (let i = 0; i <= 10; i++) {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'prob-try3-tick';
-                    btn.style.left = (i / 10 * 100) + '%';
-                    btn.setAttribute('aria-label', (i / 10).toFixed(1));
-                    const val = i / 10;
-                    btn.addEventListener('click', () => {
-                        if (saved.locked) return;
-                        saved.tapped = val;
-                        dot.style.left = (val * 100) + '%';
-                        dot.classList.remove('is-correct', 'is-wrong');
-                        if (val === 0.7) {
-                            saved.locked = true;
-                            dot.classList.add('is-correct');
-                            saved.feedback = 'Yes. 7 steps of 0.1 from 0.';
-                            feedback.innerHTML = saved.feedback;
-                            feedback.className = engine.feedbackClassName('interactive', { correct: true, visible: true });
-                            section.update(s => { s.slides[index] = saved; });
-                            section.save();
-                            updateAction();
-                        } else if (val === 0.3) {
-                            saved.feedback = 'That\'s 7 steps back from 1. Count 7 steps from 0 instead.';
-                            feedback.innerHTML = saved.feedback;
-                            feedback.className = engine.feedbackClassName('interactive', { correct: false, visible: true });
-                            section.update(s => { s.slides[index] = saved; });
-                            section.save();
-                        } else {
-                            saved.feedback = 'Each step is 0.1. Count 7 steps from 0.';
-                            feedback.innerHTML = saved.feedback;
-                            feedback.className = engine.feedbackClassName('interactive', { correct: false, visible: true });
-                            section.update(s => { s.slides[index] = saved; });
-                            section.save();
-                        }
+                const line = P.drawScale(body, { steps: 10, labels: 'ends' });
+                const control = P.scaleControl(line, 10, value => {
+                    if (saved.locked) return;
+                    saved.tapped = value;
+                    saved.locked = value === .7;
+                    saved.feedback = saved.locked ? 'Yes. 7 steps of 0.1 from 0.'
+                        : value === .3 ? "That's 7 steps back from 1. Count 7 steps from 0 instead."
+                            : 'Each step is 0.1. Count 7 steps from 0.';
+                    section.update(s => { s.slides[index] = saved; });
+                    control.update({ value, editable: !saved.locked,
+                        phase: saved.locked ? 'correct' : 'answer' });
+                    feedback.textContent = saved.feedback;
+                    feedback.className = engine.feedbackClassName('interactive', {
+                        correct: saved.locked, visible: true
                     });
-                    overlay.append(btn);
-                    taps.push(btn);
-                }
-
-                // restore
-                if (saved.tapped != null) {
-                    dot.style.left = (saved.tapped * 100) + '%';
-                    if (saved.locked) dot.classList.add('is-correct');
-                }
+                    updateAction();
+                    updateReset();
+                });
+                control.update({ value: saved.tapped ?? null, editable: !saved.locked,
+                    phase: saved.locked ? 'correct' : 'answer' });
                 if (saved.feedback) {
-                    feedback.innerHTML = saved.feedback;
-                    feedback.className = engine.feedbackClassName('interactive', { correct: saved.locked, visible: true });
+                    feedback.textContent = saved.feedback;
+                    feedback.className = engine.feedbackClassName('interactive', {
+                        correct: saved.locked, visible: true
+                    });
                 }
             }
 
@@ -687,23 +657,16 @@
 
             api.setSectionBack('interactive', state.screen > 0 ? { onClick: () => showScreen(state.screen - 1) } : null);
 
-            const started = (ts.kind === 'sort')
-                ? (saved.sortState && (saved.sortState.locked?.length || saved.done))
-                : (saved.tapped != null);
-            api.setSectionReset('interactive', started ? () => {
-                if (ts.kind === 'sort') {
-                    saved.sortState = null;
-                    saved.done = false;
-                    saved.feedback = '';
-                } else {
-                    saved.tapped = null;
-                    saved.locked = false;
-                    saved.feedback = '';
-                }
-                section.update(s => { s.slides[index] = saved; });
-                section.save();
-                render();
-            } : null);
+            function updateReset() {
+                const started = ts.kind === 'sort'
+                    ? saved.sortState && Object.values(saved.sortState.placed).some(items => items.length)
+                    : saved.tapped != null;
+                api.setSectionReset('interactive', started ? () => {
+                    section.update(s => { s.slides[index] = {}; });
+                    render();
+                } : null);
+            }
+            updateReset();
 
             function updateAction() {
                 const done = isComplete(index);

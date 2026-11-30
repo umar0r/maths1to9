@@ -60,229 +60,172 @@
         return span;
     }
 
-    function drawScale(host, options) {
-        options = options || {};
+    function drawScale(host, options = {}) {
         const steps = options.steps || 4;
-        const labelsOpt = options.labels == null ? 'ends' : options.labels;
-        const labelRows = Array.isArray(labelsOpt)
-            ? labelsOpt.slice()
-            : (labelsOpt === 'ends' ? ['ends'] : [labelsOpt]);
-        const words = !!options.words;
-        const stretches = !!options.stretches;
-        const dots = Array.isArray(options.dots) ? options.dots : [];
-        const notes = Array.isArray(options.notes) ? options.notes : [];
-
+        const labels = Array.isArray(options.labels) ? options.labels : [options.labels || 'ends'];
         const line = document.createElement('div');
         line.className = 'prob-line';
         line.setAttribute('role', 'img');
-        host.append(line);
-
+        line.setAttribute('aria-label', `Probability scale from 0 to 1, in ${steps} equal steps.`);
         const track = document.createElement('div');
         track.className = 'prob-track';
-        line.append(track);
-
-        // brackets above
-        if (stretches) {
-            const bracketLayer = document.createElement('div');
-            bracketLayer.className = 'prob-brackets';
-            track.append(bracketLayer);
-            const left = document.createElement('span');
-            left.className = 'prob-bracket prob-bracket--left';
-            left.textContent = 'Unlikely';
-            bracketLayer.append(left);
-            const right = document.createElement('span');
-            right.className = 'prob-bracket prob-bracket--right';
-            right.textContent = 'Likely';
-            bracketLayer.append(right);
-        }
-
-        // ticks container (first label row)
         const ticks = document.createElement('div');
         ticks.className = 'prob-ticks';
-        track.append(ticks);
-
-        const halfIndex = steps % 2 === 0 ? steps / 2 : -1;
-
-        function tickLabel(rowKind, i) {
-            return formatLabel(rowKind, i, steps);
-        }
-
-        // first label row ticks
-        for (let i = 0; i <= steps; i++) {
+        for (let index = 0; index <= steps; index++) {
             const tick = document.createElement('span');
-            tick.style.left = `${(i / steps) * 100}%`;
-            const t = tickLabel(labelRows[0] || 'ends', i);
-            if (labelRows[0] === 'fractions' && t.includes('/') && t !== '0' && t !== '1') {
-                const parts = t.split('/');
-                const frac = document.createElement('span');
-                frac.className = 'prob-frac-inline';
-                frac.innerHTML = fractionHtml(parts[0], parts[1]);
-                tick.append(frac);
-            } else {
-                tick.textContent = t;
-            }
-            if (i === halfIndex && words) tick.classList.add('prob-zero');
+            tick.style.left = `${index / steps * 100}%`;
+            if (options.words && index / steps === .5) tick.className = 'prob-half';
             ticks.append(tick);
         }
+        track.append(ticks);
+        line.append(track);
+        host.append(line);
 
-        // extra label rows
-        labelRows.slice(1).forEach((rowKind, ridx) => {
-            const row = document.createElement('div');
-            row.className = 'prob-ticks prob-ticks--extra';
-            row.style.top = `${2.5 + (ridx + 1) * 1.1}rem`;
-            track.append(row);
-            for (let i = 0; i <= steps; i++) {
-                const tick = document.createElement('span');
-                tick.style.left = `${(i / steps) * 100}%`;
-                const t = tickLabel(rowKind, i);
-                if (rowKind === 'fractions' && t.includes('/') && t !== '0' && t !== '1') {
-                    const parts = t.split('/');
-                    const frac = document.createElement('span');
-                    frac.className = 'prob-frac-inline';
-                    frac.innerHTML = fractionHtml(parts[0], parts[1]);
-                    tick.append(frac);
-                } else {
-                    tick.textContent = t;
-                }
-                row.append(tick);
-            }
-        });
-
-        // dots with letters
-        dots.forEach((dot, idx) => {
-            const letter = dot.label || String.fromCharCode(65 + idx);
-            const marker = document.createElement('span');
-            marker.className = 'prob-marker';
-            marker.style.left = `${dot.value * 100}%`;
-            track.append(marker);
-            const val = document.createElement('span');
-            val.className = 'prob-dot-value';
-            val.style.left = `${dot.value * 100}%`;
-            val.textContent = letter;
-            track.append(val);
-        });
-
-        // words row
-        if (words) {
-            const wrow = document.createElement('div');
-            wrow.className = 'prob-words';
-            const w0 = document.createElement('span'); w0.style.left = '0%'; w0.textContent = 'Impossible'; wrow.append(w0);
-            if (halfIndex >= 0) {
-                const w1 = document.createElement('span'); w1.style.left = '50%'; w1.textContent = 'Even chance'; wrow.append(w1);
-            }
-            const w2 = document.createElement('span'); w2.style.left = '100%'; w2.textContent = 'Certain'; wrow.append(w2);
-            track.append(wrow);
+        if (options.stretches) {
+            const brackets = makeRow(track, 'prob-brackets');
+            posSpan(brackets, 'Unlikely', 0, 'prob-bracket prob-bracket--left');
+            posSpan(brackets, 'Likely', 50, 'prob-bracket prob-bracket--right');
         }
-
-        // notes (arrowedChart style)
-        if (notes.length) {
-            const block = document.createElement('div');
-            block.className = 'pv-notes';
-            const labels = document.createElement('div');
-            labels.className = 'pv-notes__labels';
-            const noteTexts = notes.map(n => (typeof n === 'string' ? n : n.text));
-            const spans = noteTexts.map(t => {
-                const s = document.createElement('span');
-                s.textContent = t;
-                return labels.appendChild(s);
+        (options.dots || []).forEach((dot, index) => {
+            posSpan(track, '', dot.value * 100, 'prob-marker');
+            posSpan(track, dot.label || String.fromCharCode(65 + index), dot.value * 100, 'prob-dot-value');
+        });
+        // Only the ticks draw a line. Label rows occupy their own height in
+        // normal flow, including enough room for a stacked fraction.
+        labels.forEach(kind => {
+            const row = makeRow(track, `prob-labels${kind === 'fractions' ? ' prob-labels--fractions' : ''}`);
+            for (let index = 0; index <= steps; index++) {
+                const text = formatLabel(kind, index, steps);
+                const fraction = kind === 'fractions' && text.includes('/');
+                const html = fraction ? fractionHtml(...text.split('/')) : text;
+                const label = posSpan(row, html, index / steps * 100, '', fraction);
+                if (options.words && index / steps === .5) label.className = 'prob-half-label';
+            }
+        });
+        if (options.words) {
+            const words = makeRow(track, 'prob-words');
+            ['Impossible', 'Even chance', 'Certain'].forEach((word, index) => {
+                posSpan(words, word, index * 50, '');
             });
-            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        }
+        const notes = options.notes || [];
+        if (notes.length) {
+            line.classList.add('pv-notes');
+            const labels = makeRow(line, 'pv-notes__labels');
+            const spans = notes.map(note => {
+                const span = document.createElement('span');
+                span.textContent = note.text;
+                labels.append(span);
+                return span;
+            });
+            const ns = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(ns, 'svg');
             svg.setAttribute('class', 'pv-notes__arrows');
             svg.setAttribute('aria-hidden', 'true');
-            block.append(labels, svg);
-            // target anchors: store percentages
-            const targets = notes.map(n => (typeof n === 'string' ? 0 : (n.targetPercent || 0)));
-            host.append(block);
-
+            line.append(svg);
             function drawArrows() {
-                if (!block.isConnected) return;
-                const origin = block.getBoundingClientRect();
+                if (!line.isConnected) { observer.disconnect(); return; }
+                const origin = line.getBoundingClientRect();
+                const axis = ticks.getBoundingClientRect();
                 svg.setAttribute('width', origin.width);
                 svg.setAttribute('height', origin.height);
                 svg.replaceChildren();
-                // shift labels like arrowedChart
-                labels.style.marginLeft = '0px';
-                // simple: no shift
-                noteTexts.forEach((t, index) => {
-                    const label = spans[index];
-                    const targetPct = targets[index];
-                    const lRect = label.getBoundingClientRect();
-                    const sx = lRect.right - origin.left + 8;
-                    const sy = lRect.top + lRect.height / 2 - origin.top;
-                    // target x from line position: need line rect
-                    const lineRect = line.getBoundingClientRect();
-                    const tx = lineRect.left + (targetPct / 100) * lineRect.width - origin.left;
-                    const ty = lineRect.top - origin.top + 10; // just below? adjust
-                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                    path.setAttribute('d', `M ${sx} ${sy} C ${sx + (tx - sx) * 0.55} ${sy + 3}, ${tx + 2} ${sy - (sy - ty) * 0.35}, ${tx} ${ty}` +
-                        ` M ${tx - 6} ${ty + 9} L ${tx} ${ty} L ${tx + 6} ${ty + 8}`);
+                notes.forEach((note, index) => {
+                    const label = spans[index].getBoundingClientRect();
+                    const tx = axis.left + note.targetPercent / 100 * axis.width - origin.left;
+                    const ty = axis.top - origin.top + 6;
+                    const leftward = tx < label.left + label.width / 2 - origin.left;
+                    const sx = (leftward ? label.left - 8 : label.right + 8) - origin.left;
+                    const sy = label.top + label.height / 2 - origin.top;
+                    const path = document.createElementNS(ns, 'path');
+                    path.setAttribute('d', `M ${sx} ${sy} C ${sx + (tx - sx) * 0.55} ${sy + 3}, ${tx + 2} ${sy - (sy - ty) * 0.35}, ${tx} ${ty}`
+                        + ` M ${tx - 6} ${ty + 9} L ${tx} ${ty} L ${tx + 6} ${ty + 8}`);
                     svg.append(path);
                 });
             }
-            const ro = new ResizeObserver(() => drawArrows());
-            ro.observe(block);
+            const observer = new ResizeObserver(drawArrows);
+            observer.observe(line);
             requestAnimationFrame(drawArrows);
         }
-
         return line;
     }
 
-    // ---------- tap-scale widget ----------
-    function tapScaleWidget(steps, target, pText) {
-        pText = pText || String(target);
+    function snapScale(clientX, left, width, steps) {
+        const tick = Math.round((clientX - left) / width * steps);
+        return Math.max(0, Math.min(steps, tick)) / steps;
+    }
+
+    // The movable Negative numbers line measures the track, then rounds to
+    // the nearest step. The same control handles taps, drags and arrow keys.
+    function scaleControl(line, steps, onChange) {
+        const track = line.querySelector('.prob-track');
+        const dot = posSpan(track, '', 0, 'prob-marker prob-input-dot');
+        const answer = posSpan(track, '', 0, 'prob-marker prob-answer-dot is-correct');
+        let value = null;
+        let editable = true;
+        line.classList.add('prob-line--movable');
+        line.setAttribute('role', 'slider');
+        line.setAttribute('aria-valuemin', '0');
+        line.setAttribute('aria-valuemax', '1');
+        line.tabIndex = 0;
+        function update({ value: next, editable: canEdit, phase = 'answer', target }) {
+            value = next;
+            editable = canEdit;
+            line.setAttribute('aria-disabled', String(!editable));
+            if (value === null) line.removeAttribute('aria-valuenow');
+            else line.setAttribute('aria-valuenow', String(value));
+            dot.hidden = value === null;
+            dot.style.left = `${(value ?? 0) * 100}%`;
+            dot.classList.toggle('is-correct', phase === 'correct');
+            dot.classList.toggle('is-wrong', phase === 'wrong');
+            answer.hidden = phase !== 'wrong' || target === undefined;
+            answer.style.left = `${(target ?? 0) * 100}%`;
+        }
+        function move(next) {
+            if (!editable) return;
+            update({ value: next, editable: true });
+            onChange(next);
+        }
+        function fromPointer(event) {
+            const rect = track.getBoundingClientRect();
+            move(snapScale(event.clientX, rect.left, rect.width, steps));
+        }
+        let dragging = false;
+        line.addEventListener('pointerdown', event => {
+            if (!editable || event.button > 0) return;
+            dragging = true;
+            line.setPointerCapture(event.pointerId);
+            fromPointer(event);
+        });
+        line.addEventListener('pointermove', event => { if (dragging) fromPointer(event); });
+        line.addEventListener('pointerup', () => { dragging = false; });
+        line.addEventListener('pointercancel', () => { dragging = false; });
+        line.addEventListener('keydown', event => {
+            if (!editable || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+            event.preventDefault();
+            const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1
+                : Math.round((value ?? 0) * steps) / steps + (event.key === 'ArrowRight' ? 1 : -1) / steps;
+            move(Math.max(0, Math.min(steps, Math.round(next * steps))) / steps);
+        });
+        update({ value: null, editable: true });
+        return { update, focus: () => line.focus() };
+    }
+
+    function tapScaleWidget(steps, target, pText = String(target)) {
         return {
             keepValueOnRetry: true,
             render(host, { value, editable, onChange }) {
-                const scaleHost = document.createElement('div');
-                drawScale(scaleHost, { steps: steps, labels: 'ends' });
-                host.append(scaleHost);
-                const line = scaleHost.querySelector('.prob-line');
-                const track = line.querySelector('.prob-track');
-                track.style.position = 'relative';
-                const overlay = document.createElement('div');
-                overlay.className = 'prob-try3-overlay';
-                overlay.style.position = 'absolute';
-                overlay.style.top = '0';
-                overlay.style.left = '0';
-                overlay.style.width = '100%';
-                overlay.style.height = '100%';
-                track.append(overlay);
-                const dot = document.createElement('span');
-                dot.className = 'prob-try3-dot';
-                overlay.append(dot);
-                if (value != null) dot.style.left = (value * 100) + '%';
-                if (editable) {
-                    for (let i = 1; i < steps; i++) {
-                        const val = i / steps;
-                        const btn = document.createElement('button');
-                        btn.type = 'button';
-                        btn.className = 'prob-try3-tick';
-                        btn.style.left = (val * 100) + '%';
-                        btn.setAttribute('aria-label', String(val));
-                        btn.addEventListener('click', () => {
-                            dot.style.left = (val * 100) + '%';
-                            dot.classList.remove('is-correct', 'is-wrong');
-                            onChange(val);
-                        });
-                        overlay.append(btn);
-                    }
-                } else {
-                    if (value === target) dot.classList.add('is-correct');
-                    else dot.classList.add('is-wrong');
-                    if (value !== target) {
-                        const green = document.createElement('span');
-                        green.className = 'prob-try3-dot is-correct';
-                        green.style.left = (target * 100) + '%';
-                        overlay.append(green);
-                    }
-                }
+                const line = drawScale(host, { steps, labels: 'ends' });
+                const handle = scaleControl(line, steps, onChange);
+                return {
+                    update: next => handle.update({ ...next, target }),
+                    focus: handle.focus
+                };
             },
             isEmpty(value) { return value == null; },
             mark(value) {
-                const correct = value === target;
-                if (correct) return { correct: true, feedback: '' };
-                return { correct: false, feedback: `${pText} is ${Math.round(target * steps)} steps from 0.` };
-                // note: p text should be used by caller; here target number
+                return value === target ? { correct: true, feedback: '' }
+                    : { correct: false, feedback: `${pText} is ${Math.round(target * steps)} steps from 0.` };
             },
             answerText(value) { return `You tapped ${value}.`; }
         };
@@ -631,6 +574,7 @@
             { label: `${pctNum.toFixed(1)}%`, value: pctDec },
             { label: `${fr.t}/${fr.b}`, value: fracDec }
         ];
+        if (new Set(forms.map(form => form.value)).size !== forms.length) return orderQ(random);
         // adjust closeness: ensure at least two within 0.02 by nudging? We'll just use; may fail test rarely. Try to make pct close to dec.
         // sort by value
         const sorted = forms.slice().sort((a, b) => a.value - b.value);
@@ -654,6 +598,8 @@
         const pctLabel = forms.find(f => f.label.includes('%')).label;
         const others = forms.filter(f => f !== forms.find(f => f.label.includes('%')));
         const pctLastOpt = others.map(f => f.label).join(', ') + ', ' + pctLabel;
+        // The percentage-last mistake must differ from both other options.
+        if (pctLastOpt === rightOpt || pctLastOpt === reverseOpt) return orderQ(random);
         // one other random permutation
         const perms = [];
         const arr = forms.map(f => f.label);
@@ -828,7 +774,7 @@
     }
 
     window.ProbabilityScale = {
-        drawScale, fractionHtml, gcd, reduce,
+        drawScale, scaleControl, snapScale, fractionHtml, gcd, reduce,
         thingReasons, thingAnswer, thingPool,
         practiceTypes, pick, prepare, generate,
         tapScaleWidget, checks
