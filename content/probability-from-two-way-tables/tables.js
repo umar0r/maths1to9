@@ -247,7 +247,191 @@
         });
     }
 
-    const helpers = { tables, fractionHtml, drawTable, fractionBoxes, fractionNumbers, markGuidedFraction, markGuidedTap };
+    const contexts = {
+        games: tables.games,
+        music: tables.music,
+        fans: tables.fans,
+        snacks: { title: 'Break-time snacks', rows: ['Water', 'Juice'], cols: ['Fruit', 'Crisps'] },
+        lunch: { title: 'How pupils have lunch', rows: ['Boys', 'Girls'], cols: ['School dinner', 'Packed lunch'] }
+    };
+    const practiceTypes = ['total', 'cell', 'row-or-column', 'which-fraction', 'totals-table', 'simplest'];
+
+    function makeTable(random, contextId) {
+        const context = contexts[contextId];
+        if (!context) throw new Error(`Unknown table context: ${contextId}`);
+        let values, total;
+        do {
+            const available = Array.from({ length: 23 }, (_, index) => index + 3);
+            values = Array.from({ length: 4 }, () => available.splice(Math.floor(random() * available.length), 1)[0]);
+            total = values.reduce((sum, n) => sum + n, 0);
+        } while (total < 20 || total > 80);
+        return {
+            title: context.title, rows: [...context.rows], cols: [...context.cols],
+            cells: [values.slice(0, 2), values.slice(2)],
+            totals: contextId === 'fans' || random() < 1 / 3
+        };
+    }
+
+    function tableTotals(table) {
+        const rows = table.cells.map(row => row.reduce((sum, n) => sum + n, 0));
+        const cols = table.cols.map((_, col) => table.cells.reduce((sum, row) => sum + row[col], 0));
+        return { rows, cols, total: rows.reduce((sum, n) => sum + n, 0) };
+    }
+
+    function hcf(a, b) {
+        while (b) [a, b] = [b, a % b];
+        return Math.abs(a);
+    }
+
+    function properFactor(n) {
+        for (let factor = 2; factor * factor <= n; factor++) {
+            if (n % factor === 0) return factor;
+        }
+        return null;
+    }
+
+    function fractionText(top, bottom) { return `${top}/${bottom}`; }
+
+    function eventLabel(name) {
+        return /^(Year |PC$|K-pop$)/.test(name) ? name : name.toLowerCase();
+    }
+
+    function targetFor(table, kind, row, col) {
+        const totals = tableTotals(table);
+        const top = kind === 'cell' ? table.cells[row][col] : kind === 'row' ? totals.rows[row] : totals.cols[col];
+        const label = kind === 'cell' ? `${eventLabel(table.rows[row])} and ${eventLabel(table.cols[col])}`
+            : eventLabel(kind === 'row' ? table.rows[row] : table.cols[col]);
+        return { kind, row, col, top, bottom: totals.total, label };
+    }
+
+    function pickPractice(random, shared) {
+        // Every type appears. Four further typed questions keep the session mixed.
+        const pool = [...practiceTypes, 'total', 'cell', 'row-or-column', 'totals-table'];
+        let types;
+        do {
+            types = shared.shuffle(pool, random);
+        } while (types.some((type, index) => index > 1 && type === types[index - 1] && type === types[index - 2]) ||
+            types.some((type, index) => index > 1 && [type, types[index - 1], types[index - 2]]
+                .every(name => name === 'which-fraction' || name === 'simplest')));
+        let previous = null;
+        return types.map(type => {
+            const choices = Object.keys(contexts).filter(id => id !== previous);
+            const contextId = choices[Math.floor(random() * choices.length)];
+            previous = contextId;
+            return { type, contextId, seed: Math.floor(random() * 4294967296) };
+        });
+    }
+
+    function practiceData(item, random, shared) {
+        let table, target, options, factor, common;
+        const people = item.contextId === 'fans' ? 'fans' : 'pupils';
+        const person = item.contextId === 'fans' ? 'fan' : 'pupil';
+        const choice = item.type === 'which-fraction' || item.type === 'simplest';
+        do {
+            table = makeTable(random, item.contextId);
+            if (item.type === 'total') table.totals = false;
+            if (item.type === 'totals-table') table.totals = true;
+            const row = Math.floor(random() * 2), col = Math.floor(random() * 2);
+            const kind = item.type === 'cell' ? 'cell'
+                : item.type === 'totals-table' || item.type === 'simplest'
+                    ? ['cell', 'row', 'column'][Math.floor(random() * 3)]
+                    : random() < .5 ? 'row' : 'column';
+            target = targetFor(table, kind, row, col);
+            const totals = tableTotals(table);
+            if (item.type === 'which-fraction') {
+                const oneCell = table.cells[row][col];
+                const otherTotal = kind === 'row' ? totals.rows[1 - row] : totals.cols[1 - col];
+                options = [
+                    { top: target.top, bottom: totals.total, correct: true,
+                        feedback: `Yes. ${target.top} out of ${totals.total} ${people}.` },
+                    { top: 1, bottom: target.top,
+                        feedback: `Don't put 1 on top. The top is how many ${people} you want.` },
+                    { top: oneCell, bottom: totals.total,
+                        feedback: `Add the whole ${kind}, not just one number.` },
+                    { top: target.top, bottom: otherTotal,
+                        feedback: 'The bottom is the total for the whole table.' }
+                ];
+            } else if (item.type === 'simplest') {
+                common = hcf(target.top, target.bottom);
+                factor = properFactor(common);
+                if (!factor) continue;
+                options = [
+                    { top: target.top / common, bottom: target.bottom / common, correct: true,
+                        feedback: `Yes. Divide the top and bottom by ${common}.` },
+                    { top: target.top / factor, bottom: target.bottom / factor,
+                        feedback: `That's simpler, but you can still divide both by ${common / factor}.` },
+                    { top: target.top / common, bottom: target.bottom,
+                        feedback: `Divide the bottom by ${common} too.` },
+                    { top: target.bottom, bottom: target.top,
+                        feedback: 'The number you want goes on top.' }
+                ];
+            }
+            if (!choice || (options && options.every((option, index) => options.slice(0, index)
+                .every(other => option.top * other.bottom !== other.top * option.bottom)))) break;
+        } while (true);
+        const data = { type: item.type, contextId: item.contextId, table, target, people, person };
+        if (choice) data.options = shared.shuffle(options.map(option => ({
+            ...option, label: fractionText(option.top, option.bottom)
+        })), random);
+        return data;
+    }
+
+    function practiceRules(data) {
+        const { table, target, people, type } = data;
+        const totals = tableTotals(table);
+        const { row, col, top, bottom, kind } = target;
+        const rules = [];
+        if (type === 'total') {
+            totals.rows.forEach(value => rules.push({ value: String(value), feedback: "That's one row. Add all four numbers." }));
+            totals.cols.forEach(value => rules.push({ value: String(value), feedback: "That's one column. Add all four numbers." }));
+            return { rules, fallback: 'Add all four numbers.' };
+        }
+        // Totals-table mistakes use the message about the bottom-right total.
+        if (type === 'totals-table') {
+            [...totals.rows, ...totals.cols].forEach(value => rules.push({
+                value: fractionText(top, value),
+                feedback: "The whole table's total is the number in the bottom right."
+            }));
+        }
+        if (kind === 'cell') {
+            [totals.rows[row], totals.cols[col]].forEach(value => rules.push({
+                value: fractionText(top, value), feedback: 'The bottom is the total for the whole table.'
+            }));
+            rules.push({ value: fractionText(1, top),
+                feedback: `The top is how many ${people} you want. The bottom is the total for the whole table.` });
+            return { rules, fallback: `Find where the ${table.rows[row]} row and the ${table.cols[col]} column meet, then put it over the total for the whole table.` };
+        }
+        const cells = kind === 'row' ? table.cells[row] : table.cells.map(values => values[col]);
+        cells.forEach(value => rules.push({ value: fractionText(value, bottom),
+            feedback: `That's only part of the ${kind}. Add the whole ${kind}.` }));
+        rules.push({ value: '1', feedback: 'The bottom is the total for the whole table.' });
+        return { rules, fallback: `Add up the ${kind}, then put it over the total for the whole table.` };
+    }
+
+    function practiceQuestion(data) {
+        const { table, target, people, person, type } = data;
+        const { top, bottom, label } = target;
+        const choice = type === 'which-fraction' || type === 'simplest';
+        const total = tableTotals(table).total;
+        const prompt = type === 'total' ? `How many ${people} are in the table altogether?`
+            : type === 'simplest' ? `P(${label}) = ${fractionText(top, bottom)}. Write this in its simplest form.`
+                : type === 'which-fraction' ? `One is picked at random. What is P(${label})?`
+                    : type === 'totals-table' ? `What is P(${label})?`
+                        : `One ${person} is picked at random. What is P(${label})?`;
+        const definition = { questionType: type, input: choice ? 'choice' : 'number', prompt,
+            figure: host => drawTable(host, table) };
+        if (choice) return { ...definition, options: data.options };
+        const common = hcf(top, bottom);
+        const feedback = type === 'total' ? `Yes. ${total} ${people} altogether.`
+            : `Yes. ${top} out of ${bottom} ${people}.` + (common > 1
+                ? ` In its simplest form that's ${fractionText(top / common, bottom / common)}.` : '');
+        return { ...definition, fractions: type !== 'total', answer: type === 'total' ? String(total) : fractionText(top, bottom),
+            feedback, ...practiceRules(data) };
+    }
+
+    const helpers = { tables, fractionHtml, drawTable, fractionBoxes, fractionNumbers, markGuidedFraction, markGuidedTap,
+        contexts, practiceTypes, makeTable, tableTotals, hcf, pickPractice, practiceData, practiceRules, practiceQuestion };
+
     if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
     else scope.Maths1to9TwoWayTables = helpers;
 })(typeof window !== 'undefined' ? window : globalThis);
