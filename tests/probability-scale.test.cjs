@@ -81,3 +81,14 @@ test('probability-scale: Check is planned and all five Check types report a skil
     assert.equal(lesson.comparison.questions.length, 5);
     for (const q of P.checks()) assert.ok(lesson.assessment.question_types[q.questionType]);
 });
+
+test('probability-scale: lesson helpers can load before the shared engine', () => {
+    const earlyWindow = {};
+    vm.runInNewContext(fs.readFileSync(path.join(contentDir, 'probability-scale/scale.js'), 'utf8'), {
+        window: earlyWindow
+    });
+    earlyWindow.Maths1to9LessonEngine = window.Maths1to9LessonEngine;
+    const items = earlyWindow.ProbabilityScale.pick(seededRandom(1));
+    assert.equal(items.length, 10);
+    assert.ok(earlyWindow.ProbabilityScale.generate(items[0], seededRandom(items[0].seed)));
+});

@@ -65,7 +65,7 @@ $pageTitle = 'The probability scale';
     <!-- Shared browser progress handling -->
     <script src="../../assets/js/progress.js?v=3"></script>
 
-    <script src="./scale.js?v=2"></script>
+    <script src="./scale.js?v=3"></script>
 
     <!-- Data and behaviour specific to this lesson -->
     <script src="./questions.js?v=2"></script>
