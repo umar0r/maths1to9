@@ -128,26 +128,18 @@
             notes.forEach(({ label, cell, side }) => {
                 const from = label.getBoundingClientRect();
                 const to = cell.getBoundingClientRect();
-                let sx, sy, tx, ty, curve;
-                if (side === 'left') {
-                    sx = from.left + from.width / 2 - origin.left;
-                    sy = from.top - origin.top - 4;
-                    tx = to.left - origin.left - 3;
-                    ty = to.top + to.height / 2 - origin.top;
-                    // Run outside the table, clear of all words and numbers.
-                    curve = `C 1 ${sy - 12}, 1 ${ty}, ${tx} ${ty}`;
-                } else {
-                    sx = from.left + from.width / 2 - origin.left;
-                    sy = (side === 'top' ? from.bottom + 4 : from.top - 4) - origin.top;
-                    tx = to.left + to.width / 2 - origin.left;
-                    ty = (side === 'top' ? to.top - 3 : to.bottom + 3) - origin.top;
-                    curve = `C ${sx + 9} ${sy + (ty - sy) * .4}, ${tx - 7} ${ty - (ty - sy) * .25}, ${tx} ${ty}`;
-                }
+                const tx = side === 'left' ? to.left - origin.left - 3
+                    : to.left + to.width / 2 - origin.left;
+                const ty = side === 'left' ? to.top + to.height / 2 - origin.top
+                    : (side === 'top' ? to.top - 3 : to.bottom + 3) - origin.top;
+                // Place value's curve starts outside the label, mirrored when
+                // its target is to the left. Note positions stay unchanged.
+                const targetOnLeft = tx < from.left + from.width / 2 - origin.left;
+                const sx = (targetOnLeft ? from.left - 8 : from.right + 8) - origin.left;
+                const sy = from.top + from.height / 2 - origin.top;
                 const path = document.createElementNS(ns, 'path');
-                // The final segment gives the direction for an open arrowhead.
-                const angle = side === 'left' ? 0 : side === 'top' ? Math.PI / 2 : -Math.PI / 2;
-                const wing = offset => `${tx - 8 * Math.cos(angle + offset)} ${ty - 8 * Math.sin(angle + offset)}`;
-                path.setAttribute('d', `M ${sx} ${sy} ${curve} M ${wing(-.55)} L ${tx} ${ty} L ${wing(.55)}`);
+                path.setAttribute('d', `M ${sx} ${sy} C ${sx + (tx - sx) * 0.55} ${sy + 3}, ${tx + 2} ${sy - (sy - ty) * 0.35}, ${tx} ${ty}`
+                    + ` M ${tx - 6} ${ty + 9} L ${tx} ${ty} L ${tx + 6} ${ty + 8}`);
                 svg.append(path);
             });
         }
