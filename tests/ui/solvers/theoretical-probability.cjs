@@ -99,7 +99,9 @@ async function answerFor(page, text) {
     if (/^What is P\((\w+)\)\?$/.test(text)) {
         const wheel = page.locator('.prob-wheel:visible');
         const label = await wheel.getAttribute('aria-label');
-        const groups = [...label.matchAll(/(\d+) (\w+)/g)].map(match => ({ count: Number(match[1]), colour: match[2] }));
+        // Only the part after the colon lists colours: "... 10 equal slices: 8 pink, 2 blue."
+        const listed = label.includes(':') ? label.slice(label.indexOf(':') + 1) : label;
+        const groups = [...listed.matchAll(/(\d+) (\w+)/g)].map(match => ({ count: Number(match[1]), colour: match[2] }));
         const total = groups.reduce((sum, group) => sum + group.count, 0);
         const wanted = text.match(/What is P\((\w+)\)\?/)[1];
         return over(groups.find(group => group.colour === wanted).count, total);
