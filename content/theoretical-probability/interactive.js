@@ -76,7 +76,7 @@
                     label: 'Seven cards: 2, 4, 4, 7, 8, 9, 9. The 8 and both 9s are picked out.'
                 });
                 annotated(root, box, [
-                    { text: 'Both 9s count.', target: cards[5] },
+                    { text: 'Both 9s count.', target: [cards[5], cards[6]] },
                     { text: '7 cards in total.', target: box, align: 'start' }
                 ]);
                 root.append(sumLine({ label: 'P(greater than 7) =', top: 3, bottom: 7 }));
@@ -269,7 +269,7 @@
         const api = window.Maths1to9Lesson;
         sectionEvent('interactive', 'gate');
         const section = await api.useSectionState('interactive', {
-            version: 1,
+            version: 2,
             initial: () => ({ screen: 0, index: 0, furthestScreen: 0, finished: false, work: {} }),
             upgrade: () => null
         });
@@ -411,6 +411,7 @@
                     const picked = work.picked.includes(index + 1);
                     face.classList.toggle('is-picked', picked);
                     face.setAttribute('aria-pressed', String(picked));
+                    if (face.tagName === 'BUTTON') face.disabled = readOnly() || work.phase === 'correct';
                 });
             }
             if (picture?.cards) {
@@ -418,6 +419,7 @@
                     const picked = work.picked.includes(picture.members[index].name);
                     card.classList.toggle('is-picked', picked);
                     card.setAttribute('aria-pressed', String(picked));
+                    if (card.tagName === 'BUTTON') card.disabled = readOnly() || work.phase === 'correct';
                 });
             }
             if (picture?.slices) {

@@ -50,36 +50,15 @@
 .prob-picture { display: block; }
 
 .prob-figure__notes {
-    position: relative;
-    min-height: 1.5rem;
+    display: grid;
+    gap: .9rem;
+    width: fit-content;
+    max-width: 100%;
     margin-top: 2.25rem;
 }
 
-.prob-note {
-    position: absolute;
-    top: 0;
-    color: #334155;
-    font-size: .9rem;
-    line-height: 1.3;
-    white-space: nowrap;
-}
-
-.prob-arrow {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
-}
-
-.prob-arrow path {
-    fill: none;
-    stroke: #334155;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
+.prob-note { font-size: 1rem; }
+.prob-arrow { position: absolute; inset: 0; overflow: visible; pointer-events: none; fill: none; stroke: #334155; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Dice: one row of six, two rows of three on a phone. */
 .prob-dice {
@@ -97,7 +76,7 @@
 .prob-die svg { display: block; width: 100%; height: auto; }
 .prob-die__box { fill: #ffffff; stroke: var(--border-dark); stroke-width: 2; }
 .prob-die__dot { fill: #1c2b4a; }
-.prob-die.is-picked .prob-die__box { fill: var(--primary-light); stroke: var(--primary); stroke-width: 3.5; }
+.prob-die.is-picked .prob-die__box { fill: var(--primary-light); stroke: var(--primary); stroke-width: 3; }
 
 /* Cards: a row that wraps. */
 .prob-cards {
@@ -110,19 +89,18 @@
 .prob-card {
     display: grid;
     place-items: center;
-    min-width: 2.1rem;
-    min-height: 3rem;
-    padding: .2rem .35rem;
+    min-width: 44px;
+    min-height: 64px;
+    padding: .65rem;
     border: 2px solid var(--border-dark);
-    border-radius: 8px;
+    border-radius: .5rem;
     background: #ffffff;
-    font-size: 1.15rem;
+    font-size: 1.6rem;
     font-weight: 800;
 }
 
 .prob-card.is-picked {
     border-color: var(--primary);
-    border-width: 3px;
     background: var(--primary-light);
 }
 
@@ -155,7 +133,9 @@
 }
 
 .prob-gems.is-picked .prob-gem {
-    box-shadow: 0 0 0 2px var(--primary-light), 0 0 0 3.5px var(--primary);
+    background: var(--primary-light);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--primary);
 }
 
 .prob-gems__label {
@@ -179,7 +159,7 @@
     width: 5.2rem;
     padding: .55rem .3rem .6rem;
     border: 2px solid var(--border-dark);
-    border-radius: 12px;
+    border-radius: .5rem;
     background: #ffffff;
 }
 
@@ -190,7 +170,6 @@
 
 .prob-member.is-picked {
     border-color: var(--primary);
-    border-width: 3px;
     background: var(--primary-light);
 }
 
@@ -234,7 +213,7 @@ button.prob-member {
 .prob-die--tap:focus-visible,
 button.prob-member:focus-visible {
     outline: 3px solid var(--primary-dark);
-    outline-offset: 3px;
+    outline-offset: 2px;
 }
 
 /* The stacked fraction the pupil fills with the number cards. */
@@ -259,7 +238,9 @@ button.prob-member:focus-visible {
 .prob-fraction-box--bottom { padding-top: .4rem; border-top: 2px solid var(--text); }
 
 /* Try it 3: the slices that count light up once the answer is right. */
-.prob-slice.is-picked path { stroke: var(--primary); stroke-width: 3; }
+.prob-slice.is-picked path { fill: var(--primary-light); stroke: var(--primary); stroke-width: 3; }
 
 /* Programmatic screen focus keeps its place without a heading outline. */
 body[data-lesson-id="theoretical-probability"] [data-screen-heading][tabindex="-1"]:focus { outline: none; }
+
+.prob-die--tap:disabled, button.prob-member:disabled { cursor: default; }
