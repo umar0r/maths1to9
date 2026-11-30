@@ -514,6 +514,7 @@
                 questionType: 'same-as',
                 input: 'number',
                 prompt: `Write ${decText} as a percentage.`,
+                unit: '%',
                 answer: String(ans),
                 rules: [{ value: decText, feedback: 'Multiply by 100 to turn a decimal into a percentage.' }],
                 fallback: 'Multiply by 100 to turn a decimal into a percentage.'
