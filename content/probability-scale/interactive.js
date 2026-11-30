@@ -280,7 +280,10 @@
                     if (chip.tagName === 'BUTTON') {
                         chip.type = 'button';
                         chip.disabled = mode === 'try' && (!canEdit || state.locked.includes(itemId));
-                        chip.addEventListener('click', () => takeBack(itemId));
+                        chip.addEventListener('click', () => {
+                            if (state.selected) place(slotId);
+                            else takeBack(itemId);
+                        });
                     }
                     if (state.locked.includes(itemId)) chip.classList.add('is-correct');
                     if (marked) chip.classList.add(right ? 'is-correct' : 'is-incorrect');
@@ -454,7 +457,7 @@
         const api = window.Maths1to9Lesson;
         sectionEvent('explanation', 'gate');
         const section = await api.useSectionState('learn', {
-            version: 2,
+            version: 3,
             initial: () => ({ screen: 0, furthestScreen: 0, finished: false }),
             upgrade: () => null
         });
@@ -527,7 +530,7 @@
         api.setSectionAction('interactive', { label: 'Check', disabled: true, onClick() {} });
 
         const section = await api.useSectionState('interactive', {
-            version: 2,
+            version: 3,
             initial: () => ({
                 screen: 0, furthestScreen: 0, finished: false,
                 slides: tryScreens.map(() => ({}))

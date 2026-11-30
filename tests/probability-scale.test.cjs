@@ -92,3 +92,40 @@ test('probability-scale: lesson helpers can load before the shared engine', () =
     assert.equal(items.length, 10);
     assert.ok(earlyWindow.ProbabilityScale.generate(items[0], seededRandom(items[0].seed)));
 });
+
+test('probability-scale: placing a card on a filled bin keeps the cards already in it', () => {
+    const node = tag => ({
+        tagName: tag.toUpperCase(), children: [], events: {}, style: {},
+        classList: { toggle() {}, add() {} },
+        append(...children) { this.children.push(...children); },
+        replaceChildren(...children) { this.children = children; },
+        setAttribute() {},
+        addEventListener(name, handler) { this.events[name] = handler; }
+    });
+    const sortWindow = { location: { hash: '' }, ProbabilityScale: { fractionHtml: (a, b) => `${a}/${b}` } };
+    const document = { body: { dataset: { lessonId: 'probability-scale' } }, createElement: node, addEventListener() {} };
+    const source = fs.readFileSync(path.join(contentDir, 'probability-scale/interactive.js'), 'utf8')
+        .replace(/\}\)\(\);\s*$/, 'window.testSort = sortCards;\n})();');
+    vm.runInNewContext(source, { window: sortWindow, document });
+    const handle = sortWindow.testSort(node('div'), {
+        items: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'c', label: 'C' }],
+        slots: [{ id: 'likely', label: 'Likely' }], accepts: () => true
+    });
+    const [bins, tray] = handle.root.children;
+    const drop = bins.children[0].children[0];
+    tray.children[0].events.click();
+    drop.events.click();
+    tray.children[1].events.click();
+    // The clicked chip handles the event, which then bubbles to the bin.
+    drop.children[0].events.click();
+    drop.events.click();
+    assert.equal(JSON.stringify(handle.state.placed.likely), '["a","b"]');
+    assert.equal(handle.state.selected, null);
+    assert.equal(tray.children[0].hidden, true);
+    assert.equal(tray.children[1].hidden, true);
+    // Without a selected card, tapping a chip still takes it back.
+    drop.children[0].events.click();
+    drop.events.click();
+    assert.equal(JSON.stringify(handle.state.placed.likely), '["b"]');
+    assert.equal(tray.children[0].hidden, false);
+});

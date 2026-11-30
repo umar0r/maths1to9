@@ -26,7 +26,7 @@ module.exports = async function solve(page) {
         else if (heading.startsWith('Is each')) bin = /1 is gold|snows/.test(text) ? 0 : 1;
         else bin = text.includes('less than 7') ? 2 : text.includes('coin') ? 1 : 0;
         await card.click();
-        await sort.locator('.correlation-sort__drop').nth(bin).click();
+        await sort.locator('.correlation-sort__drop').nth(bin).click({ position: { x: 3, y: 3 } });
         return true;
     }
     const slider = page.locator('.prob-line[role=slider]:visible');
