@@ -243,65 +243,45 @@
         const figure = element('figure', '', 'prob-figure');
         pictureBox.replaceWith(figure);
         figure.append(pictureBox);
-        const row = element('div', '', 'prob-figure__notes');
-        const items = notes.map(({ text, target, align = 'centre' }) => {
-            const note = element('span', text, 'prob-note');
-            row.append(note);
-            return { note, target, align };
-        });
-        figure.append(row);
+        const labels = element('div', '', 'prob-figure__notes');
+        const spans = notes.map(({ text }) => labels.appendChild(element('span', text, 'prob-note')));
         const arrows = document.createElementNS(SVG_NAMESPACE, 'svg');
         arrows.setAttribute('class', 'prob-arrow');
         arrows.setAttribute('aria-hidden', 'true');
-        figure.append(arrows);
+        figure.append(labels, arrows);
 
-        function paint() {
-            if (!figure.isConnected) {
-                observer.disconnect();
-                return;
-            }
-            const box = figure.getBoundingClientRect();
-            arrows.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
-            arrows.replaceChildren(...items.map(({ note, target }) => {
-                const label = note.getBoundingClientRect();
-                const end = target.getBoundingClientRect();
-                const tx = end.left + end.width / 2 - box.left;
-                const ty = end.bottom - box.top + 6;
-                const sy = label.top + label.height / 2 - box.top;
-                /* A target left of its label gets the mirrored start, so the arrow never runs back through the words. */
-                const sx = tx < label.left - box.left
-                    ? label.left - box.left - 8
-                    : label.right - box.left + 8;
-                const path = document.createElementNS(SVG_NAMESPACE, 'path');
-                path.setAttribute('d',
-                    `M ${sx} ${sy} C ${sx + (tx - sx) * 0.55} ${sy + 3}, ${tx + 2} ${sy - (sy - ty) * 0.35}, ${tx} ${ty}` +
-                    ` M ${tx - 6} ${ty + 9} L ${tx} ${ty} L ${tx + 6} ${ty + 8}`);
-                return path;
-            }));
-        }
-
-        function place() {
-            if (!figure.isConnected) {
-                observer.disconnect();
-                return;
-            }
-            const box = figure.getBoundingClientRect();
-            items.forEach(({ note, target, align }) => {
-                const width = note.offsetWidth;
-                const end = target.getBoundingClientRect();
-                const centred = end.left + end.width / 2 - box.left - width / 2;
-                const wanted = align === 'start' ? 0
-                    : align === 'end' ? box.width - width
-                        : centred;
-                note.style.left = `${Math.max(0, Math.min(box.width - width, wanted))}px`;
+        function draw() {
+            if (!figure.isConnected) { observer.disconnect(); return; }
+            // Place value leaves the labels to the left of their targets.
+            labels.style.marginLeft = '0px';
+            const first = (Array.isArray(notes[0].target) ? notes[0].target[0] : notes[0].target).getBoundingClientRect();
+            const room = first.left - figure.getBoundingClientRect().left - labels.offsetWidth - 20;
+            labels.style.marginLeft = `${Math.max(0, room)}px`;
+            const origin = figure.getBoundingClientRect();
+            arrows.setAttribute('width', origin.width);
+            arrows.setAttribute('height', origin.height);
+            arrows.replaceChildren();
+            notes.forEach(({ target }, index) => {
+                const label = spans[index].getBoundingClientRect();
+                const targets = Array.isArray(target) ? target : [target];
+                targets.forEach(item => {
+                    const end = item.getBoundingClientRect();
+                    const tx = end.left + end.width / 2 - origin.left;
+                    const ty = end.bottom - origin.top + 6;
+                    const leftward = tx < label.left + label.width / 2 - origin.left;
+                    const sx = (leftward ? label.left - 8 : label.right + 8) - origin.left;
+                    const sy = label.top + label.height / 2 - origin.top;
+                    const path = document.createElementNS(SVG_NAMESPACE, 'path');
+                    path.setAttribute('d', `M ${sx} ${sy} C ${sx + (tx - sx) * 0.55} ${sy + 3}, ${tx + 2} ${sy - (sy - ty) * 0.35}, ${tx} ${ty}`
+                        + ` M ${tx - 6} ${ty + 9} L ${tx} ${ty} L ${tx + 6} ${ty + 8}`);
+                    arrows.append(path);
+                });
             });
-            paint();
         }
-
-        const observer = new ResizeObserver(place);
+        const observer = new ResizeObserver(draw);
         observer.observe(figure);
-        requestAnimationFrame(place);
-        document.fonts.ready.then(place);
+        requestAnimationFrame(draw);
+        document.fonts.ready.then(draw);
         return figure;
     }
 
