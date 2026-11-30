@@ -84,7 +84,13 @@
         "questions": [],
         "summary": {
             "title": "What you have learnt",
-            "points": []
+            "points": [
+                { "text": "Probability is a number from 0 to 1. 0 is impossible and 1 is certain." },
+                { "text": "Less than 1/2 is unlikely, exactly 1/2 is an even chance and more than 1/2 is likely." },
+                { "text": "To read a point on the scale, count the steps from 0." },
+                { "text": "A probability can be a fraction, a decimal or a percentage, and it's never more than 1." },
+                { "text": "To put probabilities in order, change them all to decimals first." }
+            ]
         }
     },
     "score_activities": [

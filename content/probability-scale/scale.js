@@ -783,10 +783,74 @@
         }
     }
 
+    function checks() {
+        return [
+            {
+                questionType: 'check-0-1',
+                input: 'choice',
+                prompt: "A game's prize chest only has gold and silver coins. You take one coin without looking. What is the probability it's a bronze coin?",
+                options: [
+                    { label: '0', correct: true, feedback: 'Yes. There are no bronze coins, so it\'s impossible.' },
+                    { label: '1', correct: false, feedback: '1 means certain. There are no bronze coins at all.' },
+                    { label: '1/2', correct: false, feedback: '1/2 means an even chance. There\'s no chance of bronze.' },
+                    { label: '1/3', correct: false, feedback: 'There are only two colours in the chest, and bronze isn\'t one of them.' }
+                ]
+            },
+            {
+                questionType: 'check-words',
+                input: 'choice',
+                prompt: 'Which of these probabilities is unlikely?',
+                options: [
+                    { label: '0.3', correct: true, feedback: 'Yes. 0.3 is less than 1/2, so it\'s unlikely.' },
+                    { label: '0.5', correct: false, feedback: '0.5 is exactly 1/2. That\'s an even chance.' },
+                    { label: '0.8', correct: false, feedback: '0.8 is more than 1/2. That\'s likely.' },
+                    { label: '0', correct: false, feedback: '0 is impossible. Unlikely means it could still happen.' }
+                ]
+            },
+            {
+                questionType: 'check-read-scale',
+                input: 'choice',
+                prompt: 'A spin wheel lands on red with probability 0.6. Which letter shows 0.6?',
+                figure: (host) => drawScale(host, { steps: 10, labels: 'ends', dots: [
+                    { value: 0.2, label: 'A' }, { value: 0.4, label: 'B' },
+                    { value: 0.6, label: 'C' }, { value: 0.8, label: 'D' }
+                ]}),
+                options: [
+                    { label: 'C', correct: true, feedback: 'Yes. 6 steps of 0.1 from 0.' },
+                    { label: 'B', correct: false, feedback: 'B is 4 steps from 0, which is 0.4. You counted 6 steps back from 1.' },
+                    { label: 'D', correct: false, feedback: 'D is 8 steps from 0, which is 0.8.' },
+                    { label: 'A', correct: false, feedback: 'A is 2 steps from 0, which is 0.2.' }
+                ]
+            },
+            {
+                questionType: 'check-same',
+                input: 'choice',
+                prompt: 'Which of these is the same as 0.4?',
+                options: [
+                    { label: '40%', correct: true, feedback: 'Yes. 0.4 × 100 = 40.' },
+                    { label: '4%', correct: false, feedback: '4% is 0.04. Multiply 0.4 by 100, not 10.' },
+                    { label: '1/4', correct: false, feedback: '1/4 is 0.25, not 0.4.' },
+                    { label: '4', correct: false, feedback: 'A probability is never more than 1.' }
+                ]
+            },
+            {
+                questionType: 'check-order',
+                input: 'choice',
+                prompt: 'Put these in order from least likely to most likely: 0.65, 2/3, 64%.',
+                options: [
+                    { label: '64%, 0.65, 2/3', correct: true, feedback: 'Yes. As decimals: 0.64, 0.65, 0.666…' },
+                    { label: '2/3, 0.65, 64%', correct: false, feedback: 'That\'s most likely first. Start with the smallest.' },
+                    { label: '0.65, 2/3, 64%', correct: false, feedback: '64% is 0.64, the smallest of the three.' },
+                    { label: '0.65, 64%, 2/3', correct: false, feedback: '64% is 0.64, which is less than 0.65.' }
+                ]
+            }
+        ];
+    }
+
     window.ProbabilityScale = {
         drawScale, fractionHtml, gcd, reduce,
         thingReasons, thingAnswer, thingPool,
         practiceTypes, pick, prepare, generate,
-        tapScaleWidget
+        tapScaleWidget, checks
     };
 })();
