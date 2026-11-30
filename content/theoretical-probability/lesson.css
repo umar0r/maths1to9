@@ -214,5 +214,52 @@
 
 .prob-half p { margin: 0; font-size: .95rem; }
 
+/* Try it: tapping a dice face or a member card. */
+.prob-die--tap {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button.prob-member {
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.prob-die--tap:focus-visible,
+button.prob-member:focus-visible {
+    outline: 3px solid var(--primary-dark);
+    outline-offset: 3px;
+}
+
+/* The stacked fraction the pupil fills with the number cards. */
+.prob-fraction-boxes {
+    display: grid;
+    justify-items: center;
+    gap: .5rem;
+    margin: 1.5rem 0 .5rem;
+}
+
+.prob-fraction-boxes__entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem .8rem;
+}
+
+.prob-fraction-boxes__label { font-size: 1.3rem; font-weight: 800; }
+.prob-fraction-boxes__stack { display: grid; gap: .4rem; justify-items: center; }
+.prob-fraction-box { display: flex; gap: .4rem; }
+.prob-fraction-box--bottom { padding-top: .4rem; border-top: 2px solid var(--text); }
+
+/* Try it 3: the slices that count light up once the answer is right. */
+.prob-slice.is-picked path { stroke: var(--primary); stroke-width: 3; }
+
 /* Programmatic screen focus keeps its place without a heading outline. */
 body[data-lesson-id="theoretical-probability"] [data-screen-heading][tabindex="-1"]:focus { outline: none; }

@@ -66,21 +66,29 @@
     }
 
     // A picture the pupil looks at, described once for a screen reader.
-    function picture(label, className) {
+    function picture(label, className, { interactive = false } = {}) {
         const box = element('div', '', `prob-picture ${className}`);
-        box.setAttribute('role', 'img');
+        box.setAttribute('role', interactive ? 'group' : 'img');
         box.setAttribute('aria-label', label);
         return box;
     }
 
     // Six dice faces, 1 to 6. `picked` holds the faces that count.
-    function drawDice(host, { picked = [] } = {}) {
-        const label = picked.length
+    function drawDice(host, { picked = [], onPick = null, label = '' } = {}) {
+        const described = label || (picked.length
             ? `Six dice faces, 1 to 6. Picked out: ${picked.join(' and ')}.`
-            : 'Six dice faces, 1 to 6.';
-        const box = picture(label, 'prob-dice');
+            : 'Six dice faces, 1 to 6.');
+        const box = picture(described, 'prob-dice', { interactive: Boolean(onPick) });
         const faces = [1, 2, 3, 4, 5, 6].map(number => {
-            const face = element('span', '', 'prob-die');
+            const face = onPick
+                ? element('button', '', 'prob-die prob-die--tap')
+                : element('span', '', 'prob-die');
+            if (onPick) {
+                face.type = 'button';
+                face.setAttribute('aria-label', `Face ${number}`);
+                face.setAttribute('aria-pressed', String(picked.includes(number)));
+                face.addEventListener('click', () => onPick(number));
+            }
             if (picked.includes(number)) face.classList.add('is-picked');
             const dots = FACE_DOTS[number].map(place => {
                 const [x, y] = DOT_POSITIONS[place];
@@ -179,12 +187,20 @@
     }
 
     // A card for each member: a round face, the name, and the job underneath.
-    function drawMemberCards(host, { members = MEMBERS, picked = [], label } = {}) {
+    function drawMemberCards(host, { members = MEMBERS, picked = [], onPick = null, label } = {}) {
         const described = label ||
             `Group members: ${members.map(member => `${member.name} ${member.job}`).join(', ')}.`;
-        const box = picture(described, 'prob-members');
+        const box = picture(described, 'prob-members', { interactive: Boolean(onPick) });
         const cards = members.map(member => {
-            const card = element('div', '', 'prob-member');
+            const card = onPick
+                ? element('button', '', 'prob-member prob-member--tap')
+                : element('div', '', 'prob-member');
+            if (onPick) {
+                card.type = 'button';
+                card.setAttribute('aria-label', `${member.name}, ${member.job}`);
+                card.setAttribute('aria-pressed', String(picked.includes(member.name)));
+                card.addEventListener('click', () => onPick(member.name));
+            }
             if (picked.includes(member.name)) card.classList.add('is-picked');
             const face = element('span', '', 'prob-member__face');
             face.innerHTML = `<svg xmlns="${SVG_NAMESPACE}" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">` +
@@ -286,6 +302,116 @@
         return figure;
     }
 
+    // The stacked fraction the pupil fills with the number cards: two boxes on
+    // top, two underneath. A one-digit number goes in the right-hand box.
+    function fractionBoxes(host, { label, value = null, editable = true, onChange = () => {} } = {}) {
+        const wrap = element('div', '', 'prob-fraction-boxes');
+        const entry = element('div', '', 'prob-fraction-boxes__entry');
+        entry.append(element('span', label, 'prob-fraction-boxes__label'));
+        const stack = element('div', '', 'prob-fraction-boxes__stack');
+        const slots = [];
+        [['top', 'Top'], ['bottom', 'Bottom']].forEach(([group, name]) => {
+            const row = element('div', '', `prob-fraction-box${group === 'bottom' ? ' prob-fraction-box--bottom' : ''}`);
+            ['left', 'right'].forEach(side => {
+                const slot = element('button', '', 'digit-card-slot');
+                slot.type = 'button';
+                slot.setAttribute('aria-label', `${name} number, ${side} box`);
+                row.append(slot);
+                slots.push({ id: `${group}:${side}`, element: slot, group });
+            });
+            stack.append(row);
+        });
+        entry.append(stack);
+        wrap.append(entry);
+        host.append(wrap);
+        const view = window.Maths1to9DigitCards.create(wrap, {
+            slots,
+            groups: {
+                // Write the top number, then the bottom one starts in its right box.
+                top: { advance: 'right', wrap: false, next: 'bottom' },
+                bottom: { advance: 'left', wrap: false }
+            },
+            active: 'top:right',
+            value,
+            editable,
+            onChange
+        });
+        return { wrap, view, slots };
+    }
+
+    // The number in one group of boxes: "16" from a 1 and a 6, "3" from an
+    // empty left box and a 3. Null until at least one box is filled.
+    function boxNumber(value, group) {
+        const digits = value?.digits || {};
+        const text = `${digits[`${group}:left`] ?? ''}${digits[`${group}:right`] ?? ''}`;
+        return text === '' ? null : Number(text);
+    }
+
+    function markMultipleOfThree(picked) {
+        const faces = [...picked].sort((a, b) => a - b);
+        if (faces.length === 2 && faces[0] === 3 && faces[1] === 6) {
+            return { correct: true, feedback: "Yes. 3 and 6 are in the 3 times table. That's 2 ways out of 6." };
+        }
+        const others = faces.filter(face => face !== 3 && face !== 6);
+        if (others.length > 0) {
+            return { correct: false, feedback: `${others[0]} isn't in the 3 times table: 3, 6, 9 …` };
+        }
+        if (faces[0] === 6) {
+            return { correct: false, feedback: '6 is one. Is there another multiple of 3 on a dice?' };
+        }
+        return { correct: false, feedback: '3 is one. Is there another multiple of 3 on a dice?' };
+    }
+
+    function markRaps(picked) {
+        const right = picked.length === 2 && picked.includes('Minseo') && picked.includes('Joon');
+        return right
+            ? { correct: true, feedback: 'Yes. 2 of the 7 members rap.' }
+            : { correct: false, feedback: 'Look at the job under each name.' };
+    }
+
+    // P(greater than 5) on a wheel of 8 equal slices: 3 over 8, or any equal
+    // fraction such as 6 over 16.
+    function markWheelGreaterThanFive(value) {
+        const top = boxNumber(value, 'top');
+        const bottom = boxNumber(value, 'bottom');
+        if (top !== null && bottom !== null && top * 8 === bottom * 3) {
+            return {
+                correct: true,
+                groups: { top: 'right', bottom: 'right' },
+                feedback: "Yes. 6, 7 and 8 are greater than 5. That's 3 out of 8."
+            };
+        }
+        const feedback = top === 4 ? "Greater than 5 doesn't include 5."
+            : top !== 3 ? 'Count the slices with a number bigger than 5.'
+                : 'The bottom is the total number of slices.';
+        return {
+            correct: false,
+            feedback,
+            groups: { top: top === 3 ? 'right' : 'wrong', bottom: bottom === 8 ? 'right' : 'wrong' }
+        };
+    }
+
+    // P(gold) in a chest of 3 gold, 5 silver and 2 bronze gems.
+    function markChestGold(value) {
+        const top = boxNumber(value, 'top');
+        const bottom = boxNumber(value, 'bottom');
+        if (top !== null && bottom !== null && top * 10 === bottom * 3) {
+            return {
+                correct: true,
+                groups: { top: 'right', bottom: 'right' },
+                feedback: 'Yes. 3 gold out of 3 + 5 + 2 = 10 gems.'
+            };
+        }
+        const feedback = bottom === 7 ? "7 is only the gems that aren't gold. The bottom is the total number of gems."
+            : top === 7 ? "That's the gems that aren't gold. The top is the number of gold gems."
+                : 'Add every gem: 3 + 5 + 2.';
+        return {
+            correct: false,
+            feedback,
+            groups: { top: top === 3 ? 'right' : 'wrong', bottom: bottom === 10 ? 'right' : 'wrong' }
+        };
+    }
+
     window.TheoreticalProbability = {
         MEMBERS,
         fractionHtml,
@@ -295,6 +421,12 @@
         drawCards,
         drawSpinWheel,
         drawChest,
-        drawMemberCards
+        drawMemberCards,
+        fractionBoxes,
+        boxNumber,
+        markMultipleOfThree,
+        markRaps,
+        markWheelGreaterThanFive,
+        markChestGold
     };
 })();
