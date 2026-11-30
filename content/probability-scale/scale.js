@@ -80,6 +80,22 @@
         inner.className = 'prob-scale__inner';
         container.append(inner);
 
+        const noteLabels = [];
+        const noteTargets = [];
+        if (notes.length) {
+            const notesRow = document.createElement('div');
+            notesRow.className = 'prob-scale__notes-row prob-scale__notes-row--flex';
+            inner.append(notesRow);
+            notes.forEach((note, idx) => {
+                const label = document.createElement('span');
+                label.className = 'prob-scale__note';
+                label.textContent = (typeof note === 'string') ? note : note.text;
+                if (idx === 1 && notes.length > 1) label.style.marginLeft = '40%';
+                notesRow.append(label);
+                noteLabels.push(label);
+            });
+        }
+
         const halfIndex = steps % 2 === 0 ? steps / 2 : -1;
 
         if (stretches) {
@@ -186,31 +202,20 @@
         }
 
         if (notes.length) {
-            const notesRow = makeRow(inner, 'prob-scale__notes-row');
             const targetsLayer = document.createElement('div');
             targetsLayer.className = 'prob-scale__targets';
-            inner.append(targetsLayer);
+            // targets sit on the line, inside lineWrap
+            const lw = inner.querySelector('.prob-scale__line-wrap');
+            (lw || inner).append(targetsLayer);
 
-            const noteLabels = [];
-            const noteTargets = [];
             notes.forEach((note) => {
-                if (typeof note === 'string') {
-                    const span = document.createElement('span');
-                    span.className = 'prob-scale__note';
-                    span.textContent = note;
-                    notesRow.append(span);
-                    return;
-                }
-                const label = document.createElement('span');
-                label.className = 'prob-scale__note';
-                label.textContent = note.text;
-                notesRow.append(label);
-                noteLabels.push(label);
-
+                if (typeof note === 'string') return;
                 const target = document.createElement('span');
                 target.className = 'prob-scale__target';
                 const pct = (typeof note.targetPercent === 'number') ? note.targetPercent : 0;
                 target.style.left = pct + '%';
+                target.style.top = '50%';
+                target.style.transform = 'translate(-50%,-50%)';
                 targetsLayer.append(target);
                 noteTargets.push(target);
             });

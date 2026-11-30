@@ -58,9 +58,18 @@
 .prob-scale__labels-row span,
 .prob-scale__words-row span,
 .prob-scale__notes-row span {
-    position: absolute;
-    transform: translateX(-50%);
     white-space: nowrap;
+}
+.prob-scale__notes-row--flex {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: flex-end;
+    min-height: 1.6rem;
+}
+.prob-scale__notes-row--flex .prob-scale__note {
+    position: static;
+    transform: none;
 }
 .prob-scale__stretch-label { font-size: 0.75rem; font-weight: 700; color: #64748b; }
 .prob-scale__dot-letter { font-size: 0.85rem; font-weight: 800; color: #1e40af; }
