@@ -165,7 +165,89 @@
         };
     }
 
-    const helpers = { tables, fractionHtml, drawTable };
+    function fractionNumbers(value) {
+        const number = group => {
+            const digits = value?.digits || {};
+            const units = digits[`${group}:units`];
+            if (units === undefined) return null;
+            return Number(`${digits[`${group}:tens`] ?? ''}${units}`);
+        };
+        return { top: number('top'), bottom: number('bottom') };
+    }
+
+    function markGuidedFraction(screen, value) {
+        const { top, bottom } = fractionNumbers(value);
+        const expected = screen === 1 ? 9 : 16;
+        const correct = top !== null && bottom > 0 && top * 40 === expected * bottom;
+        let feedback;
+        if (correct) feedback = screen === 1
+            ? 'Yes. 9 out of 9 + 11 + 7 + 13 = 40 pupils.'
+            : 'Yes. 9 + 7 = 16 pupils stream K-pop, out of 40. 16/40 is 2/5 in its simplest form.';
+        else if (screen === 1) {
+            if (top !== 9) feedback = 'Find where the Year 10 row and the K-pop column meet.';
+            else if (bottom === 20) feedback = '20 is only Year 10. The bottom is the total for the whole table.';
+            else if (bottom === 16) feedback = '16 is only the K-pop column. The bottom is the total for the whole table.';
+            else feedback = 'Add every number in the table.';
+        } else {
+            if (top === 9 || top === 7) feedback = "That's only one year. Add the whole K-pop column.";
+            else if (top === 20) feedback = '20 is the Year 10 row. K-pop is the column.';
+            else if (top !== 16) feedback = 'Add the whole K-pop column.';
+            else feedback = 'The bottom is the total for the whole table, 40.';
+        }
+        return { correct, feedback, topCorrect: correct || top === expected, bottomCorrect: correct || bottom === 40 };
+    }
+
+    function markGuidedTap(screen, row, col) {
+        if (screen === 0) {
+            const correct = row === 1 && col === 0;
+            const feedback = correct ? 'Yes. Go along the Year 11 row to the K-pop column.'
+                : row === 0 && col === 0 ? "That's Year 10. Look in the Year 11 row."
+                : row === 1 ? "That's Year 11, but Other music. Look in the K-pop column."
+                : "That's Year 10 and Other music. Find where Year 11 and K-pop meet.";
+            return { correct, feedback };
+        }
+        const correct = row === 2 && col === 2;
+        const feedback = correct ? 'Yes. The number in the bottom right is the total for the whole table.'
+            : col === 2 ? "That's the total for one row. The whole table's total is in the bottom right."
+            : row === 2 ? "That's the total for one column. The whole table's total is in the bottom right."
+            : "That's one group of fans. The whole table's total is in the bottom right.";
+        return { correct, feedback };
+    }
+
+    // Only the slots and mathematical grouping belong to this lesson.
+    // Tap, drag, flying digits, keyboard and slot colours come from the shared cards.
+    function fractionBoxes(host, { value = null, editable = true, topStart = 'tens', onChange }) {
+        const fraction = element('div', undefined, 'prob-fraction-boxes');
+        fraction.setAttribute('role', 'group');
+        fraction.setAttribute('aria-label', 'Probability fraction');
+        const slots = [];
+        ['top', 'bottom'].forEach(group => {
+            const row = element('div', undefined, `prob-fraction-boxes-${group}`);
+            row.setAttribute('role', 'group');
+            row.setAttribute('aria-label', group === 'top' ? 'Top of the fraction' : 'Bottom of the fraction');
+            ['tens', 'units'].forEach(column => {
+                const id = `${group}:${column}`;
+                const button = element('button');
+                button.type = 'button';
+                button.setAttribute('aria-label', `${group === 'top' ? 'Top' : 'Bottom'} ${column} digit`);
+                row.append(button);
+                slots.push({ id, group, column, element: button,
+                    allowed: saved => !saved?.locked?.[group] });
+            });
+            fraction.append(row);
+        });
+        host.append(fraction);
+        return scope.Maths1to9DigitCards.create(host, {
+            slots,
+            groups: {
+                top: { advance: 'right', wrap: false, next: 'bottom' },
+                bottom: { advance: 'right', wrap: false }
+            },
+            value, editable, active: `top:${topStart}`, onChange
+        });
+    }
+
+    const helpers = { tables, fractionHtml, drawTable, fractionBoxes, fractionNumbers, markGuidedFraction, markGuidedTap };
     if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
     else scope.Maths1to9TwoWayTables = helpers;
 })(typeof window !== 'undefined' ? window : globalThis);

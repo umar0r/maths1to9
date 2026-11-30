@@ -150,3 +150,31 @@
     font-size: 3rem;
     line-height: 1;
 }
+
+.prob-fraction-work {
+    text-align: center;
+}
+
+.prob-fraction-boxes {
+    display: inline-flex;
+    flex-direction: column;
+    gap: .5rem;
+    font-size: 1.5rem;
+}
+
+.prob-fraction-boxes-top,
+.prob-fraction-boxes-bottom {
+    display: flex;
+    gap: .4rem;
+    padding: .35rem .2rem;
+}
+
+.prob-fraction-boxes-top {
+    border-bottom: 2px solid currentColor;
+}
+
+.prob-table-tap.answer-choice {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
