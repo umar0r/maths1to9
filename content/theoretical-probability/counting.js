@@ -211,10 +211,10 @@
         if (explained) {
             const fraction = line.querySelector('.prob-frac');
             fraction.classList.add('prob-frac--explained');
-            fraction.setAttribute('aria-label', `${top} ways it can happen out of ${bottom} total outcomes`);
+            fraction.setAttribute('aria-label', `${top} of ${bottom}: ways it can happen out of everything that could happen`);
             fraction.append(
                 element('span', 'ways it can happen', 'prob-frac-note prob-frac-note--top'),
-                element('span', 'total outcomes', 'prob-frac-note prob-frac-note--bottom')
+                element('span', 'everything that could happen', 'prob-frac-note prob-frac-note--bottom')
             );
         }
         return line;

@@ -24,16 +24,16 @@
     // here is tapped, so nothing is scored.
     const screens = [
         {
-            title: 'To find a probability, put the number of ways it can happen over the total number of outcomes.',
+            title: 'A probability is the number of ways something can happen, out of everything that could happen.',
             draw(root) {
-                root.append(element('p', 'A dice has 6 outcomes: each number it can land on.'));
+                root.append(element('p', 'A dice has 6 outcomes: the 6 numbers it can land on.'));
                 drawDice(root, { picked: [5] });
                 root.append(sumLine({ label: 'P(5) =', top: 1, bottom: 6, explained: true }));
                 root.append(element('p', 'P(5) means the probability of rolling a 5.'));
             }
         },
         {
-            title: 'Count every outcome that fits.',
+            title: 'If more than one outcome fits, count them all.',
             draw(root) {
                 drawCards(root, {
                     numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
@@ -75,7 +75,7 @@
             }
         },
         {
-            title: 'The total is everything you could pick, including the ones you want.',
+            title: 'The bottom number is everything you could pick, including the ones you want.',
             draw(root) {
                 drawChest(root, {
                     groups: [
@@ -120,9 +120,9 @@
                 halves.append(equal, thin);
                 root.append(halves);
 
-                const football = element('p', "A football match can be a win, a draw or a loss, but that doesn't make a win ");
+                const football = element('p', "A football match can end in a win, a draw or a loss, but a win isn't ");
                 football.insertAdjacentHTML('beforeend',
-                    `${fractionHtml(1, 3)}. The teams aren't always as good as each other.`);
+                    `${fractionHtml(1, 3)}. One team is often better than the other.`);
                 root.append(football);
             }
         }
