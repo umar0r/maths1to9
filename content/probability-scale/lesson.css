@@ -3,11 +3,45 @@
 .prob-frac-bottom { padding: 0 .2em; }
 
 .prob-scale { width: 100%; position: relative; }
-.prob-scale__svg { width: 100%; height: auto; display: block; }
+.prob-scale__inner {
+    position: relative;
+    padding-inline: 2.75rem;
+    box-sizing: border-box;
+}
+.prob-scale__line-wrap { position: relative; width: 100%; height: 3.75rem; }
+.prob-scale__svg { width: 100%; height: 100%; display: block; }
+.prob-scale__dots-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
 .prob-scale__axis { stroke: #64748b; stroke-width: 3; fill: none; }
 .prob-scale__tick { stroke: #64748b; stroke-width: 2; }
 .prob-scale__tick--half { stroke: #64748b; stroke-width: 3; }
 .prob-scale__stretch-line { stroke: #64748b; stroke-width: 2; fill: none; }
+
+.prob-scale__dots-layer {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 0;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+.prob-scale__dot {
+    position: absolute;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #2563eb;
+    border: 1px solid #1e40af;
+    transform: translate(-50%, -50%);
+}
 
 .prob-scale__stretch-row,
 .prob-scale__dotletters-row,
@@ -36,10 +70,8 @@
 .prob-scale__note { font-size: 0.8rem; color: #334155; }
 
 .prob-scale__target { position: absolute; top: 0; width: 4px; height: 4px; transform: translateX(-50%); }
-.prob-scale__arrows { position: absolute; top: 0; left: 0; pointer-events: none; }
+.prob-scale__arrows { position: absolute; top: 0; left: 0; pointer-events: none; width: 100%; height: 100%; }
 .prob-scale__note-arrow { stroke: #64748b; stroke-width: 1.5; fill: none; }
-
-.prob-scale__dot { fill: #2563eb; stroke: #1e40af; stroke-width: 1; }
 
 /* Learn screen helpers */
 .prob-bold-line { font-weight: 700; }

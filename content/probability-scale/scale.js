@@ -74,18 +74,22 @@
         container.className = 'prob-scale';
         host.append(container);
 
+        const inner = document.createElement('div');
+        inner.className = 'prob-scale__inner';
+        container.append(inner);
+
         const halfIndex = steps % 2 === 0 ? steps / 2 : -1;
 
         // stretch labels row
         if (stretches) {
-            const row = makeRow(container, 'prob-scale__stretch-row');
+            const row = makeRow(inner, 'prob-scale__stretch-row');
             posSpan(row, 'Unlikely', 25, 'prob-scale__stretch-label');
             posSpan(row, 'Likely', 75, 'prob-scale__stretch-label');
         }
 
         // dot letters row
         if (dots.length) {
-            const row = makeRow(container, 'prob-scale__dotletters-row');
+            const row = makeRow(inner, 'prob-scale__dotletters-row');
             dots.forEach((dot, idx) => {
                 const letter = dot.label || String.fromCharCode(65 + idx);
                 const percent = dot.value * 100;
@@ -93,78 +97,85 @@
             });
         }
 
-        // SVG: line, ticks, brackets, dots
+        // SVG: line, ticks, brackets (dots are HTML)
         const svgNs = 'http://www.w3.org/2000/svg';
-        const W = 660;
-        const margin = 30;
-        const span = W - 2 * margin;
-        const xPct = v => v * 100; // not used for svg coords
-        const xCoord = i => margin + i * (span / steps);
-        const xVal = v => margin + v * span;
+        const VB = 1000;
+        const lineWrap = document.createElement('div');
+        lineWrap.className = 'prob-scale__line-wrap';
+        inner.append(lineWrap);
 
         const svg = document.createElementNS(svgNs, 'svg');
         svg.setAttribute('class', 'prob-scale__svg');
-        svg.setAttribute('viewBox', `0 0 ${W} 60`);
-        svg.setAttribute('aria-hidden', 'true');
-        container.append(svg);
+        svg.setAttribute('viewBox', `0 0 ${VB} 60`);
+        svg.setAttribute('preserveAspectRatio', 'none');
+        lineWrap.append(svg);
 
-        const axisY = 40;
+        const axisY = 30;
+
+        const coord = i => (i / steps) * VB;
+        const valCoord = v => v * VB;
 
         // stretches brackets
         if (stretches) {
-            const midX = xCoord(steps / 2);
+            const mid = coord(steps / 2);
             const gap = 6;
-            const leftStart = xCoord(0);
-            const leftEnd = midX - gap;
-            const rightStart = midX + gap;
-            const rightEnd = xCoord(steps);
-            const bracketTop = axisY - 18;
-            const bracketBottom = axisY - 8;
+            const leftStart = coord(0);
+            const leftEnd = mid - gap;
+            const rightStart = mid + gap;
+            const rightEnd = coord(steps);
+            const bracketTop = axisY - 12;
+            const bracketBottom = axisY - 4;
             const leftPath = `M ${leftStart} ${bracketTop} H ${leftEnd} M ${leftStart} ${bracketTop} V ${bracketBottom} M ${leftEnd} ${bracketTop} V ${bracketBottom}`;
             const rightPath = `M ${rightStart} ${bracketTop} H ${rightEnd} M ${rightStart} ${bracketTop} V ${bracketBottom} M ${rightEnd} ${bracketTop} V ${bracketBottom}`;
             const p1 = document.createElementNS(svgNs, 'path');
             p1.setAttribute('d', leftPath);
             p1.setAttribute('class', 'prob-scale__stretch-line');
+            p1.setAttribute('vector-effect', 'non-scaling-stroke');
             svg.append(p1);
             const p2 = document.createElementNS(svgNs, 'path');
             p2.setAttribute('d', rightPath);
             p2.setAttribute('class', 'prob-scale__stretch-line');
+            p2.setAttribute('vector-effect', 'non-scaling-stroke');
             svg.append(p2);
         }
 
         // axis
         const axis = document.createElementNS(svgNs, 'path');
-        axis.setAttribute('d', `M ${margin} ${axisY} H ${W - margin}`);
+        axis.setAttribute('d', `M 0 ${axisY} H ${VB}`);
         axis.setAttribute('class', 'prob-scale__axis');
+        axis.setAttribute('vector-effect', 'non-scaling-stroke');
         svg.append(axis);
 
         // ticks
         for (let i = 0; i <= steps; i++) {
             const isHalf = (i === halfIndex);
             const isEnd = (i === 0 || i === steps);
-            let reach = 7;
-            if (isEnd) reach = 10;
-            if (isHalf && words) reach = 13;
+            let reach = 5;
+            if (isEnd) reach = 8;
+            if (isHalf && words) reach = 11;
             const tickEl = document.createElementNS(svgNs, 'path');
-            tickEl.setAttribute('d', `M ${xCoord(i)} ${axisY - reach} V ${axisY + reach}`);
+            tickEl.setAttribute('d', `M ${coord(i)} ${axisY - reach} V ${axisY + reach}`);
             tickEl.setAttribute('class', 'prob-scale__tick' + (isHalf && words ? ' prob-scale__tick--half' : ''));
+            tickEl.setAttribute('vector-effect', 'non-scaling-stroke');
             svg.append(tickEl);
         }
 
-        // dots
-        dots.forEach(dot => {
-            const cx = xVal(dot.value);
-            const circle = document.createElementNS(svgNs, 'circle');
-            circle.setAttribute('cx', cx);
-            circle.setAttribute('cy', axisY);
-            circle.setAttribute('r', 7);
-            circle.setAttribute('class', 'prob-scale__dot');
-            svg.append(circle);
-        });
+        // dots as HTML spans
+        if (dots.length) {
+            const dotsLayer = document.createElement('div');
+            dotsLayer.className = 'prob-scale__dots-layer';
+            lineWrap.append(dotsLayer);
+            dots.forEach(dot => {
+                const span = document.createElement('span');
+                span.className = 'prob-scale__dot';
+                span.style.left = (dot.value * 100) + '%';
+                dotsLayer.append(span);
+            });
+        }
 
         // label rows (HTML)
         labelRows.forEach(rowKind => {
-            const row = makeRow(container, 'prob-scale__labels-row');
+            const row = makeRow(inner, 'prob-scale__labels-row');
             for (let i = 0; i <= steps; i++) {
                 const text = formatLabel(rowKind, i, steps);
                 if (text === '') continue;
@@ -184,7 +195,7 @@
 
         // words row
         if (words) {
-            const row = makeRow(container, 'prob-scale__words-row');
+            const row = makeRow(inner, 'prob-scale__words-row');
             posSpan(row, 'Impossible', 0, 'prob-scale__word');
             if (halfIndex >= 0) posSpan(row, 'Even chance', 50, 'prob-scale__word');
             posSpan(row, 'Certain', 100, 'prob-scale__word');
@@ -192,11 +203,10 @@
 
         // notes
         if (notes.length) {
-            const notesRow = makeRow(container, 'prob-scale__notes-row');
-            // target anchors layer over svg
+            const notesRow = makeRow(inner, 'prob-scale__notes-row');
             const targetsLayer = document.createElement('div');
             targetsLayer.className = 'prob-scale__targets';
-            container.append(targetsLayer);
+            inner.append(targetsLayer);
 
             const noteLabels = [];
             const noteTargets = [];
@@ -225,13 +235,12 @@
             const arrowsSvg = document.createElementNS(svgNs, 'svg');
             arrowsSvg.setAttribute('class', 'prob-scale__arrows');
             arrowsSvg.setAttribute('aria-hidden', 'true');
-            container.append(arrowsSvg);
+            inner.append(arrowsSvg);
 
             function drawArrows() {
-                const cRect = container.getBoundingClientRect();
+                const cRect = inner.getBoundingClientRect();
                 arrowsSvg.setAttribute('width', cRect.width);
                 arrowsSvg.setAttribute('height', cRect.height);
-                arrowsSvg.setAttribute('viewBox', `0 0 ${cRect.width} ${cRect.height}`);
                 arrowsSvg.replaceChildren();
                 noteLabels.forEach((label, i) => {
                     const target = noteTargets[i];
@@ -241,19 +250,19 @@
                     const sx = lRect.left + lRect.width / 2 - cRect.left;
                     const sy = lRect.bottom - cRect.top;
                     const tx = tRect.left + tRect.width / 2 - cRect.left;
-                    const ty = tRect.top - cRect.top;
+                    const ty = tRect.top + tRect.height / 2 - cRect.top;
                     const path = document.createElementNS(svgNs, 'path');
                     const cx = (sx + tx) / 2;
                     const cy = (sy + ty) / 2 - 10;
-                    path.setAttribute('d', `M ${sx} ${sy} C ${cx} ${cy}, ${tx} ${ty - 10}, ${tx} ${ty}` +
+                    path.setAttribute('d', `M ${sx} ${sy} C ${cx} ${cy}, ${tx} ${ty + 6}, ${tx} ${ty}` +
                         ` M ${tx - 5} ${ty - 6} L ${tx} ${ty} L ${tx + 5} ${ty - 6}`);
                     path.setAttribute('class', 'prob-scale__note-arrow');
+                    path.setAttribute('vector-effect', 'non-scaling-stroke');
                     arrowsSvg.append(path);
                 });
             }
             const ro = new ResizeObserver(() => drawArrows());
-            ro.observe(container);
-            // initial
+            ro.observe(inner);
             requestAnimationFrame(drawArrows);
         }
 
