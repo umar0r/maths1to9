@@ -33,7 +33,7 @@
 
 .prob-table th,
 .prob-table td {
-    border: 1px solid #94a3b8;
+    border: 1px solid #cbd5e1;
     height: 48px;
     padding: 5px 3px;
     text-align: center;
@@ -44,6 +44,8 @@
     font-weight: 800;
 }
 
+.prob-table td { font-size: 1.3rem; }
+
 .prob-table-total {
     background: #f1f5f9;
     color: #475569;
@@ -51,10 +53,10 @@
 }
 
 .prob-table .is-highlighted {
-    background: #dbeafe;
-    outline: 3px solid #2563eb;
+    background: var(--primary-light);
+    outline: 3px solid var(--primary);
     outline-offset: -3px;
-    color: #1e3a8a;
+    color: var(--primary-dark);
 }
 
 .prob-table-tap {
@@ -69,21 +71,21 @@
 }
 
 .prob-table-tap:focus-visible {
-    outline: 3px solid #2563eb;
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
 }
 
 .prob-table-note {
     display: block;
-    font-size: .8rem;
+    font-size: 1rem;
     line-height: 1.35;
-    font-weight: 700;
     max-width: 13rem;
 }
 
 .prob-table-note--top {
     position: absolute;
     top: 0;
-    right: 12px;
+    right: calc(16.6667% + 28px);
     width: 38%;
     text-align: center;
 }
@@ -99,14 +101,14 @@
 
 .prob-table-note--bottom {
     width: 65%;
-    margin: 4rem 0 0 auto;
+    margin: 4rem auto 0 0;
 }
 
 .prob-table-figure.has-left-note .prob-table-note--bottom {
     position: absolute;
     bottom: 0;
     right: 12px;
-    width: 55%;
+    width: calc(50% - 32px);
     margin: 0;
 }
 
@@ -123,7 +125,7 @@
 }
 
 .prob-sum {
-    font-size: clamp(1rem, 3.5vw, 1.4rem);
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
     text-align: center;
     font-weight: 800;
     margin-top: 1.5rem;

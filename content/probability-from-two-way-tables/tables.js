@@ -330,6 +330,9 @@
                     : random() < .5 ? 'row' : 'column';
             target = targetFor(table, kind, row, col);
             const totals = tableTotals(table);
+            // A named mistake must not also be an equivalent correct fraction:
+            // for example, 1/6 equals 6/36. Use another table in that case.
+            if (!choice && kind === 'cell' && target.top * target.top === totals.total) continue;
             if (item.type === 'which-fraction') {
                 const oneCell = table.cells[row][col];
                 const otherTotal = kind === 'row' ? totals.rows[1 - row] : totals.cols[1 - col];
