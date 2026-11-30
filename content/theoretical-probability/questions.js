@@ -2,6 +2,7 @@
     'use strict';
 
     const SLUG = document.body.dataset.lessonId;
+    const initialHash = window.location.hash;
     const {
         MEMBERS,
         drawDice,
@@ -31,13 +32,6 @@
 
     function engine() {
         return window.Maths1to9LessonEngine;
-    }
-
-    function element(tag, text = '', className = '') {
-        const node = document.createElement(tag);
-        node.textContent = text;
-        node.className = className;
-        return node;
     }
 
     function gcd(a, b) {
@@ -260,6 +254,7 @@
             answer: `${count}/${total}`,
             feedback: fractionFeedback(`P(${thing})`, count, total),
             rules,
+            numbers,
             fallback: `Count every card that fits, then put that over ${total}.`,
             figure: host => drawCards(host, {
                 numbers,
@@ -302,7 +297,8 @@
             options: shuffleOptions(labels, right, feedback, random),
             figure: host => drawSpinWheel(host, {
                 slices,
-                label: `A spin wheel with ${total} equal slices in three colours.`
+                label: `A spin wheel with ${total} equal slices: ${first} ${colour}, ` +
+                    `${second} ${colours[1]}, ${third} ${colours[2]}.`
             })
         };
     }
@@ -456,21 +452,154 @@
         });
     }
 
+    function sectionEvent(name) {
+        document.dispatchEvent(new CustomEvent(`maths1to9:section-${name}`, {
+            detail: { sectionId: 'comparison' }
+        }));
+    }
+
+    // Five choice questions, marked together at the end of each card
+    // (lockedReview), then the summary of what the lesson taught.
+    async function mountCheck(root, lesson) {
+        const api = window.Maths1to9Lesson;
+        const questions = lesson.comparison.questions;
+        const count = questions.length;
+        sectionEvent('gate');
+        api.setSectionAction('comparison', { label: 'Check', disabled: true, onClick() {} });
+        const section = await api.useSectionState('comparison', {
+            version: 1,
+            initial: () => ({ index: 0, screen: 0, furthestScreen: 0, finished: false, answers: {} }),
+            upgrade: () => null
+        });
+        const state = section.state;
+        section.save();
+
+        function syncHash() {
+            if (api.getCurrentSection().id === 'comparison') {
+                api.setSlideHash(state.screen === count ? 'summary' : `check-${state.screen + 1}`, { replace: true });
+            }
+        }
+
+        function showScreen(screen) {
+            section.update(saved => { saved.screen = screen; });
+            render();
+            const heading = root.querySelector('h3');
+            if (heading) {
+                heading.tabIndex = -1;
+                heading.focus();
+            }
+        }
+
+        function reportProgress() {
+            const done = Object.values(state.answers).filter(answer => answer.correct).length;
+            api.setSectionProgress('comparison', state.finished ? count : done, count);
+        }
+
+        function continueQuestion() {
+            section.update(saved => {
+                saved.index++;
+                saved.screen = saved.index;
+                saved.furthestScreen = saved.screen;
+                saved.finished = saved.index === count;
+            });
+            render();
+        }
+
+        function questionConfig(index, readOnly) {
+            const question = questions[index];
+            const id = `final-check-${index + 1}`;
+            return {
+                input: 'choice',
+                questionType: question.type,
+                prompt: question.prompt,
+                options: question.options,
+                sectionId: 'comparison',
+                questionId: id,
+                scored: true,
+                readOnly,
+                lockedReview: true,
+                onFeedback: outcome => {
+                    section.update(saved => { saved.answers[id] = { correct: outcome.correct === true }; });
+                    reportProgress();
+                },
+                onContinue: continueQuestion
+            };
+        }
+
+        function renderEnding() {
+            const list = document.createElement('ul');
+            for (const point of lesson.comparison.summary.points) {
+                const item = document.createElement('li');
+                item.textContent = point.text;
+                list.append(item);
+            }
+            root.append(list);
+            api.setSectionAction('comparison', {
+                label: 'All lessons',
+                async onClick() {
+                    if (state.finished) api.completeLesson();
+                    await window.Maths1to9Progress.saveCurrentLesson();
+                    window.location.assign(new URL('../../', window.location.href).href);
+                }
+            });
+        }
+
+        function render() {
+            root.replaceChildren();
+            if (state.screen === count) {
+                const heading = document.createElement('h3');
+                heading.dataset.screenHeading = '';
+                heading.textContent = lesson.comparison.summary.title;
+                root.append(heading);
+            }
+            api.setSectionBack('comparison', state.screen > 0 ? {
+                onClick: () => showScreen(state.screen - 1)
+            } : null);
+            if (state.finished) sectionEvent('complete');
+            if (state.screen === count && state.finished) {
+                renderEnding();
+            } else {
+                const cardRoot = document.createElement('div');
+                root.append(cardRoot);
+                const readOnly = state.screen < state.index;
+                api.createQuestion(cardRoot, questionConfig(state.screen, readOnly));
+                if (readOnly) {
+                    api.setSectionAction('comparison', {
+                        label: 'Next',
+                        onClick: () => showScreen(state.screen + 1)
+                    });
+                }
+            }
+            syncHash();
+        }
+
+        questions.forEach((question, index) => {
+            api.registerHashRoute(`check-${index + 1}`, () => {
+                if (!api.goToSection('comparison', { moveFocus: false })) {
+                    document.dispatchEvent(new CustomEvent('maths1to9:section-change'));
+                    return;
+                }
+                showScreen(Math.min(index, state.furthestScreen));
+            });
+        });
+        document.addEventListener('maths1to9:section-change', () => queueMicrotask(syncHash));
+        document.addEventListener('maths1to9:comparison-view', () => {
+            if (root.dataset.view === 'summary' && state.finished) showScreen(count);
+        });
+        reportProgress();
+        render();
+        const requested = questions.findIndex((question, index) => initialHash === `#check-${index + 1}`);
+        if (initialHash === '#summary' && state.finished) {
+            if (api.goToSection('comparison', { moveFocus: false })) showScreen(count);
+        } else if (requested >= 0 && api.goToSection('comparison', { moveFocus: false })) {
+            showScreen(Math.min(requested, state.furthestScreen));
+        }
+    }
+
     document.addEventListener('maths1to9:lesson-rendered', event => {
         if (event.detail?.slug !== SLUG) return;
         mountPractice();
-        // Stage 4 replaces this with the five Check questions.
-        const root = document.getElementById(`${SLUG}-comparison`);
-        if (!root) return;
-        const api = window.Maths1to9Lesson;
-        root.append(element('p', 'The Check questions come in a later stage.'));
-        api.setSectionAction('comparison', {
-            label: 'Continue',
-            onClick: () => {
-                api.completeSection('comparison');
-                api.continueSection();
-            }
-        });
+        mountCheck(document.getElementById(`${SLUG}-comparison`), event.detail.lesson);
     });
 
     window.TheoreticalProbabilityQuestions = {

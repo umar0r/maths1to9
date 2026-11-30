@@ -85,10 +85,142 @@
         "eyebrow": "Check",
         "title": "Check what you have learnt",
         "intro": "",
-        "questions": [],
+        "questions": [
+            {
+                "type": "ways-over-total",
+                "prompt": "A normal dice is rolled. P(5) = 1/6. What does the 6 stand for?",
+                "options": [
+                    {
+                        "label": "The total number of outcomes.",
+                        "correct": true,
+                        "feedback": "Yes. A dice can land on 6 numbers."
+                    },
+                    {
+                        "label": "The number you want.",
+                        "feedback": "The number you want is 5. The top, 1, is how many ways you can get it."
+                    },
+                    {
+                        "label": "The ways of rolling a 5.",
+                        "feedback": "There's only 1 way to roll a 5. That's the top."
+                    },
+                    {
+                        "label": "The biggest number on a dice.",
+                        "feedback": "It's 6 because there are 6 outcomes, not because 6 is the biggest."
+                    }
+                ]
+            },
+            {
+                "type": "less-than",
+                "prompt": "Cards are numbered 1 to 10. One is picked at random. What is P(less than 4)?",
+                "options": [
+                    {
+                        "label": "3/10",
+                        "correct": true,
+                        "feedback": "Yes. 1, 2 and 3. Less than 4 doesn't include 4."
+                    },
+                    {
+                        "label": "4/10",
+                        "feedback": "Less than 4 doesn't include 4."
+                    },
+                    {
+                        "label": "6/10",
+                        "feedback": "That's the cards that are 5 or more."
+                    },
+                    {
+                        "label": "3/7",
+                        "feedback": "The bottom is all 10 cards."
+                    }
+                ]
+            },
+            {
+                "type": "repeats",
+                "prompt": "Six cards show 3, 5, 5, 6, 8 and 8. One is picked at random. What is P(greater than 5)?",
+                "options": [
+                    {
+                        "label": "3/6",
+                        "correct": true,
+                        "feedback": "Yes. 6, 8 and 8. Both 8s count."
+                    },
+                    {
+                        "label": "2/6",
+                        "feedback": "Both 8s count."
+                    },
+                    {
+                        "label": "2/4",
+                        "feedback": "Count every card, even ones with the same number. There are 6 cards."
+                    },
+                    {
+                        "label": "5/6",
+                        "feedback": "5 isn't greater than 5."
+                    }
+                ]
+            },
+            {
+                "type": "the-total",
+                "prompt": "A game's chest has 2 gold, 6 silver and 4 bronze gems. You get one at random. What is P(gold)?",
+                "options": [
+                    {
+                        "label": "2/12",
+                        "correct": true,
+                        "feedback": "Yes. 2 gold out of 2 + 6 + 4 = 12 gems."
+                    },
+                    {
+                        "label": "2/10",
+                        "feedback": "10 is only the gems that aren't gold. Count every gem."
+                    },
+                    {
+                        "label": "10/12",
+                        "feedback": "That's the probability of not gold."
+                    },
+                    {
+                        "label": "1/3",
+                        "feedback": "There are three colours, but not the same number of each."
+                    }
+                ]
+            },
+            {
+                "type": "just-as-likely",
+                "prompt": "Sam says, \"A football match can be a win, a draw or a loss, so P(win) = 1/3.\" Is Sam right?",
+                "options": [
+                    {
+                        "label": "No. Win, draw and loss aren't just as likely.",
+                        "correct": true,
+                        "feedback": "Yes. Counting only works when every outcome is just as likely."
+                    },
+                    {
+                        "label": "Yes. There are 3 outcomes and a win is 1 of them.",
+                        "feedback": "That only works if a win, a draw and a loss are just as likely. They aren't."
+                    },
+                    {
+                        "label": "No. It should be 1/2, because they either win or they don't.",
+                        "feedback": "Winning and not winning aren't just as likely either."
+                    },
+                    {
+                        "label": "Yes. Every match has a probability of 1/3.",
+                        "feedback": "Some teams are much better than others, so it changes from match to match."
+                    }
+                ]
+            }
+        ],
         "summary": {
             "title": "What you've learned",
-            "points": []
+            "points": [
+                {
+                    "text": "A probability is the number of ways something can happen, out of everything that could happen."
+                },
+                {
+                    "text": "P(5) means the probability of getting a 5."
+                },
+                {
+                    "text": "\"Less than\" and \"greater than\" don't include the number itself."
+                },
+                {
+                    "text": "Count every outcome, even ones that look the same, and add everything up for the total."
+                },
+                {
+                    "text": "This only works when every outcome is just as likely."
+                }
+            ]
         }
     },
     "score_activities": [
