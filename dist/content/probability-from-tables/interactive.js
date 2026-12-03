@@ -1,12 +1,12 @@
 (() => {
     'use strict';
 
-    const SLUG = 'probability-from-two-way-tables';
+    const SLUG = 'probability-from-tables';
     const initialHash = window.location.hash;
-    const { tables, fractionHtml, drawTable } = window.Maths1to9TwoWayTables;
+    const { tables, fractionHtml, drawTable } = window.Maths1to9ProbabilityTables;
     const screens = [
         {
-            title: 'This is a two-way table. It counts pupils in two ways: by their year, and by how they play games.',
+            title: 'This table sorts pupils by their year and by how they play games.',
             table: 'games',
             notes: [
                 { text: 'A row goes across.', target: { rowHeader: 0 }, side: 'left' },
@@ -33,6 +33,12 @@
             sum: `P(child) = ${fractionHtml(18, 50)}`
         },
         {
+            title: 'If you only pick from Year 10, the bottom number is how many pupils are in Year 10.',
+            table: 'games', highlight: [{ row: 0 }],
+            line: '14 + 6 = 20 pupils in Year 10.',
+            sum: `A Year 10 pupil is picked. P(PC) = ${fractionHtml(6, 20)}`
+        },
+        {
             title: 'If the question asks for the simplest form, divide the top and bottom by the same number.',
             line: "3 and 20 can't both be divided by anything else, so",
             simplest: true
@@ -46,7 +52,7 @@
         document.getElementById('lesson-section-explanation').append(root);
         api.gateSection('explanation');
         const section = await api.useSectionState('learn', {
-            version: 2,
+            version: 4,
             initial: () => ({ screen: 0, furthestScreen: 0, finished: false }),
             upgrade: () => null
         });
@@ -130,18 +136,19 @@
     async function mountTryIt(root) {
         const api = window.Maths1to9Lesson;
         const E = window.Maths1to9LessonEngine;
-        const H = window.Maths1to9TwoWayTables;
+        const H = window.Maths1to9ProbabilityTables;
         const titles = [
             'Tap the number of Year 11 pupils who stream K-pop.',
             'Use the number cards to write P(Year 10 and K-pop).',
             'Use the number cards to write P(K-pop).',
-            'This table has totals. Tap the total number of fans.'
+            'This table has totals. Tap the total number of fans.',
+            'A Year 11 pupil is picked at random. Use the number cards to write the chance they stream K-pop.'
         ];
         api.gateSection('interactive');
         api.setSectionAction('interactive', { label: 'Continue', disabled: true, onClick() {} });
         const section = await api.useSectionState('interactive', {
-            version: 1,
-            initial: () => ({ screen: 0, furthestScreen: 0, finished: false, cards: [{}, {}, {}, {}] }),
+            version: 3,
+            initial: () => ({ screen: 0, furthestScreen: 0, finished: false, cards: [{}, {}, {}, {}, {}] }),
             upgrade: () => null
         });
         const state = section.state;
@@ -253,7 +260,7 @@
                     });
                 });
                 next.active = result.correct ? null : !result.topCorrect
-                    ? `top:${screen === 1 ? 'units' : 'tens'}` : 'bottom:tens';
+                    ? `top:${screen === 1 || screen === 4 ? 'units' : 'tens'}` : 'bottom:tens';
                 section.update(saved => {
                     Object.assign(saved.cards[screen], result, { value: next });
                 });
@@ -302,7 +309,7 @@
                 root.append(work);
                 digitView = H.fractionBoxes(work, {
                     value: card.value || null, editable: !card.correct,
-                    topStart: state.screen === 1 ? 'units' : 'tens', onChange: fractionChanged
+                    topStart: state.screen === 1 || state.screen === 4 ? 'units' : 'tens', onChange: fractionChanged
                 });
             }
             feedbackBox = E.createFeedback('interactive', { visible: false });

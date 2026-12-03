@@ -233,7 +233,7 @@
     {"id":"venn-diagrams","title":"Enumerate sets using Venn diagrams","content_references":["P6"]},
     {"id":"set-notation-probability","title":"Use set notation in probability","content_references":["P6"]},
     {"id":"frequency-trees","title":"Record and analyse outcomes using frequency trees","content_references":["P1"]},
-    {"id":"probability-two-way-tables","title":"Calculate probabilities from two-way tables","content_references":["P1","P6"]},
+    {"id":"probability-from-tables","title":"Calculate probabilities from tables","content_references":["P1","P6"]},
     {"id":"tree-diagrams","title":"Use tree diagrams for combined events","content_references":["P6","P8"]},
     {"id":"independent-events","title":"Calculate probabilities of independent combined events","content_references":["P8"]},
     {"id":"dependent-events","title":"Calculate probabilities of dependent combined events","content_references":["P8"]},

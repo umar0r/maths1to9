@@ -1,3 +1,10 @@
+<?php
+
+declare(strict_types=1);
+
+$lessonId = 'probability-from-tables';
+$pageTitle = 'Calculating probability from tables';
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,7 +16,8 @@
     >
 
     <title>
-        Probability from a table        | Maths1to9
+        <?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?>
+        | Maths1to9
     </title>
 
     <link
@@ -25,7 +33,7 @@
 </head>
 
 <body
-    data-lesson-id="probability-from-two-way-tables"
+    data-lesson-id="<?= htmlspecialchars($lessonId, ENT_QUOTES, 'UTF-8') ?>"
     data-lesson-src="./lesson.json"
 >
     <header class="site-header">
@@ -59,11 +67,11 @@
     <script src="../../assets/js/progress.js?v=3"></script>
 
     <script src="../../assets/js/digit-cards.js?v=2"></script>
-    <script src="./tables.js?v=4"></script>
+    <script src="./tables.js?v=6"></script>
 
     <!-- Data and behaviour specific to this lesson -->
-    <script src="./questions.js?v=3"></script>
-    <script src="./interactive.js?v=4"></script>
+    <script src="./questions.js?v=5"></script>
+    <script src="./interactive.js?v=6"></script>
 
     <!-- Shared lesson renderer; loaded last -->
     <script src="../../assets/js/lesson-engine.js?v=83"></script>

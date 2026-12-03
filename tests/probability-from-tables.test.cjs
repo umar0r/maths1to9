@@ -3,13 +3,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const H = require('../content/probability-from-two-way-tables/tables.js');
+const H = require('../content/probability-from-tables/tables.js');
 const window = {};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../assets/js/lesson-engine.js'), 'utf8'), {
     window, document: { body: { dataset: { lessonRenderer: 'custom' } } }
 });
 const shared = window.Maths1to9LessonEngine;
-const lesson = require('../content/probability-from-two-way-tables/lesson.json');
+const lesson = require('../content/probability-from-tables/lesson.json');
 const seeds = Array.from({ length: 200 }, (_, index) => Math.imul(index + 1, 2654435761) >>> 0);
 const isChoice = type => ['which-fraction', 'simplest'].includes(type);
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
@@ -23,6 +23,13 @@ const digits = (top, bottom) => ({ digits: Object.fromEntries(
         const text = String(number).padStart(2, '0');
         return [[`${group}:tens`, text[0]], [`${group}:units`, text[1]]];
     })) });
+
+function group(data) {
+    const name = data.table.rows[data.target.row];
+    if (['games', 'music'].includes(data.contextId)) return `${name} pupils`;
+    if (data.contextId === 'snacks') return `pupils who drink ${name.toLowerCase()}`;
+    return name.toLowerCase();
+}
 
 function expectedTarget(data) {
     const { cells } = data.table;
@@ -38,13 +45,13 @@ function assertRule(question, value, feedback) {
         `${question.questionType}: ${value}: ${feedback}`);
 }
 
-test('two-way tables: 200 full 32-bit seeds give repeatable ten-question sessions, six typed and four choice', () => {
+test('probability from tables: 200 full 32-bit seeds give repeatable ten-question sessions, seven typed and three choice', () => {
     for (const seed of seeds) {
         const items = H.pickPractice(shared.seededRandom(seed), shared);
         assert.equal(JSON.stringify(items), JSON.stringify(H.pickPractice(shared.seededRandom(seed), shared)));
         assert.equal(items.length, 10);
-        assert.equal(items.filter(item => isChoice(item.type)).length, 4);
-        assert.equal(items.filter(item => !isChoice(item.type)).length, 6);
+        assert.equal(items.filter(item => isChoice(item.type)).length, 3);
+        assert.equal(items.filter(item => !isChoice(item.type)).length, 7);
         assert.equal(new Set(items.map(item => item.type)).size, H.practiceTypes.length);
         for (let index = 0; index < items.length; index++) {
             if (index) assert.notEqual(items[index].contextId, items[index - 1].contextId);
@@ -65,15 +72,18 @@ test('two-way tables: 200 full 32-bit seeds give repeatable ten-question session
             const { top, total } = expectedTarget(data);
             assert.ok(total >= 20 && total <= 80);
             assert.equal(data.target.top, top);
-            assert.equal(data.target.bottom, total);
+            const bottom = item.type === 'one-group' ? data.table.cells[data.target.row].reduce((a, b) => a + b, 0) : total;
+            assert.equal(data.target.bottom, bottom);
             const totals = H.tableTotals(data.table);
             assert.deepEqual(totals.rows, data.table.cells.map(row => row[0] + row[1]));
             assert.deepEqual(totals.cols, [values[0] + values[2], values[1] + values[3]]);
             assert.equal(totals.total, total);
             if (item.type === 'total') assert.equal(data.table.totals, false);
             else if (item.contextId === 'fans' || item.type === 'totals-table') assert.equal(data.table.totals, true);
-            assert.equal(lesson.assessment.question_types[item.type], 'probability-two-way-tables');
-            assert.doesNotMatch(q.prompt, /given that|(?:year 10|year 11|home|away) (?:pupil|fan) is picked/i);
+            assert.equal(lesson.assessment.question_types[item.type], 'probability-from-tables');
+            assert.doesNotMatch(q.prompt, /given that|P\([^)]*\|/i);
+            if (item.type === 'one-group') assert.match(q.prompt, /is picked at random\. What is the chance/);
+            else assert.doesNotMatch(q.prompt, /(?:year 10|year 11|home|away) (?:pupil|fan) is picked/i);
             if (isChoice(item.type)) {
                 assert.equal(q.input, 'choice');
                 assert.equal(q.options.length, 4);
@@ -106,17 +116,25 @@ test('two-way tables: 200 full 32-bit seeds give repeatable ten-question session
             } else {
                 assert.equal(q.input, 'number');
                 assert.equal(q.fractions, item.type !== 'total');
-                assert.equal(q.answer, item.type === 'total' ? String(total) : `${top}/${total}`);
+                assert.equal(q.answer, item.type === 'total' ? String(total) : `${top}/${bottom}`);
                 if (item.type === 'total') {
                     assert.equal(q.feedback, `Yes. ${total} ${data.people} altogether.`);
                     totals.rows.forEach(n => assertRule(q, n, "That's one row. Add all four numbers."));
                     totals.cols.forEach(n => assertRule(q, n, "That's one column. Add all four numbers."));
                     assert.equal(q.fallback, 'Add all four numbers.');
                 } else {
-                    const common = gcd(top, total);
-                    assert.equal(q.feedback, `Yes. ${top} out of ${total} ${data.people}.` +
-                        (common > 1 ? ` In its simplest form that's ${top / common}/${total / common}.` : ''));
+                    const common = gcd(top, bottom);
+                    assert.equal(q.feedback, `Yes. ${top} out of ${bottom} ${data.people}.` +
+                        (common > 1 ? ` In its simplest form that's ${top / common}/${bottom / common}.` : ''));
                     assert.ok(q.rules.every(rule => !equal(rule.value, q.answer)));
+                    if (item.type === 'one-group') {
+                        assert.equal(data.target.kind, 'cell');
+                        assertRule(q, `${top}/${total}`, `You're only picking from ${group(data)}. The bottom is how many ${group(data)} there are: ${bottom}.`);
+                        assertRule(q, `${top}/${totals.cols[data.target.col]}`, `That's the ${data.table.cols[data.target.col]} total. You're picking from ${group(data)}, so add the ${data.table.rows[data.target.row]} row.`);
+                        assertRule(q, `${data.table.cells[1 - data.target.row][data.target.col]}/${bottom}`, `That's the other row. Look in the ${data.table.rows[data.target.row]} row.`);
+                        assert.equal(q.fallback, `Add up the ${data.table.rows[data.target.row]} row for the bottom. The top is where the ${data.table.rows[data.target.row]} row and the ${data.table.cols[data.target.col]} column meet.`);
+                        continue;
+                    }
                     const bottomHint = item.type === 'totals-table'
                         ? "The whole table's total is the number in the bottom right."
                         : 'The bottom is the total for the whole table.';
@@ -138,7 +156,7 @@ test('two-way tables: 200 full 32-bit seeds give repeatable ten-question session
     }
 });
 
-test('two-way tables: guided fraction marking accepts equivalent fractions and gives each named hint', () => {
+test('probability from tables: guided fraction marking accepts equivalent fractions and gives each named hint', () => {
     const cases = [
         [1, 9, 40, true, 'Yes. 9 out of 9 + 11 + 7 + 13 = 40 pupils.'],
         [1, 18, 80, true, 'Yes. 9 out of 9 + 11 + 7 + 13 = 40 pupils.'],
@@ -152,7 +170,15 @@ test('two-way tables: guided fraction marking accepts equivalent fractions and g
         [2, 7, 40, false, "That's only one year. Add the whole K-pop column."],
         [2, 20, 40, false, '20 is the Year 10 row. K-pop is the column.'],
         [2, 16, 20, false, 'The bottom is the total for the whole table, 40.'],
-        [2, 12, 40, false, 'Add the whole K-pop column.']
+        [2, 12, 40, false, 'Add the whole K-pop column.'],
+        [4, 7, 20, true, 'Yes. 7 of the 20 Year 11 pupils stream K-pop.'],
+        [4, 14, 40, true, 'Yes. 7 of the 20 Year 11 pupils stream K-pop.'],
+        [4, 7, 40, false, "You're only picking from Year 11, so the bottom is the Year 11 total: 7 + 13 = 20."],
+        [4, 7, 16, false, "16 is the K-pop column. You're picking from Year 11, so add the Year 11 row."],
+        [4, 7, 30, false, 'Add up the Year 11 row: 7 + 13.'],
+        [4, 9, 20, false, '9 is in Year 10. Look in the Year 11 row.'],
+        [4, 16, 20, false, '16 is everyone who streams K-pop. You only want Year 11: 7.'],
+        [4, 8, 20, false, 'Find where the Year 11 row and the K-pop column meet.']
     ];
     for (const [screen, top, bottom, correct, feedback] of cases) {
         const value = digits(top, bottom);
@@ -160,15 +186,15 @@ test('two-way tables: guided fraction marking accepts equivalent fractions and g
         const result = H.markGuidedFraction(screen, value);
         assert.equal(result.correct, correct);
         assert.equal(result.feedback, feedback);
-        assert.equal(result.topCorrect, correct || top === (screen === 1 ? 9 : 16));
-        assert.equal(result.bottomCorrect, correct || bottom === 40);
+        assert.equal(result.topCorrect, correct || top === (screen === 1 ? 9 : screen === 4 ? 7 : 16));
+        assert.equal(result.bottomCorrect, correct || bottom === (screen === 4 ? 20 : 40));
         assert.equal(JSON.stringify(value), saved);
     }
     assert.equal(H.markGuidedFraction(1, null).correct, false);
     assert.equal(H.markGuidedFraction(2, digits(16, 0)).correct, false);
 });
 
-test('two-way tables: every guided table tap has its own specified feedback', () => {
+test('probability from tables: every guided table tap has its own specified feedback', () => {
     const first = [
         ["That's Year 10. Look in the Year 11 row.", "That's Year 10 and Other music. Find where Year 11 and K-pop meet."],
         ['Yes. Go along the Year 11 row to the K-pop column.', "That's Year 11, but Other music. Look in the K-pop column."]
@@ -187,11 +213,11 @@ test('two-way tables: every guided table tap has its own specified feedback', ()
     }
 });
 
-test('two-way tables: Check covers five key points, with flat fractions, fixed pictures and distinct feedback', () => {
+test('probability from tables: Check covers five key points, with flat fractions, fixed pictures and distinct feedback', () => {
     const questions = lesson.comparison.questions;
-    assert.deepEqual(questions.map(q => q.type), ['read-cell', 'over-everyone', 'whole-column', 'tables-with-totals', 'simplest-form']);
-    assert.deepEqual(questions.map(q => q.options[q.answer]), ['8 pupils in Year 11 play on PC.', '13/40', '26/40', '20/50', '7/20']);
-    assert.equal(lesson.comparison.summary.points.length, 5);
+    assert.deepEqual(questions.map(q => q.type), ['read-cell', 'over-everyone', 'whole-column', 'one-group', 'simplest-form']);
+    assert.deepEqual(questions.map(q => q.options[q.answer]), ['8 pupils in Year 11 play on PC.', '13/40', '26/40', '12/30', '7/20']);
+    assert.equal(lesson.comparison.summary.points.length, 6);
     for (const q of questions) {
         assert.ok(H.tables[q.table]);
         assert.equal(q.options.length, 4);
@@ -201,6 +227,6 @@ test('two-way tables: Check covers five key points, with flat fractions, fixed p
         assert.ok(q.feedback.every(Boolean));
         assert.doesNotMatch(JSON.stringify(q), /<[^>]+>/);
         if (q.type !== 'read-cell') assert.equal(new Set(q.options.map(text => fraction(text).key)).size, 4);
-        assert.equal(lesson.assessment.question_types[q.type], 'probability-two-way-tables');
+        assert.equal(lesson.assessment.question_types[q.type], 'probability-from-tables');
     }
 });
