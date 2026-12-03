@@ -1,7 +1,7 @@
 (() => {
     'use strict';
 
-    const SLUG = 'probability-from-two-way-tables';
+    const SLUG = 'probability-from-tables';
     const initialHash = window.location.hash;
 
     function sectionEvent(name) {
@@ -11,10 +11,10 @@
     }
 
     function mountPractice(api) {
-        const H = window.Maths1to9TwoWayTables;
+        const H = window.Maths1to9ProbabilityTables;
         const shared = window.Maths1to9LessonEngine;
         return api.runQuestionSet('question-bank', {
-            version: 4,
+            version: 5,
             upgrade: () => null,
             count: api.getLesson().question_bank.session_length,
             practiseAgain: true,
@@ -38,7 +38,7 @@
         sectionEvent('gate');
         api.setSectionAction('comparison', { label: 'Check', disabled: true, onClick() {} });
         const section = await api.useSectionState('comparison', {
-            version: 2,
+            version: 3,
             initial: () => ({
                 index: 0, screen: 0, furthestScreen: 0, finished: false, cards: {},
                 seed: window.Maths1to9LessonEngine.randomInt(0, 4294967295)
@@ -81,8 +81,8 @@
             const question = questions[index];
             return {
                 questionType: question.type, input: 'choice', prompt: question.prompt,
-                figure: host => window.Maths1to9TwoWayTables.drawTable(host,
-                    window.Maths1to9TwoWayTables.tables[question.table]),
+                figure: host => window.Maths1to9ProbabilityTables.drawTable(host,
+                    window.Maths1to9ProbabilityTables.tables[question.table]),
                 options: window.Maths1to9LessonEngine.shuffle(question.options.map((label, option) => ({
                     label, correct: option === question.answer, feedback: question.feedback[option]
                 })), window.Maths1to9LessonEngine.seededRandom(state.seed + index)),

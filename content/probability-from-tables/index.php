@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-$lessonId = 'probability-from-two-way-tables';
-$pageTitle = 'Probability from a table';
+$lessonId = 'probability-from-tables';
+$pageTitle = 'Calculating probability from tables';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -67,11 +67,11 @@ $pageTitle = 'Probability from a table';
     <script src="../../assets/js/progress.js?v=3"></script>
 
     <script src="../../assets/js/digit-cards.js?v=2"></script>
-    <script src="./tables.js?v=5"></script>
+    <script src="./tables.js?v=6"></script>
 
     <!-- Data and behaviour specific to this lesson -->
-    <script src="./questions.js?v=4"></script>
-    <script src="./interactive.js?v=5"></script>
+    <script src="./questions.js?v=5"></script>
+    <script src="./interactive.js?v=6"></script>
 
     <!-- Shared lesson renderer; loaded last -->
     <script src="../../assets/js/lesson-engine.js?v=83"></script>

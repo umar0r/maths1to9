@@ -471,5 +471,5 @@
         contexts, practiceTypes, makeTable, tableTotals, hcf, pickPractice, practiceData, practiceRules, practiceQuestion };
 
     if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
-    else scope.Maths1to9TwoWayTables = helpers;
+    else scope.Maths1to9ProbabilityTables = helpers;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -3,13 +3,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const H = require('../content/probability-from-two-way-tables/tables.js');
+const H = require('../content/probability-from-tables/tables.js');
 const window = {};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../assets/js/lesson-engine.js'), 'utf8'), {
     window, document: { body: { dataset: { lessonRenderer: 'custom' } } }
 });
 const shared = window.Maths1to9LessonEngine;
-const lesson = require('../content/probability-from-two-way-tables/lesson.json');
+const lesson = require('../content/probability-from-tables/lesson.json');
 const seeds = Array.from({ length: 200 }, (_, index) => Math.imul(index + 1, 2654435761) >>> 0);
 const isChoice = type => ['which-fraction', 'simplest'].includes(type);
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
@@ -45,7 +45,7 @@ function assertRule(question, value, feedback) {
         `${question.questionType}: ${value}: ${feedback}`);
 }
 
-test('two-way tables: 200 full 32-bit seeds give repeatable ten-question sessions, seven typed and three choice', () => {
+test('probability from tables: 200 full 32-bit seeds give repeatable ten-question sessions, seven typed and three choice', () => {
     for (const seed of seeds) {
         const items = H.pickPractice(shared.seededRandom(seed), shared);
         assert.equal(JSON.stringify(items), JSON.stringify(H.pickPractice(shared.seededRandom(seed), shared)));
@@ -80,7 +80,7 @@ test('two-way tables: 200 full 32-bit seeds give repeatable ten-question session
             assert.equal(totals.total, total);
             if (item.type === 'total') assert.equal(data.table.totals, false);
             else if (item.contextId === 'fans' || item.type === 'totals-table') assert.equal(data.table.totals, true);
-            assert.equal(lesson.assessment.question_types[item.type], 'probability-two-way-tables');
+            assert.equal(lesson.assessment.question_types[item.type], 'probability-from-tables');
             assert.doesNotMatch(q.prompt, /given that|P\([^)]*\|/i);
             if (item.type === 'one-group') assert.match(q.prompt, /is picked at random\. What is the chance/);
             else assert.doesNotMatch(q.prompt, /(?:year 10|year 11|home|away) (?:pupil|fan) is picked/i);
@@ -156,7 +156,7 @@ test('two-way tables: 200 full 32-bit seeds give repeatable ten-question session
     }
 });
 
-test('two-way tables: guided fraction marking accepts equivalent fractions and gives each named hint', () => {
+test('probability from tables: guided fraction marking accepts equivalent fractions and gives each named hint', () => {
     const cases = [
         [1, 9, 40, true, 'Yes. 9 out of 9 + 11 + 7 + 13 = 40 pupils.'],
         [1, 18, 80, true, 'Yes. 9 out of 9 + 11 + 7 + 13 = 40 pupils.'],
@@ -194,7 +194,7 @@ test('two-way tables: guided fraction marking accepts equivalent fractions and g
     assert.equal(H.markGuidedFraction(2, digits(16, 0)).correct, false);
 });
 
-test('two-way tables: every guided table tap has its own specified feedback', () => {
+test('probability from tables: every guided table tap has its own specified feedback', () => {
     const first = [
         ["That's Year 10. Look in the Year 11 row.", "That's Year 10 and Other music. Find where Year 11 and K-pop meet."],
         ['Yes. Go along the Year 11 row to the K-pop column.', "That's Year 11, but Other music. Look in the K-pop column."]
@@ -213,7 +213,7 @@ test('two-way tables: every guided table tap has its own specified feedback', ()
     }
 });
 
-test('two-way tables: Check covers five key points, with flat fractions, fixed pictures and distinct feedback', () => {
+test('probability from tables: Check covers five key points, with flat fractions, fixed pictures and distinct feedback', () => {
     const questions = lesson.comparison.questions;
     assert.deepEqual(questions.map(q => q.type), ['read-cell', 'over-everyone', 'whole-column', 'one-group', 'simplest-form']);
     assert.deepEqual(questions.map(q => q.options[q.answer]), ['8 pupils in Year 11 play on PC.', '13/40', '26/40', '12/30', '7/20']);
@@ -227,6 +227,6 @@ test('two-way tables: Check covers five key points, with flat fractions, fixed p
         assert.ok(q.feedback.every(Boolean));
         assert.doesNotMatch(JSON.stringify(q), /<[^>]+>/);
         if (q.type !== 'read-cell') assert.equal(new Set(q.options.map(text => fraction(text).key)).size, 4);
-        assert.equal(lesson.assessment.question_types[q.type], 'probability-two-way-tables');
+        assert.equal(lesson.assessment.question_types[q.type], 'probability-from-tables');
     }
 });
