@@ -67,7 +67,7 @@ test('mutually exclusive: 200 full 32-bit seeds rebuild ten mixed questions with
                         }
                     });
                 } else {
-                    assert.deepEqual(q.options.map(option => option.sum).sort((a, b) => a - b), [90, 100, 110, 120]);
+                    assert.deepEqual(Array.from(q.options, option => option.sum).sort((a, b) => a - b), [90, 100, 110, 120]);
                     q.options.forEach(option => {
                         assert.ok(option.values.every(n => Number.isInteger(n) && n >= 0 && n <= 100));
                         const sum = option.values.reduce((a, b) => a + b, 0);

@@ -1,0 +1,223 @@
+{
+    "id": "mutually-exclusive-and-exhaustive-events",
+    "slug": "mutually-exclusive-and-exhaustive-events",
+    "title": "Mutually exclusive events",
+    "subtitle": "Work out the chance of something not happening.",
+    "navigation": {
+        "back_button": true
+    },
+    "assessment": {
+        "question_types": {
+            "not": "probability-complement",
+            "not-fraction": "probability-complement",
+            "try-1": "probability-complement",
+            "try-2": "probability-complement",
+            "try-3": "probability-complement",
+            "missing": "mutually-exclusive-events",
+            "can-both": "mutually-exclusive-events",
+            "adds-to-1": "mutually-exclusive-events",
+            "try-4": "mutually-exclusive-events"
+        }
+    },
+    "explanation": {
+        "eyebrow": "Learn",
+        "title": "Learn",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "interactive": {
+        "eyebrow": "Try it",
+        "title": "Try it",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "question_bank": {
+        "eyebrow": "Practice",
+        "title": "Practice",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "session_length": 10
+    },
+    "comparison": {
+        "eyebrow": "Check",
+        "title": "Check",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "questions": [
+            {
+                "type": "can-both",
+                "picture": "dice",
+                "prompt": "You roll a dice once. Which two are mutually exclusive?",
+                "options": [
+                    "An odd number and an even number",
+                    "An even number and a 6",
+                    "More than 3 and an odd number",
+                    "A multiple of 3 and an even number"
+                ],
+                "answer": 0,
+                "feedback": [
+                    "Yes. No number is odd and even.",
+                    "Both can happen: 6 is even.",
+                    "Both can happen: 5 is more than 3 and odd.",
+                    "Both can happen: 6 is a multiple of 3 and even."
+                ]
+            },
+            {
+                "type": "adds-to-1",
+                "prompt": "A team can only win, draw or lose. Sam says the chance they win is 0.38 and the chance they lose is 0.67. Why can't he be right?",
+                "options": [
+                    "0.38 + 0.67 is more than 1.",
+                    "A probability can't be more than 0.5.",
+                    "He hasn't given the chance of a draw.",
+                    "The chance of losing must be smaller than winning."
+                ],
+                "answer": 0,
+                "feedback": [
+                    "Yes. Win, draw and lose must add up to exactly 1, and these two are already more.",
+                    "A probability can be anything from 0 to 1.",
+                    "Even without the draw, these add up to more than 1.",
+                    "Losing can be more likely than winning."
+                ]
+            },
+            {
+                "type": "not",
+                "prompt": "The chance the bus is late is 0.18. What is the chance it isn't late?",
+                "options": [
+                    "0.82",
+                    "0.18",
+                    "0.92",
+                    "1.18"
+                ],
+                "answer": 0,
+                "feedback": [
+                    "Yes. 1 \u2212 0.18 = 0.82.",
+                    "That's the chance it's late.",
+                    "Line up the decimal points: 1.00 \u2212 0.18 = 0.82.",
+                    "Take it away from 1, don't add it."
+                ]
+            },
+            {
+                "type": "not-fraction",
+                "prompt": "The chance a team wins is 2/7. What is the chance they don't win?",
+                "options": [
+                    "5/7",
+                    "2/7",
+                    "1/7",
+                    "7/2"
+                ],
+                "answer": 0,
+                "feedback": [
+                    "Yes. 7/7 \u2212 2/7 = 5/7.",
+                    "That's the chance they win.",
+                    "Write 1 as 7/7 first. 7/7 \u2212 2/7 = 5/7.",
+                    "A probability can't be more than 1. Keep the bottom number 7."
+                ]
+            },
+            {
+                "type": "missing",
+                "picture": "table",
+                "table": {
+                    "title": "Where a spin wheel lands",
+                    "names": [
+                        "Red",
+                        "Blue",
+                        "Green"
+                    ],
+                    "values": [
+                        0.25,
+                        0.4,
+                        null
+                    ]
+                },
+                "prompt": "What is the chance it lands on green?",
+                "options": [
+                    "0.35",
+                    "0.65",
+                    "0.75",
+                    "0.6"
+                ],
+                "answer": 0,
+                "feedback": [
+                    "Yes. 0.25 + 0.4 = 0.65, and 1 \u2212 0.65 = 0.35.",
+                    "That's red and blue added. Take it away from 1.",
+                    "You've only taken away red. Take away blue too.",
+                    "You've only taken away blue. Take away red too."
+                ]
+            }
+        ],
+        "summary": {
+            "title": "What you've learned",
+            "points": [
+                {
+                    "text": "Mutually exclusive means they can't happen at the same time."
+                },
+                {
+                    "text": "When one of them has to happen, their probabilities add up to 1."
+                },
+                {
+                    "text": "The chance something doesn't happen is 1 take away the chance it does."
+                },
+                {
+                    "text": "With fractions, write 1 as a fraction with the same bottom number first."
+                },
+                {
+                    "text": "For a missing probability, add the ones you know, then take that away from 1."
+                }
+            ]
+        }
+    },
+    "section_order": [
+        "explanation",
+        "interactive",
+        "question-bank",
+        "comparison"
+    ],
+    "navigation_stages": [
+        {
+            "id": "learn",
+            "label": "Learn",
+            "sections": [
+                "explanation"
+            ]
+        },
+        {
+            "id": "try-it",
+            "label": "Try it",
+            "sections": [
+                "interactive"
+            ]
+        },
+        {
+            "id": "practice",
+            "label": "Practice",
+            "sections": [
+                "question-bank"
+            ]
+        },
+        {
+            "id": "check",
+            "label": "Check",
+            "sections": [
+                "comparison"
+            ]
+        }
+    ],
+    "score_activities": [
+        {
+            "id": "step:interactive:0",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:1",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:2",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:3",
+            "kind": "guided"
+        }
+    ]
+}
