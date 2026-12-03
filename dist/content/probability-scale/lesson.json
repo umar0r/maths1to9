@@ -1,0 +1,145 @@
+{
+    "id": "probability-scale",
+    "slug": "probability-scale",
+    "title": "The probability scale",
+    "subtitle": "Describe likelihood using words, fractions, decimals and percentages.",
+    "navigation": {
+        "back_button": true
+    },
+    "assessment": {
+        "question_types": {
+            "word-for-number": "probability-scale",
+            "thing-word": "probability-scale",
+            "read-point": "probability-scale",
+            "which-letter": "probability-scale",
+            "tap-scale": "probability-scale",
+            "same-as": "probability-forms",
+            "order": "probability-forms",
+            "not-a-probability": "probability-forms",
+            "check-0-1": "probability-scale",
+            "check-words": "probability-scale",
+            "check-read-scale": "probability-scale",
+            "check-same": "probability-forms",
+            "check-order": "probability-forms"
+        }
+    },
+    "explanation": {
+        "eyebrow": "Learn",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "title": "The probability scale"
+    },
+    "interactive": {
+        "eyebrow": "Try it",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "title": "Try it",
+        "intro": ""
+    },
+    "question_bank": {
+        "hide_heading": true,
+        "eyebrow": "Practice",
+        "hide_eyebrow": true,
+        "title": "Practise",
+        "intro": "",
+        "session_length": 10
+    },
+    "section_order": [
+        "explanation",
+        "interactive",
+        "question-bank",
+        "comparison"
+    ],
+    "navigation_stages": [
+        {
+            "id": "learn",
+            "label": "Learn",
+            "sections": [
+                "explanation"
+            ]
+        },
+        {
+            "id": "try-it",
+            "label": "Try it",
+            "sections": [
+                "interactive"
+            ]
+        },
+        {
+            "id": "practice",
+            "label": "Practice",
+            "sections": [
+                "question-bank"
+            ]
+        },
+        {
+            "id": "check",
+            "label": "Check",
+            "sections": [
+                "comparison"
+            ]
+        }
+    ],
+    "comparison": {
+        "eyebrow": "Check",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "title": "Check what you have learnt",
+        "intro": "",
+        "questions": [
+            {
+                "type": "check-0-1"
+            },
+            {
+                "type": "check-words"
+            },
+            {
+                "type": "check-read-scale"
+            },
+            {
+                "type": "check-same"
+            },
+            {
+                "type": "check-order"
+            }
+        ],
+        "summary": {
+            "title": "What you have learnt",
+            "points": [
+                {
+                    "text": "Probability is a number from 0 to 1. 0 is impossible and 1 is certain."
+                },
+                {
+                    "text": "Less than 1/2 is unlikely, exactly 1/2 is an even chance and more than 1/2 is likely."
+                },
+                {
+                    "text": "To read a point on the scale, count the steps from 0."
+                },
+                {
+                    "text": "A probability can be a fraction, a decimal or a percentage, and it's never more than 1."
+                },
+                {
+                    "text": "To put probabilities in order, change them all to decimals first."
+                }
+            ]
+        }
+    },
+    "score_activities": [
+        {
+            "id": "step:interactive:0",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:1",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:2",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:3",
+            "kind": "guided"
+        }
+    ]
+}

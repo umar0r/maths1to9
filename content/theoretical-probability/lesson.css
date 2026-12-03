@@ -1,0 +1,246 @@
+/* Fractions. Every probability lesson draws them with the same code and styles. */
+.prob-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.1; margin: 0 .15em; font-weight: 800; }
+.prob-frac-top { padding: 0 .2em; border-bottom: 2px solid currentColor; }
+.prob-frac-bottom { padding: 0 .2em; }
+
+/* Learn 1 names the top and the bottom beside them. */
+.prob-frac--explained {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    column-gap: .6em;
+    text-align: left;
+}
+
+.prob-frac--explained .prob-frac-top { grid-column: 1; grid-row: 1; justify-self: center; }
+.prob-frac--explained .prob-frac-bottom { grid-column: 1; grid-row: 2; justify-self: center; }
+
+.prob-frac-note {
+    grid-column: 2;
+    color: var(--text-muted);
+    font-size: .72rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.prob-frac-note--top { grid-row: 1; }
+.prob-frac-note--bottom { grid-row: 2; }
+
+/* "P(odd) =" then the fraction, on one line. */
+.prob-sum-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .45em;
+    margin: 1.1rem 0;
+    font-size: 1.3rem;
+    font-weight: 800;
+}
+
+.prob-sum-line__label { white-space: nowrap; }
+
+/* Pictures */
+.prob-figure {
+    position: relative;
+    width: min(100%, 460px);
+    margin: 1.25rem auto .5rem;
+}
+
+.prob-picture { display: block; }
+
+.prob-figure__notes {
+    display: grid;
+    gap: .9rem;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 2.25rem;
+}
+
+.prob-note { font-size: 1rem; }
+.prob-arrow { position: absolute; inset: 0; overflow: visible; pointer-events: none; fill: none; stroke: #334155; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Dice: one row of six, two rows of three on a phone. */
+.prob-dice {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .5rem;
+    justify-items: center;
+}
+
+@media (min-width: 520px) {
+    .prob-dice { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+.prob-die { display: block; width: 100%; max-width: 62px; }
+.prob-die svg { display: block; width: 100%; height: auto; }
+.prob-die__box { fill: #ffffff; stroke: var(--border-dark); stroke-width: 2; }
+.prob-die__dot { fill: #1c2b4a; }
+.prob-die.is-picked .prob-die__box { fill: var(--primary-light); stroke: var(--primary); stroke-width: 3; }
+
+/* Cards: a row that wraps. */
+.prob-cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .45rem;
+}
+
+.prob-card {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 64px;
+    padding: .65rem;
+    border: 2px solid var(--border-dark);
+    border-radius: .5rem;
+    background: #ffffff;
+    font-size: 1.6rem;
+    font-weight: 800;
+}
+
+.prob-card.is-picked {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+/* Spin wheel */
+.prob-wheel { width: min(100%, 190px); margin-inline: auto; }
+.prob-wheel svg { display: block; width: 100%; height: auto; }
+.prob-slice { stroke: #ffffff; stroke-width: 0; }
+
+/* Chest: gems grouped by colour, the count under each group. */
+.prob-chest { display: grid; gap: .9rem; justify-items: center; }
+
+@media (min-width: 560px) {
+    .prob-chest {
+        grid-template-columns: repeat(3, auto);
+        justify-content: center;
+        column-gap: 1.6rem;
+    }
+}
+
+.prob-gems { display: grid; justify-items: center; gap: .3rem; }
+.prob-gems__row { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; }
+
+.prob-gem {
+    display: block;
+    width: 1.05rem;
+    height: 1.05rem;
+    border: 1px solid #94a3b8;
+    border-radius: 50%;
+    background: var(--prob-gem, #94a3b8);
+}
+
+.prob-gems.is-picked .prob-gem {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--primary);
+}
+
+.prob-gems__label {
+    color: var(--text-soft);
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+/* Member cards: a round face, the name, the job underneath. */
+.prob-members {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .45rem;
+}
+
+.prob-member {
+    display: grid;
+    justify-items: center;
+    gap: .1rem;
+    width: 5.2rem;
+    padding: .55rem .3rem .6rem;
+    border: 2px solid var(--border-dark);
+    border-radius: .5rem;
+    background: #ffffff;
+}
+
+.prob-member__face { width: 2.1rem; color: var(--primary); }
+.prob-member__face svg { display: block; width: 100%; height: auto; }
+.prob-member__name { font-weight: 800; }
+.prob-member__job { color: var(--text-muted); font-size: .85rem; }
+
+.prob-member.is-picked {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+/* Learn 6: the two wheels side by side, stacked on a phone. */
+.prob-halves {
+    display: grid;
+    gap: 1.25rem;
+    margin: 1rem 0;
+}
+
+@media (min-width: 640px) {
+    .prob-halves { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+}
+
+.prob-half {
+    display: grid;
+    justify-items: center;
+    gap: .4rem;
+    text-align: center;
+}
+
+.prob-half p { margin: 0; font-size: .95rem; }
+
+/* Try it: tapping a dice face or a member card. */
+.prob-die--tap {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button.prob-member {
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.prob-die--tap:focus-visible,
+button.prob-member:focus-visible {
+    outline: 3px solid var(--primary-dark);
+    outline-offset: 2px;
+}
+
+/* The stacked fraction the pupil fills with the number cards. */
+.prob-fraction-boxes {
+    display: grid;
+    justify-items: center;
+    gap: .5rem;
+    margin: 1.5rem 0 .5rem;
+}
+
+.prob-fraction-boxes__entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem .8rem;
+}
+
+.prob-fraction-boxes__label { font-size: 1.3rem; font-weight: 800; }
+.prob-fraction-boxes__stack { display: grid; gap: .4rem; justify-items: center; }
+.prob-fraction-box { display: flex; gap: .4rem; }
+.prob-fraction-box--bottom { padding-top: .4rem; border-top: 2px solid var(--text); }
+
+/* Try it 3: the slices that count light up once the answer is right. */
+.prob-slice.is-picked path { fill: var(--primary-light); stroke: var(--primary); stroke-width: 3; }
+
+/* Programmatic screen focus keeps its place without a heading outline. */
+body[data-lesson-id="theoretical-probability"] [data-screen-heading][tabindex="-1"]:focus { outline: none; }
+
+.prob-die--tap:disabled, button.prob-member:disabled { cursor: default; }
