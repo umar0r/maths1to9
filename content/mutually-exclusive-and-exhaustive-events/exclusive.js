@@ -466,11 +466,208 @@
         };
     }
 
+    const practiceTypes = ['not', 'not-fraction', 'missing', 'can-both', 'adds-to-1'];
+    const events = [
+        ['the bus is late', "the bus isn't late"],
+        ['it rains tomorrow', "it doesn't rain tomorrow"],
+        ['a player scores a penalty', "the player doesn't score"],
+        ['a game crashes', "the game doesn't crash"],
+        ['a train is on time', "the train isn't on time"]
+    ];
+    const diceEvents = [
+        { name: 'an odd number', numbers: [1, 3, 5] },
+        { name: 'an even number', numbers: [2, 4, 6] },
+        { name: 'a 6', numbers: [6] },
+        { name: 'a 1', numbers: [1] },
+        { name: 'more than 3', numbers: [4, 5, 6] },
+        { name: 'less than 3', numbers: [1, 2] },
+        { name: 'a multiple of 3', numbers: [3, 6] },
+        { name: 'a prime number', numbers: [2, 3, 5] }
+    ];
+    const missingContexts = [
+        { title: 'How a football match ends', names: ['Win', 'Draw', 'Lose'],
+            outcomes: ['a win', 'a draw', 'a loss'] },
+        { title: 'Where a spin wheel lands', names: ['Red', 'Blue', 'Green', 'Yellow'],
+            outcomes: ['red', 'blue', 'green', 'yellow'] },
+        { title: 'Picking a gem from the chest', names: ['Gold', 'Silver', 'Bronze'],
+            outcomes: ['gold', 'silver', 'bronze'] },
+        { title: 'How Ava gets to school', names: ['Walk', 'Bus', 'Car', 'Bike'],
+            outcomes: ['walking', 'going by bus', 'going by car', 'cycling'] }
+    ];
+
+    function decimalText(hundredths) {
+        return String(hundredths / 100);
+    }
+
+    function pickPractice(random, shared) {
+        const pool = [...practiceTypes, ...practiceTypes];
+        const isChoice = type => type === 'can-both' || type === 'adds-to-1';
+        let ordered;
+        do {
+            ordered = shared.shuffle(pool, random);
+        } while (ordered.some((type, index) => index > 1 && (
+            type === ordered[index - 1] && type === ordered[index - 2] ||
+            [type, ordered[index - 1], ordered[index - 2]].every(isChoice))));
+        return ordered.map(type => ({ type, seed: shared.randomInt(0, 4294967295, random) }));
+    }
+
+    function practiceData(item, random, shared) {
+        const int = (min, max) => shared.randomInt(min, max, random);
+        const data = { type: item.type };
+        if (item.type === 'not') {
+            do { data.p = int(5, 95); } while (data.p === 50);
+            data.event = events[int(0, events.length - 1)];
+            data.answer = 100 - data.p;
+            data.slip = [data.answer + 10, data.answer - 10]
+                .find(n => n >= 0 && n <= 100 && n !== data.p);
+        } else if (item.type === 'not-fraction') {
+            data.bottom = int(3, 12);
+            data.top = int(1, data.bottom - 1);
+            data.answerTop = data.bottom - data.top;
+        } else if (item.type === 'missing') {
+            const context = missingContexts[int(0, missingContexts.length - 1)];
+            const count = context.names.length === 4 ? int(3, 4) : 3;
+            data.title = context.title;
+            data.names = context.names.slice(0, count);
+            data.outcomes = context.outcomes.slice(0, count);
+            data.missing = int(0, count - 1);
+            let known;
+            do {
+                known = Array.from({ length: count - 1 }, () => random() < .5 ? int(1, 12) * 5 : int(5, 60));
+            } while (known.reduce((sum, n) => sum + n, 0) > 95);
+            data.answer = 100 - known.reduce((sum, n) => sum + n, 0);
+            data.values = [...known.slice(0, data.missing), data.answer, ...known.slice(data.missing)];
+        } else if (item.type === 'can-both') {
+            const disjoint = [], overlap = [];
+            diceEvents.forEach((a, first) => diceEvents.slice(first + 1).forEach((b, offset) => {
+                const second = first + offset + 1;
+                const common = a.numbers.filter(n => b.numbers.includes(n));
+                (common.length ? overlap : disjoint).push({ pair: [first, second], common });
+            }));
+            const pairs = [disjoint[int(0, disjoint.length - 1)], ...shared.shuffle(overlap, random).slice(0, 3)];
+            data.options = shared.shuffle(pairs.map(({ pair, common }) => {
+                const [a, b] = pair.map(index => diceEvents[index]);
+                const label = `${a.name[0].toUpperCase()}${a.name.slice(1)} and ${b.name}`;
+                return { label, pair, common, correct: common.length === 0,
+                    feedback: common.length ? `Both can happen: ${common[0]} is ${a.name} and ${b.name}.`
+                        : `Yes. No number is both ${a.name} and ${b.name}.` };
+            }), random);
+        } else if (item.type === 'adds-to-1') {
+            data.options = shared.shuffle([100, 90, 110, 120].map(sum => {
+                let values;
+                do {
+                    const first = int(5, Math.min(60, sum - 10));
+                    const second = int(5, Math.min(60, sum - first - 5));
+                    values = [first, second, sum - first - second];
+                } while (values.some(n => n < 5 || n > 95));
+                const [x, y, z] = values.map(decimalText);
+                return { values, sum, label: `Red ${x}, Blue ${y}, Green ${z}`, correct: sum === 100,
+                    feedback: sum === 100 ? `Yes. ${x} + ${y} + ${z} = 1.`
+                        : `These add up to ${decimalText(sum)}. They must add up to 1.` };
+            }), random);
+        } else throw new Error(`Unknown probability type: ${item.type}`);
+        return data;
+    }
+
+    function fractionValue(value) {
+        const text = String(value ?? '').replace(/\s/g, '').replace(/[−–]/g, '-');
+        const parts = text.split('/');
+        if (parts.length > 2 || parts.some(part => !/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(part))) return null;
+        const top = Number(parts[0]), bottom = parts.length === 2 ? Number(parts[1]) : 1;
+        return bottom === 0 || !Number.isFinite(top / bottom) ? null : { top, bottom };
+    }
+
+    function fractionFeedback(data) {
+        const { bottom: b, top: a, answerTop: top } = data;
+        const common = gcd(top, b);
+        return `Yes. ${b}/${b} − ${a}/${b} = ${top}/${b}.` +
+            (common > 1 ? ` In its simplest form that's ${top / common}/${b / common}.` : '');
+    }
+
+    function markPractice(data, value) {
+        if (data.type === 'not-fraction') {
+            const f = fractionValue(value);
+            if (f && f.top * data.bottom === data.answerTop * f.bottom) {
+                return { correct: true, feedback: fractionFeedback(data) };
+            }
+            return { correct: false, feedback: f && f.top * data.bottom === data.top * f.bottom
+                ? "That's the chance of red. Take it away from 1."
+                : f && f.bottom !== data.bottom ? `Keep the same bottom number: ${data.bottom}/${data.bottom} − ${data.top}/${data.bottom}.`
+                    : `Write 1 as ${data.bottom}/${data.bottom}, then take away ${data.top}/${data.bottom}.` };
+        }
+        const n = Number(value);
+        const correct = Number.isFinite(n) && Math.abs(n * 100 - data.answer) < 1e-9;
+        if (data.type === 'not') {
+            const p = decimalText(data.p), answer = decimalText(data.answer);
+            return { correct, feedback: correct ? `Yes. 1 − ${p} = ${answer}.`
+                : Math.abs(n * 100 - data.p) < 1e-9 ? "That's the chance it happens. Take it away from 1."
+                    : Math.abs(n * 100 - (100 + data.p)) < 1e-9 ? "Take it away from 1, don't add it."
+                        : Math.abs(n * 100 - data.slip) < 1e-9 ? `Line up the decimal points: 1.00 − ${p} = ${answer}.`
+                            : `Work out 1 − ${p}.` };
+        }
+        const known = data.values.map((cents, index) => ({ cents, name: data.names[index].toLowerCase() }))
+            .filter((_, index) => index !== data.missing);
+        const sum = known.reduce((total, item) => total + item.cents, 0);
+        const only = known.find(item => Math.abs(n * 100 - (100 - item.cents)) < 1e-9);
+        return { correct, feedback: correct
+            ? `Yes. ${known.map(item => decimalText(item.cents)).join(' + ')} = ${decimalText(sum)}, and 1 − ${decimalText(sum)} = ${decimalText(data.answer)}.`
+            : Math.abs(n * 100 - sum) < 1e-9 ? "That's the ones you know added. Now take it away from 1."
+                : known.length === 2 && only ? `You've only taken away ${only.name}. Take away ${known.find(item => item !== only).name} too.`
+                    : 'Add the ones you know, then take that away from 1.' };
+    }
+
+    function practiceQuestion(data) {
+        const { type } = data;
+        if (type === 'can-both') return {
+            questionType: type, input: 'choice', prompt: "You roll a dice once. Which two can't happen at the same time?",
+            options: data.options, figure: host => drawDice(host)
+        };
+        if (type === 'adds-to-1') return {
+            questionType: type, input: 'choice',
+            prompt: 'A spin wheel only lands on red, blue or green. Which of these could be its probabilities?', options: data.options
+        };
+        if (type === 'not-fraction') {
+            // The engine compares rule values as equivalent fractions too.
+            const rules = [];
+            const bottoms = [data.bottom, ...Array.from({ length: data.bottom * 2 }, (_, i) => i + 1)
+                .filter(bottom => bottom !== data.bottom)];
+            for (const bottom of bottoms) {
+                for (let top = 0; top <= data.bottom; top++) {
+                    const value = `${top}/${bottom}`;
+                    const result = markPractice(data, value);
+                    if (!result.correct) rules.push({ value, feedback: result.feedback });
+                }
+            }
+            return {
+                questionType: type, input: 'number', fractions: true,
+                prompt: `A spin wheel lands on red with chance ${data.top}/${data.bottom}. What is the chance it doesn't land on red?`,
+                answer: `${data.answerTop}/${data.bottom}`, feedback: fractionFeedback(data), rules,
+                fallback: `Write 1 as ${data.bottom}/${data.bottom}, then take away ${data.top}/${data.bottom}.`
+            };
+        }
+        const values = type === 'not' ? [data.p, 100 + data.p, data.slip]
+            : [100 - data.answer, ...data.values.filter((_, i) => i !== data.missing).map(n => 100 - n)];
+        const answer = decimalText(data.answer);
+        return {
+            questionType: type, input: 'number',
+            prompt: type === 'not' ? `The chance that ${data.event[0]} is ${decimalText(data.p)}. What is the chance that ${data.event[1]}?`
+                : `What is the chance of ${data.outcomes[data.missing]}?`,
+            answer, feedback: markPractice(data, answer).feedback,
+            rules: values.map(decimalText).map(value => ({ value, ...markPractice(data, value) })).filter(rule => !rule.correct),
+            fallback: type === 'not' ? `Work out 1 − ${decimalText(data.p)}.` : 'Add the ones you know, then take that away from 1.',
+            ...(type === 'missing' ? { figure: host => drawProbTable(host, {
+                title: data.title, names: data.names, values: data.values.map((n, i) => i === data.missing ? null : decimalText(n))
+            }) } : {})
+        };
+    }
+
     const helpers = {
         fractionHtml, sumLine, drawScale, snapScale, drawRings,
         drawResultBar, drawProbTable, drawRainScale, drawSevenths,
         drawDice, fractionBoxes, boxNumber, decimalBoxes, decimalNumber,
-        markSnow, markGuidedFraction, markGuidedDecimal, guidedWidget
+        markSnow, markGuidedFraction, markGuidedDecimal, guidedWidget,
+        practiceTypes, events, diceEvents, missingContexts, decimalText, pickPractice, practiceData,
+        fractionValue, markPractice, practiceQuestion
     };
     if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
     else scope.MutuallyExclusiveEvents = helpers;
