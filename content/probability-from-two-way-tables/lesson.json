@@ -17,8 +17,8 @@
             "read-cell": "probability-two-way-tables",
             "over-everyone": "probability-two-way-tables",
             "whole-column": "probability-two-way-tables",
-            "tables-with-totals": "probability-two-way-tables",
-            "simplest-form": "probability-two-way-tables"
+            "simplest-form": "probability-two-way-tables",
+            "one-group": "probability-two-way-tables"
         }
     },
     "explanation": {
@@ -137,21 +137,21 @@
                 ]
             },
             {
-                "type": "tables-with-totals",
+                "type": "one-group",
                 "table": "fans",
-                "prompt": "One fan is picked at random. What is P(away fan)?",
+                "prompt": "A home fan is picked at random. What is the chance they're a child?",
                 "options": [
-                    "20/50",
-                    "20/32",
-                    "1/20",
-                    "14/50"
+                    "12/30",
+                    "12/50",
+                    "12/18",
+                    "18/50"
                 ],
                 "answer": 0,
                 "feedback": [
-                    "Yes. 20 away fans, out of 50 fans altogether.",
-                    "32 is the adults total. The whole table's total is in the bottom right: 50.",
-                    "Don't put 1 on top. The top is the number of away fans.",
-                    "That's only the away adults. Use the Away fans total."
+                    "Yes. 12 of the 30 home fans are children.",
+                    "You're only picking from home fans. Use the Home fans total: 30.",
+                    "18 is all the children. You're picking from home fans, so use 30.",
+                    "That's any child from the whole table. You only want home fans."
                 ]
             },
             {
@@ -167,9 +167,9 @@
                 "answer": 0,
                 "feedback": [
                     "Yes. Divide the top and bottom by 2.",
-                    "You divided the bottom by 2 but not the top. 14 ÷ 2 = 7.",
+                    "You divided the bottom by 2 but not the top. 14 \u00f7 2 = 7.",
                     "Divide the bottom by 2 too.",
-                    "Divide the top and bottom by the same number. 14 ÷ 2 = 7 and 40 ÷ 2 = 20."
+                    "Divide the top and bottom by the same number. 14 \u00f7 2 = 7 and 40 \u00f7 2 = 20."
                 ]
             }
         ],
@@ -187,6 +187,9 @@
                 },
                 {
                     "text": "For a whole row or column, add it up first. If the table has totals, the whole table's total is the number in the bottom right."
+                },
+                {
+                    "text": "If you only pick from one group, the bottom is that group's total."
                 },
                 {
                     "text": "For the simplest form, divide the top and bottom by the same number."
@@ -209,6 +212,10 @@
         },
         {
             "id": "step:interactive:3",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:4",
             "kind": "guided"
         }
     ]

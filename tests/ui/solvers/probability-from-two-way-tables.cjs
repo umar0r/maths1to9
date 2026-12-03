@@ -28,9 +28,12 @@ module.exports = async function solve(page) {
     if (await boxes.count()) {
         if (!await boxes.locator('button:enabled').count()) return false;
         const expression = await page.locator('.prob-fraction-work .prob-sum:visible').innerText();
-        const top = expression.includes('Year 10') ? data.cells[0][0] : data.cells[0][0] + data.cells[1][0];
+        const heading = await page.locator('[data-screen-heading]:visible').innerText();
+        const oneGroup = heading.startsWith('A Year 11 pupil');
+        const bottom = oneGroup ? data.cells[1][0] + data.cells[1][1] : total;
+        const top = oneGroup ? data.cells[1][0] : expression.includes('Year 10') ? data.cells[0][0] : data.cells[0][0] + data.cells[1][0];
         let changed = false;
-        for (const [group, number] of [['top', top], ['bottom', total]]) {
+        for (const [group, number] of [['top', top], ['bottom', bottom]]) {
             const text = String(number).padStart(2, '0');
             for (const [index, column] of ['tens', 'units'].entries()) {
                 const slot = boxes.locator(`[data-slot="${group}:${column}"]`);
@@ -58,6 +61,23 @@ module.exports = async function solve(page) {
             const common = gcd(top, bottom);
             top /= common;
             bottom /= common;
+        } else if (text.includes('What is the chance')) {
+            const lower = text.toLowerCase();
+            const row = data.rows.findIndex(name => {
+                const label = name.toLowerCase();
+                if (label === 'boys' || label === 'girls') return lower.startsWith(`a ${label.slice(0, -1)} `);
+                if (label === 'water' || label === 'juice') return lower.includes(`drinks ${label}`);
+                return lower.includes(label.replace(/fans$/, 'fan'));
+            });
+            const col = data.cols.findIndex(name => {
+                const label = name.toLowerCase();
+                if (label === 'adults') return lower.includes('an adult');
+                if (label === 'children') return lower.includes('a child');
+                return lower.includes(label);
+            });
+            if (row < 0 || col < 0) throw new Error(`Cannot read group from table: ${text}`);
+            top = data.cells[row][col];
+            bottom = data.cells[row][0] + data.cells[row][1];
         } else {
             const label = normalise(text.match(/P\(([^)]+)\)/)?.[1] || '');
             const names = label.split(' and ');

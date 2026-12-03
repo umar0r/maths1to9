@@ -169,10 +169,19 @@
 
     function markGuidedFraction(screen, value) {
         const { top, bottom } = fractionNumbers(value);
-        const expected = screen === 1 ? 9 : 16;
-        const correct = top !== null && bottom > 0 && top * 40 === expected * bottom;
+        const expected = screen === 1 ? 9 : screen === 4 ? 7 : 16;
+        const expectedBottom = screen === 4 ? 20 : 40;
+        const correct = top !== null && bottom > 0 && top * expectedBottom === expected * bottom;
         let feedback;
-        if (correct) feedback = screen === 1
+        if (screen === 4) {
+            if (correct) feedback = 'Yes. 7 of the 20 Year 11 pupils stream K-pop.';
+            else if (top === 9) feedback = '9 is in Year 10. Look in the Year 11 row.';
+            else if (top === 16) feedback = '16 is everyone who streams K-pop. You only want Year 11: 7.';
+            else if (top !== 7) feedback = 'Find where the Year 11 row and the K-pop column meet.';
+            else if (bottom === 40) feedback = "You're only picking from Year 11, so the bottom is the Year 11 total: 7 + 13 = 20.";
+            else if (bottom === 16) feedback = "16 is the K-pop column. You're picking from Year 11, so add the Year 11 row.";
+            else feedback = 'Add up the Year 11 row: 7 + 13.';
+        } else if (correct) feedback = screen === 1
             ? 'Yes. 9 out of 9 + 11 + 7 + 13 = 40 pupils.'
             : 'Yes. 9 + 7 = 16 pupils stream K-pop, out of 40. 16/40 is 2/5 in its simplest form.';
         else if (screen === 1) {
@@ -186,7 +195,7 @@
             else if (top !== 16) feedback = 'Add the whole K-pop column.';
             else feedback = 'The bottom is the total for the whole table, 40.';
         }
-        return { correct, feedback, topCorrect: correct || top === expected, bottomCorrect: correct || bottom === 40 };
+        return { correct, feedback, topCorrect: correct || top === expected, bottomCorrect: correct || bottom === expectedBottom };
     }
 
     function markGuidedTap(screen, row, col) {
@@ -246,7 +255,7 @@
         snacks: { title: 'Break-time snacks', rows: ['Water', 'Juice'], cols: ['Fruit', 'Crisps'] },
         lunch: { title: 'How pupils have lunch', rows: ['Boys', 'Girls'], cols: ['School dinner', 'Packed lunch'] }
     };
-    const practiceTypes = ['total', 'cell', 'row-or-column', 'which-fraction', 'totals-table', 'simplest'];
+    const practiceTypes = ['total', 'cell', 'row-or-column', 'which-fraction', 'totals-table', 'simplest', 'one-group'];
 
     function makeTable(random, contextId) {
         const context = contexts[contextId];
@@ -297,8 +306,8 @@
     }
 
     function pickPractice(random, shared) {
-        // Every type appears, with six typed questions and four choices.
-        const pool = [...practiceTypes, 'cell', 'row-or-column', 'which-fraction', 'simplest'];
+        // Every type appears, with seven typed questions and three choices.
+        const pool = [...practiceTypes, 'cell', 'row-or-column', 'which-fraction'];
         let types;
         do {
             types = shared.shuffle(pool, random);
@@ -324,15 +333,19 @@
             if (item.type === 'total') table.totals = false;
             if (item.type === 'totals-table') table.totals = true;
             const row = Math.floor(random() * 2), col = Math.floor(random() * 2);
-            const kind = item.type === 'cell' ? 'cell'
+            const kind = item.type === 'cell' || item.type === 'one-group' ? 'cell'
                 : item.type === 'totals-table' || item.type === 'simplest'
                     ? ['cell', 'row', 'column'][Math.floor(random() * 3)]
                     : random() < .5 ? 'row' : 'column';
             target = targetFor(table, kind, row, col);
             const totals = tableTotals(table);
+            if (item.type === 'one-group') {
+                target.bottom = totals.rows[row];
+                if (target.bottom === totals.cols[col]) continue;
+            }
             // A named mistake must not also be an equivalent correct fraction:
             // for example, 1/6 equals 6/36. Use another table in that case.
-            if (!choice && kind === 'cell' && target.top * target.top === totals.total) continue;
+            if (!choice && item.type !== 'one-group' && kind === 'cell' && target.top * target.top === totals.total) continue;
             if (item.type === 'which-fraction') {
                 const oneCell = table.cells[row][col];
                 const otherTotal = kind === 'row' ? totals.rows[1 - row] : totals.cols[1 - col];
@@ -373,6 +386,23 @@
         return data;
     }
 
+    function groupName(data) {
+        const { contextId, table, target } = data;
+        const row = table.rows[target.row];
+        if (contextId === 'games' || contextId === 'music') return `${row} pupils`;
+        if (contextId === 'snacks') return `pupils who drink ${row.toLowerCase()}`;
+        return row.toLowerCase();
+    }
+
+    function oneGroupPrompt(data) {
+        const { contextId, table, target: { row, col } } = data;
+        if (contextId === 'games') return `A ${table.rows[row]} pupil is picked at random. What is the chance they play on ${col === 0 ? 'a console' : 'PC'}?`;
+        if (contextId === 'music') return `A ${table.rows[row]} pupil is picked at random. What is the chance they stream ${col === 0 ? 'K-pop' : 'other music'} most?`;
+        if (contextId === 'fans') return `${row === 0 ? 'A home fan' : 'An away fan'} is picked at random. What is the chance they're ${col === 0 ? 'an adult' : 'a child'}?`;
+        if (contextId === 'snacks') return `A pupil who drinks ${table.rows[row].toLowerCase()} is picked at random. What is the chance they have ${table.cols[col].toLowerCase()}?`;
+        return `A ${row === 0 ? 'boy' : 'girl'} is picked at random. What is the chance ${row === 0 ? 'he' : 'she'} has ${col === 0 ? 'a school dinner' : 'a packed lunch'}?`;
+    }
+
     function practiceRules(data) {
         const { table, target, people, type } = data;
         const totals = tableTotals(table);
@@ -382,6 +412,16 @@
             totals.rows.forEach(value => rules.push({ value: String(value), feedback: "That's one row. Add all four numbers." }));
             totals.cols.forEach(value => rules.push({ value: String(value), feedback: "That's one column. Add all four numbers." }));
             return { rules, fallback: 'Add all four numbers.' };
+        }
+        if (type === 'one-group') {
+            const group = groupName(data);
+            rules.push({ value: fractionText(top, totals.total),
+                feedback: `You're only picking from ${group}. The bottom is how many ${group} there are: ${bottom}.` });
+            rules.push({ value: fractionText(top, totals.cols[col]),
+                feedback: `That's the ${table.cols[col]} total. You're picking from ${group}, so add the ${table.rows[row]} row.` });
+            rules.push({ value: fractionText(table.cells[1 - row][col], bottom),
+                feedback: `That's the other row. Look in the ${table.rows[row]} row.` });
+            return { rules, fallback: `Add up the ${table.rows[row]} row for the bottom. The top is where the ${table.rows[row]} row and the ${table.cols[col]} column meet.` };
         }
         // Totals-table mistakes use the message about the bottom-right total.
         if (type === 'totals-table') {
@@ -410,7 +450,8 @@
         const { top, bottom, label } = target;
         const choice = type === 'which-fraction' || type === 'simplest';
         const total = tableTotals(table).total;
-        const prompt = type === 'total' ? `How many ${people} are in the table altogether?`
+        const prompt = type === 'one-group' ? oneGroupPrompt(data)
+            : type === 'total' ? `How many ${people} are in the table altogether?`
             : type === 'simplest' ? `P(${label}) = ${fractionText(top, bottom)}. Write this in its simplest form.`
                 : type === 'which-fraction' ? `One is picked at random. What is P(${label})?`
                     : type === 'totals-table' ? `What is P(${label})?`
