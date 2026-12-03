@@ -371,5 +371,11 @@
     "interactive",
     "question-bank",
     "comparison"
+  ],
+  "probability-scale": [
+    "explanation",
+    "interactive",
+    "question-bank",
+    "comparison"
   ]
 }
