@@ -149,7 +149,8 @@
       "description": "Describe chance and calculate the likelihood of single and combined events.",
       "lessons": [
         {"folder":"probability-scale","title":"The probability scale","subtitle":"Describe likelihood using words, fractions, decimals and percentages.","skills":["probability-scale","probability-forms"]},
-        {"folder":"theoretical-and-experimental-probability","title":"Theoretical and experimental probability","subtitle":"Compare expected chance with results from experiments.","skills":["theoretical-probability","experimental-probability","relative-frequency"]},
+        {"folder":"theoretical-probability","title":"Calculating probability","subtitle":"Count the ways something can happen and write its probability as a fraction.","skills":["theoretical-probability"]},
+        {"folder":"theoretical-and-experimental-probability","title":"Experimental probability","subtitle":"Estimate probability from the results of an experiment.","skills":["experimental-probability","relative-frequency"]},
         {"folder":"expected-results","title":"Expected results","subtitle":"Use probability to predict frequencies over repeated trials.","skills":["expected-frequency","randomness-and-fairness"]},
         {"folder":"mutually-exclusive-and-exhaustive-events","title":"Mutually exclusive and exhaustive events","subtitle":"Use probabilities that cannot happen together and totals that sum to one.","skills":["mutually-exclusive-events","exhaustive-events","probability-complement"]},
         {"folder":"possibility-spaces","title":"Possibility spaces","subtitle":"List combined outcomes systematically and calculate probabilities.","skills":["systematic-outcomes","possibility-spaces"]},
