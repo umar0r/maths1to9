@@ -1,24 +1,24 @@
 {
-    "id": "probability-from-two-way-tables",
-    "slug": "probability-from-two-way-tables",
-    "title": "Probability from a table",
+    "id": "probability-from-tables",
+    "slug": "probability-from-tables",
+    "title": "Calculating probability from tables",
     "subtitle": "Use a table to work out the chance of picking someone.",
     "navigation": {
         "back_button": true
     },
     "assessment": {
         "question_types": {
-            "total": "probability-two-way-tables",
-            "cell": "probability-two-way-tables",
-            "row-or-column": "probability-two-way-tables",
-            "which-fraction": "probability-two-way-tables",
-            "totals-table": "probability-two-way-tables",
-            "simplest": "probability-two-way-tables",
-            "read-cell": "probability-two-way-tables",
-            "over-everyone": "probability-two-way-tables",
-            "whole-column": "probability-two-way-tables",
-            "simplest-form": "probability-two-way-tables",
-            "one-group": "probability-two-way-tables"
+            "total": "probability-from-tables",
+            "cell": "probability-from-tables",
+            "row-or-column": "probability-from-tables",
+            "which-fraction": "probability-from-tables",
+            "totals-table": "probability-from-tables",
+            "simplest": "probability-from-tables",
+            "read-cell": "probability-from-tables",
+            "over-everyone": "probability-from-tables",
+            "whole-column": "probability-from-tables",
+            "simplest-form": "probability-from-tables",
+            "one-group": "probability-from-tables"
         }
     },
     "explanation": {
@@ -177,7 +177,7 @@
             "title": "What you've learned",
             "points": [
                 {
-                    "text": "A two-way table counts people in two ways. Rows go across and columns go down."
+                    "text": "A table can sort people by two things. Rows go across and columns go down."
                 },
                 {
                     "text": "Find a number where a row and a column meet."

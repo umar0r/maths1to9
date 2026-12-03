@@ -1,12 +1,12 @@
 (() => {
     'use strict';
 
-    const SLUG = 'probability-from-two-way-tables';
+    const SLUG = 'probability-from-tables';
     const initialHash = window.location.hash;
-    const { tables, fractionHtml, drawTable } = window.Maths1to9TwoWayTables;
+    const { tables, fractionHtml, drawTable } = window.Maths1to9ProbabilityTables;
     const screens = [
         {
-            title: 'This is a two-way table. It counts pupils in two ways: by their year, and by how they play games.',
+            title: 'This table sorts pupils by their year and by how they play games.',
             table: 'games',
             notes: [
                 { text: 'A row goes across.', target: { rowHeader: 0 }, side: 'left' },
@@ -52,7 +52,7 @@
         document.getElementById('lesson-section-explanation').append(root);
         api.gateSection('explanation');
         const section = await api.useSectionState('learn', {
-            version: 3,
+            version: 4,
             initial: () => ({ screen: 0, furthestScreen: 0, finished: false }),
             upgrade: () => null
         });
@@ -136,7 +136,7 @@
     async function mountTryIt(root) {
         const api = window.Maths1to9Lesson;
         const E = window.Maths1to9LessonEngine;
-        const H = window.Maths1to9TwoWayTables;
+        const H = window.Maths1to9ProbabilityTables;
         const titles = [
             'Tap the number of Year 11 pupils who stream K-pop.',
             'Use the number cards to write P(Year 10 and K-pop).',
@@ -147,7 +147,7 @@
         api.gateSection('interactive');
         api.setSectionAction('interactive', { label: 'Continue', disabled: true, onClick() {} });
         const section = await api.useSectionState('interactive', {
-            version: 2,
+            version: 3,
             initial: () => ({ screen: 0, furthestScreen: 0, finished: false, cards: [{}, {}, {}, {}, {}] }),
             upgrade: () => null
         });
