@@ -377,5 +377,11 @@
     "interactive",
     "question-bank",
     "comparison"
+  ],
+  "probability-from-two-way-tables": [
+    "explanation",
+    "interactive",
+    "question-bank",
+    "comparison"
   ]
 }

@@ -1,0 +1,215 @@
+{
+    "id": "probability-from-two-way-tables",
+    "slug": "probability-from-two-way-tables",
+    "title": "Probability from a table",
+    "subtitle": "Use a table to work out the chance of picking someone.",
+    "navigation": {
+        "back_button": true
+    },
+    "assessment": {
+        "question_types": {
+            "total": "probability-two-way-tables",
+            "cell": "probability-two-way-tables",
+            "row-or-column": "probability-two-way-tables",
+            "which-fraction": "probability-two-way-tables",
+            "totals-table": "probability-two-way-tables",
+            "simplest": "probability-two-way-tables",
+            "read-cell": "probability-two-way-tables",
+            "over-everyone": "probability-two-way-tables",
+            "whole-column": "probability-two-way-tables",
+            "tables-with-totals": "probability-two-way-tables",
+            "simplest-form": "probability-two-way-tables"
+        }
+    },
+    "explanation": {
+        "eyebrow": "Learn",
+        "title": "Learn",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "interactive": {
+        "eyebrow": "Try it",
+        "title": "Try it",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "question_bank": {
+        "eyebrow": "Practice",
+        "title": "Practice",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "session_length": 10
+    },
+    "section_order": [
+        "explanation",
+        "interactive",
+        "question-bank",
+        "comparison"
+    ],
+    "navigation_stages": [
+        {
+            "id": "learn",
+            "label": "Learn",
+            "sections": [
+                "explanation"
+            ]
+        },
+        {
+            "id": "try-it",
+            "label": "Try it",
+            "sections": [
+                "interactive"
+            ]
+        },
+        {
+            "id": "practice",
+            "label": "Practice",
+            "sections": [
+                "question-bank"
+            ]
+        },
+        {
+            "id": "check",
+            "label": "Check",
+            "sections": [
+                "comparison"
+            ]
+        }
+    ],
+    "comparison": {
+        "eyebrow": "Check",
+        "title": "Check",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "questions": [
+            {
+                "type": "read-cell",
+                "table": "games",
+                "prompt": "What does the 8 in this table tell you?",
+                "options": [
+                    "8 pupils in Year 11 play on PC.",
+                    "8 pupils in Year 10 play on PC.",
+                    "8 pupils play on PC altogether.",
+                    "8 pupils are in Year 11."
+                ],
+                "answer": 0,
+                "feedback": [
+                    "Yes. The 8 is in the Year 11 row and the PC column.",
+                    "Look at the row the 8 is in.",
+                    "That's just Year 11. Year 10 has 6 more.",
+                    "Year 11 has 12 + 8 = 20 pupils."
+                ]
+            },
+            {
+                "type": "over-everyone",
+                "table": "music",
+                "prompt": "One pupil is picked at random. What is P(Year 11 and Other music)?",
+                "options": [
+                    "13/40",
+                    "13/20",
+                    "13/24",
+                    "1/13"
+                ],
+                "answer": 0,
+                "feedback": [
+                    "Yes. 13 out of all 40 pupils.",
+                    "20 is only Year 11. The bottom is all 40 pupils.",
+                    "24 is only the Other music column. The bottom is all 40 pupils.",
+                    "The top is how many pupils you want: 13."
+                ]
+            },
+            {
+                "type": "whole-column",
+                "table": "games",
+                "prompt": "One pupil is picked at random. What is P(console)?",
+                "options": [
+                    "26/40",
+                    "14/40",
+                    "26/14",
+                    "1/26"
+                ],
+                "answer": 0,
+                "feedback": [
+                    "Yes. 14 + 12 = 26 pupils play on a console.",
+                    "That's only Year 10. Add the whole console column.",
+                    "The bottom is all 40 pupils.",
+                    "Don't put 1 on top. The top is how many play on a console."
+                ]
+            },
+            {
+                "type": "tables-with-totals",
+                "table": "fans",
+                "prompt": "One fan is picked at random. What is P(away fan)?",
+                "options": [
+                    "20/50",
+                    "20/32",
+                    "1/20",
+                    "14/50"
+                ],
+                "answer": 0,
+                "feedback": [
+                    "Yes. 20 away fans, out of 50 fans altogether.",
+                    "32 is the adults total. The whole table's total is in the bottom right: 50.",
+                    "Don't put 1 on top. The top is the number of away fans.",
+                    "That's only the away adults. Use the Away fans total."
+                ]
+            },
+            {
+                "type": "simplest-form",
+                "table": "games",
+                "prompt": "P(PC) = 14/40. What is this in its simplest form?",
+                "options": [
+                    "7/20",
+                    "14/20",
+                    "7/40",
+                    "1/3"
+                ],
+                "answer": 0,
+                "feedback": [
+                    "Yes. Divide the top and bottom by 2.",
+                    "You divided the bottom by 2 but not the top. 14 ÷ 2 = 7.",
+                    "Divide the bottom by 2 too.",
+                    "Divide the top and bottom by the same number. 14 ÷ 2 = 7 and 40 ÷ 2 = 20."
+                ]
+            }
+        ],
+        "summary": {
+            "title": "What you've learned",
+            "points": [
+                {
+                    "text": "A two-way table counts people in two ways. Rows go across and columns go down."
+                },
+                {
+                    "text": "Find a number where a row and a column meet."
+                },
+                {
+                    "text": "The chance of picking someone is how many there are, out of the total for the whole table."
+                },
+                {
+                    "text": "For a whole row or column, add it up first. If the table has totals, the whole table's total is the number in the bottom right."
+                },
+                {
+                    "text": "For the simplest form, divide the top and bottom by the same number."
+                }
+            ]
+        }
+    },
+    "score_activities": [
+        {
+            "id": "step:interactive:0",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:1",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:2",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:3",
+            "kind": "guided"
+        }
+    ]
+}
