@@ -1,4 +1,4 @@
-(() => {
+(scope => {
     'use strict';
 
     function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
@@ -165,6 +165,107 @@
         return node;
     }
 
+    const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+
+    // Where the dots sit on a dice face, in the face's 60 × 60 boxes.
+    const DOT_POSITIONS = {
+        tl: [15, 15], tr: [45, 15], ml: [15, 30], c: [30, 30],
+        mr: [45, 30], bl: [15, 45], br: [45, 45]
+    };
+
+    const FACE_DOTS = {
+        1: ['c'],
+        2: ['tl', 'br'],
+        3: ['tl', 'c', 'br'],
+        4: ['tl', 'tr', 'bl', 'br'],
+        5: ['tl', 'tr', 'c', 'bl', 'br'],
+        6: ['tl', 'tr', 'ml', 'mr', 'bl', 'br']
+    };
+
+    // A picture the pupil looks at, described once for a screen reader.
+    function picture(label, className, { interactive = false } = {}) {
+        const box = element('div', '', `prob-picture ${className}`);
+        box.setAttribute('role', interactive ? 'group' : 'img');
+        box.setAttribute('aria-label', label);
+        return box;
+    }
+
+    // Six dice faces, 1 to 6. `picked` holds the faces that count.
+    function drawDice(host, { picked = [], onPick = null, label = '' } = {}) {
+        const described = label || (picked.length
+            ? `Six dice faces, 1 to 6. Picked out: ${picked.join(' and ')}.`
+            : 'Six dice faces, 1 to 6.');
+        const box = picture(described, 'prob-dice', { interactive: Boolean(onPick) });
+        const faces = [1, 2, 3, 4, 5, 6].map(number => {
+            const face = onPick
+                ? element('button', '', 'prob-die prob-die--tap')
+                : element('span', '', 'prob-die');
+            if (onPick) {
+                face.type = 'button';
+                face.setAttribute('aria-label', `Face ${number}`);
+                face.setAttribute('aria-pressed', String(picked.includes(number)));
+                face.addEventListener('click', () => onPick(number));
+            }
+            if (picked.includes(number)) face.classList.add('is-picked');
+            const dots = FACE_DOTS[number].map(place => {
+                const [x, y] = DOT_POSITIONS[place];
+                return `<circle class="prob-die__dot" cx="${x}" cy="${y}" r="5.5"/>`;
+            }).join('');
+            face.innerHTML = `<svg xmlns="${SVG_NAMESPACE}" viewBox="0 0 60 60" aria-hidden="true">` +
+                `<rect class="prob-die__box" x="3" y="3" width="54" height="54" rx="10"/>` +
+                `${dots}</svg>`;
+            box.append(face);
+            return face;
+        });
+        host.append(box);
+        return { box, faces };
+    }
+
+    // The stacked fraction the pupil fills with the number cards: two boxes on
+    // top, two underneath. A one-digit number goes in the right-hand box.
+    function fractionBoxes(host, { label, value = null, editable = true, onChange = () => {} } = {}) {
+        const wrap = element('div', '', 'prob-fraction-boxes');
+        const entry = element('div', '', 'prob-fraction-boxes__entry');
+        entry.append(element('span', label, 'prob-fraction-boxes__label'));
+        const stack = element('div', '', 'prob-fraction-boxes__stack');
+        const slots = [];
+        [['top', 'Top'], ['bottom', 'Bottom']].forEach(([group, name]) => {
+            const row = element('div', '', `prob-fraction-box${group === 'bottom' ? ' prob-fraction-box--bottom' : ''}`);
+            ['left', 'right'].forEach(side => {
+                const slot = element('button', '', 'digit-card-slot');
+                slot.type = 'button';
+                slot.setAttribute('aria-label', `${name} number, ${side} box`);
+                row.append(slot);
+                slots.push({ id: `${group}:${side}`, element: slot, group });
+            });
+            stack.append(row);
+        });
+        entry.append(stack);
+        wrap.append(entry);
+        host.append(wrap);
+        const view = scope.Maths1to9DigitCards.create(wrap, {
+            slots,
+            groups: {
+                // Write the top number, then the bottom one starts in its right box.
+                top: { advance: 'right', wrap: false, next: 'bottom' },
+                bottom: { advance: 'left', wrap: false }
+            },
+            active: 'top:right',
+            value,
+            editable,
+            onChange
+        });
+        return { wrap, view, slots };
+    }
+
+    // The number in one group of boxes: "16" from a 1 and a 6, "3" from an
+    // empty left box and a 3. Null until at least one box is filled.
+    function boxNumber(value, group) {
+        const digits = value?.digits || {};
+        const text = `${digits[`${group}:left`] ?? ''}${digits[`${group}:right`] ?? ''}`;
+        return text === '' ? null : Number(text);
+    }
+
     function sumLine({ label, top, bottom, explained = false }) {
         const line = element('p', '', 'prob-sum-line');
         line.append(element('span', label, 'prob-sum-line__label'));
@@ -226,7 +327,10 @@
         label.scope = 'row';
         row.append(label);
         values.forEach((value, index) => {
-            const cell = element('td', value === null ? '?' : String(value));
+            const cell = element('td');
+            if (value === '') cell.append(element('span', '', 'exclusive-missing-box'));
+            else if (String(value).includes('/')) cell.innerHTML = fractionHtml(...String(value).split('/'));
+            else cell.textContent = value === null ? '?' : String(value);
             if (highlight.includes(index)) cell.classList.add('is-highlighted');
             row.append(cell);
         });
@@ -268,8 +372,106 @@
         host.append(picture);
     }
 
-    window.MutuallyExclusiveEvents = {
+    function decimalBoxes(host, { places = 2, value = null, editable = true, onChange = () => {} } = {}) {
+        const wrap = element('div', '', 'exclusive-decimal-boxes');
+        const entry = element('div', '', 'exclusive-decimal-entry');
+        entry.append(element('span', '0.', 'exclusive-decimal-prefix'));
+        const slots = Array.from({ length: places }, (_, index) => {
+            const button = element('button', '', 'digit-card-slot');
+            button.type = 'button';
+            button.setAttribute('aria-label', index === 0 ? 'Tenths digit' : 'Hundredths digit');
+            entry.append(button);
+            return { id: `decimal:${index}`, element: button, group: 'decimal' };
+        });
+        wrap.append(entry);
+        host.append(wrap);
+        return scope.Maths1to9DigitCards.create(wrap, {
+            slots, groups: { decimal: { advance: 'right', wrap: false } },
+            active: 'decimal:0', value, editable, onChange
+        });
+    }
+
+    function decimalNumber(value) {
+        const digits = value?.digits || {};
+        return digits['decimal:0'] === undefined || digits['decimal:1'] === undefined
+            ? null : Number(`0.${digits['decimal:0']}${digits['decimal:1']}`);
+    }
+
+    function markSnow(value) {
+        if (value === 0.8) return { correct: true, feedback: 'Yes. 1 − 0.2 = 0.8.' };
+        return { correct: false, feedback: value === 0.2
+            ? "That's the chance it snows. The chance it doesn't is 1 − 0.2."
+            : value === 0 || value === 1
+                ? "It might snow or it might not, so the chance isn't 0 or 1. Work out 1 − 0.2."
+                : "Count the steps from 0.2 up to 1. That's the chance it doesn't snow." };
+    }
+
+    function markGuidedFraction(screen, value) {
+        const top = boxNumber(value, 'top'), bottom = boxNumber(value, 'bottom');
+        const expectedTop = screen === 1 ? 5 : 2, expectedBottom = screen === 1 ? 6 : 10;
+        const correct = top !== null && bottom > 0 && top * expectedBottom === expectedTop * bottom;
+        let feedback;
+        if (screen === 1) {
+            feedback = correct ? 'Yes. 6/6 − 1/6 = 5/6.'
+                : top === 1 && bottom === 6 ? "That's the chance of a 6. Take it away from 1."
+                    : bottom !== 6 ? 'Keep the same bottom number: 6/6 − 1/6.'
+                        : 'Write 1 as 6/6, then take away 1/6.';
+        } else {
+            feedback = correct ? 'Yes. 3/10 + 5/10 = 8/10, and 10/10 − 8/10 = 2/10.'
+                : top === 8 && bottom === 10 ? "That's gold and silver added. Take it away from 10/10."
+                    : top === 7 && bottom === 10 ? "You've taken away gold. Take away silver too."
+                        : top === 5 && bottom === 10 ? "You've taken away silver. Take away gold too."
+                            : bottom !== 10 ? 'Keep the same bottom number: 10.'
+                                : 'Add the ones you know, then take that away from 1.';
+        }
+        return { correct, feedback };
+    }
+
+    function markGuidedDecimal(value) {
+        return { correct: value === 0.45, feedback: value === 0.45
+            ? 'Yes. 0.35 + 0.2 = 0.55, and 1 − 0.55 = 0.45.'
+            : value === 0.65 ? "You've taken away the win. Take away the draw too."
+                : value === 0.8 ? "You've taken away the draw. Take away the win too."
+                    : value === 0.55 ? "That's the win and the draw added. Now take it away from 1."
+                        : 'Add the win and the draw, then take that away from 1.' };
+    }
+
+    function guidedWidget(screen) {
+        const decimal = screen === 2;
+        const mark = value => decimal ? markGuidedDecimal(decimalNumber(value)) : markGuidedFraction(screen, value);
+        return {
+            keepValueOnRetry: true,
+            render(host, { value, editable, onChange }) {
+                if (decimal) return decimalBoxes(host, { value, editable, onChange });
+                return fractionBoxes(host, {
+                    label: screen === 1 ? 'P(not a 6) =' : 'P(bronze) =', value, editable, onChange
+                }).view;
+            },
+            isEmpty(value) {
+                return decimal ? decimalNumber(value) === null
+                    : boxNumber(value, 'top') === null || boxNumber(value, 'bottom') === null;
+            },
+            mark(value) {
+                const result = mark(value);
+                const marks = Object.fromEntries((decimal ? ['decimal:0', 'decimal:1']
+                    : ['top:left', 'top:right', 'bottom:left', 'bottom:right'])
+                    .filter(id => value?.digits?.[id] !== undefined)
+                    .map(id => [id, result.correct ? 'right' : 'wrong']));
+                return { ...result, value: scope.Maths1to9DigitCards.markedValue(value, marks) };
+            },
+            answerText(value) {
+                if (decimal) return decimalNumber(value) === null ? '' : String(decimalNumber(value));
+                return `${boxNumber(value, 'top')}/${boxNumber(value, 'bottom')}`;
+            }
+        };
+    }
+
+    const helpers = {
         fractionHtml, sumLine, drawScale, snapScale, drawRings,
-        drawResultBar, drawProbTable, drawRainScale, drawSevenths
+        drawResultBar, drawProbTable, drawRainScale, drawSevenths,
+        drawDice, fractionBoxes, boxNumber, decimalBoxes, decimalNumber,
+        markSnow, markGuidedFraction, markGuidedDecimal, guidedWidget
     };
-})();
+    if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
+    else scope.MutuallyExclusiveEvents = helpers;
+})(typeof window !== 'undefined' ? window : globalThis);

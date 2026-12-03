@@ -166,3 +166,50 @@
 .exclusive-sevenths-bar span { min-height: 3.5rem; }
 .exclusive-sevenths-bar span + span { border-left: 1px solid #64748b; }
 .exclusive-sevenths-bar .is-win { background: #93c5fd; }
+
+.prob-dice {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .5rem;
+    justify-items: center;
+}
+
+@media (min-width: 520px) {
+    .prob-dice { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+.prob-die { display: block; width: 100%; max-width: 62px; }
+.prob-die svg { display: block; width: 100%; height: auto; }
+.prob-die__box { fill: #ffffff; stroke: var(--border-dark); stroke-width: 2; }
+.prob-die__dot { fill: #1c2b4a; }
+.prob-die.is-picked .prob-die__box { fill: var(--primary-light); stroke: var(--primary); stroke-width: 3; }
+
+/* Cards: a row that wraps. */
+
+.prob-fraction-boxes {
+    display: grid;
+    justify-items: center;
+    gap: .5rem;
+    margin: 1.5rem 0 .5rem;
+}
+
+.prob-fraction-boxes__entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem .8rem;
+}
+
+.prob-fraction-boxes__label { font-size: 1.3rem; font-weight: 800; }
+.prob-fraction-boxes__stack { display: grid; gap: .4rem; justify-items: center; }
+.prob-fraction-box { display: flex; gap: .4rem; }
+.prob-fraction-box--bottom { padding-top: .4rem; border-top: 2px solid var(--text); }
+
+.exclusive-decimal-entry { display: flex; align-items: center; justify-content: center; gap: .4rem; margin-block: 1rem; }
+.exclusive-decimal-prefix { font-size: 1.6rem; font-weight: 800; }
+.exclusive-missing-box { display: inline-block; width: 1.6rem; height: 1.8rem; vertical-align: middle; border: 2px dashed #94a3b8; border-radius: .3rem; }
+.exclusive-scale-tap { cursor: pointer; touch-action: pan-y; }
+.exclusive-scale-tap:focus-visible { outline: 2px solid #2563eb; border-radius: .5rem; }
+.prob-marker.is-correct { background: #1d9e75; }
+.prob-marker.is-incorrect { background: var(--error-dark); }
