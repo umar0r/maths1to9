@@ -1,0 +1,242 @@
+{
+    "id": "mutually-exclusive-and-exhaustive-events",
+    "slug": "mutually-exclusive-and-exhaustive-events",
+    "title": "Mutually exclusive events",
+    "subtitle": "Work out the chance of something not happening.",
+    "navigation": {
+        "back_button": true
+    },
+    "assessment": {
+        "question_types": {
+            "not": "probability-complement",
+            "not-fraction": "probability-complement",
+            "try-1": "probability-complement",
+            "try-2": "probability-complement",
+            "try-3": "probability-complement",
+            "missing": "mutually-exclusive-events",
+            "can-both": "mutually-exclusive-events",
+            "adds-to-1": "mutually-exclusive-events",
+            "try-4": "mutually-exclusive-events",
+            "equal": "mutually-exclusive-events",
+            "x-table": "mutually-exclusive-events",
+            "three-times": "mutually-exclusive-events",
+            "try-5": "mutually-exclusive-events",
+            "try-6": "mutually-exclusive-events"
+        }
+    },
+    "explanation": {
+        "eyebrow": "Learn",
+        "title": "Learn",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "interactive": {
+        "eyebrow": "Try it",
+        "title": "Try it",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "question_bank": {
+        "eyebrow": "Practice",
+        "title": "Practice",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "session_length": 10
+    },
+    "comparison": {
+        "eyebrow": "Check",
+        "title": "Check",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "questions": [
+            {
+                "type": "can-both",
+                "picture": "dice",
+                "prompt": "You roll a dice once. Which two are mutually exclusive?",
+                "options": [
+                    "An odd number and an even number",
+                    "An even number and a 6",
+                    "More than 3 and an odd number",
+                    "A multiple of 3 and an even number"
+                ],
+                "answer": 0,
+                "feedback": [
+                    "Yes. No number is odd and even.",
+                    "Both can happen: 6 is even.",
+                    "Both can happen: 5 is more than 3 and odd.",
+                    "Both can happen: 6 is a multiple of 3 and even."
+                ]
+            },
+            {
+                "type": "equal",
+                "prompt": "A token is labelled A, B, C or D. P(A) = 0.18 and P(B) = 0.26. C and D are just as likely. What is P(C)?",
+                "options": [
+                    "0.28",
+                    "0.56",
+                    "0.44",
+                    "0.22"
+                ],
+                "answer": 0,
+                "feedback": [
+                    "Yes. 0.18 + 0.26 = 0.44, 1 \u2212 0.44 = 0.56, and 0.56 \u00f7 2 = 0.28.",
+                    "That's C and D together. Halve it.",
+                    "That's A and B added. Take it away from 1, then halve it.",
+                    "You've halved A and B. Take them away from 1 first, then halve what's left."
+                ]
+            },
+            {
+                "type": "not",
+                "prompt": "The chance the bus is late is 0.18. What is the chance it isn't late?",
+                "options": [
+                    "0.82",
+                    "0.18",
+                    "0.92",
+                    "1.18"
+                ],
+                "answer": 0,
+                "feedback": [
+                    "Yes. 1 \u2212 0.18 = 0.82.",
+                    "That's the chance it's late.",
+                    "Line up the decimal points: 1.00 \u2212 0.18 = 0.82.",
+                    "Take it away from 1, don't add it."
+                ]
+            },
+            {
+                "type": "not-fraction",
+                "prompt": "The chance a team wins is 2/7. What is the chance they don't win?",
+                "options": [
+                    "5/7",
+                    "2/7",
+                    "1/7",
+                    "7/2"
+                ],
+                "answer": 0,
+                "feedback": [
+                    "Yes. 7/7 \u2212 2/7 = 5/7.",
+                    "That's the chance they win.",
+                    "Write 1 as 7/7 first. 7/7 \u2212 2/7 = 5/7.",
+                    "A probability can't be more than 1. Keep the bottom number 7."
+                ]
+            },
+            {
+                "type": "x-table",
+                "picture": "table",
+                "table": {
+                    "title": "Where a spin wheel lands",
+                    "names": [
+                        "Red",
+                        "Blue",
+                        "Yellow"
+                    ],
+                    "values": [
+                        0.1,
+                        "x",
+                        "2x"
+                    ]
+                },
+                "prompt": "What is the chance of yellow?",
+                "options": [
+                    "0.6",
+                    "0.3",
+                    "0.9",
+                    "0.45"
+                ],
+                "answer": 0,
+                "feedback": [
+                    "Yes. 0.1 + 3x = 1, so 3x = 0.9 and x = 0.3. Yellow is 2x = 0.6.",
+                    "That's x. Yellow is 2x.",
+                    "That's 3x, blue and yellow together. Find x first.",
+                    "x + 2x is 3x, not 2x. Divide 0.9 by 3 to find x."
+                ]
+            }
+        ],
+        "summary": {
+            "title": "What you've learned",
+            "points": [
+                {
+                    "text": "Mutually exclusive means they can't happen at the same time."
+                },
+                {
+                    "text": "When one of them has to happen, their probabilities add up to 1."
+                },
+                {
+                    "text": "The chance something doesn't happen is 1 take away the chance it does."
+                },
+                {
+                    "text": "With fractions, write 1 as a fraction with the same bottom number first."
+                },
+                {
+                    "text": "For a missing probability, add the ones you know, then take that away from 1."
+                },
+                {
+                    "text": "If two missing probabilities are the same, find what's left and halve it."
+                },
+                {
+                    "text": "If one is twice as likely as another, call them x and 2x, then solve."
+                }
+            ]
+        }
+    },
+    "section_order": [
+        "explanation",
+        "interactive",
+        "question-bank",
+        "comparison"
+    ],
+    "navigation_stages": [
+        {
+            "id": "learn",
+            "label": "Learn",
+            "sections": [
+                "explanation"
+            ]
+        },
+        {
+            "id": "try-it",
+            "label": "Try it",
+            "sections": [
+                "interactive"
+            ]
+        },
+        {
+            "id": "practice",
+            "label": "Practice",
+            "sections": [
+                "question-bank"
+            ]
+        },
+        {
+            "id": "check",
+            "label": "Check",
+            "sections": [
+                "comparison"
+            ]
+        }
+    ],
+    "score_activities": [
+        {
+            "id": "step:interactive:0",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:1",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:2",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:3",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:4",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:5",
+            "kind": "guided"
+        }
+    ]
+}

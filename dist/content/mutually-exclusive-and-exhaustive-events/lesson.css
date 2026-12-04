@@ -1,0 +1,215 @@
+.prob-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.1; margin: 0 .15em; font-weight: 800; }
+.prob-frac-top { padding: 0 .2em; border-bottom: 2px solid currentColor; }
+.prob-frac-bottom { padding: 0 .2em; }
+
+.prob-line {
+    position: relative;
+    padding: 1.5rem 1rem 3rem;
+    margin-block: 1rem;
+}
+
+.prob-track {
+    position: relative;
+    padding-top: 3.2rem;
+}
+
+/* The single axis and its ticks follow Negative numbers' drawLine. */
+.prob-ticks {
+    position: absolute;
+    top: 2.5rem;
+    width: 100%;
+    border-top: 3px solid #64748b;
+}
+
+.prob-ticks > span {
+    position: absolute;
+    transform: translateX(-50%);
+}
+
+.prob-ticks > span::before {
+    content: '';
+    position: absolute;
+    height: .5rem;
+    border-left: 1px solid #64748b;
+    top: 0;
+}
+
+.prob-ticks > .prob-half::before {
+    height: .9rem;
+    border-left-width: 3px;
+    transform: translateX(-1px);
+}
+
+.prob-labels,
+.prob-words {
+    position: relative;
+    height: 1.6rem;
+    font-size: .75rem;
+    line-height: 1.1;
+}
+
+.prob-labels--fractions { height: 2.5rem; }
+.prob-labels > span,
+.prob-words > span {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+
+.prob-half-label { font-weight: 900; }
+.prob-words { margin-top: .5rem; font-weight: 800; }
+.prob-words > :first-child { transform: none; }
+.prob-words > :last-child { transform: translateX(-100%); }
+
+.prob-marker {
+    position: absolute;
+    top: calc(2.5rem + 1.5px);
+    transform: translate(-50%, -50%);
+    width: .85rem;
+    height: .85rem;
+    border-radius: 50%;
+    background: #2563eb;
+    pointer-events: none;
+}
+
+.prob-dot-value {
+    position: absolute;
+    top: 5.2rem;
+    line-height: 1;
+    transform: translateX(-50%);
+    color: #1e40af;
+    font-size: .75rem;
+    font-weight: 800;
+}
+
+.prob-brackets { position: absolute; inset: 0 0 auto; height: 1.6rem; }
+.prob-bracket {
+    position: absolute;
+    top: -.2rem;
+    width: 47%;
+    padding-bottom: .25rem;
+    border-bottom: 1px solid #64748b;
+    color: #334155;
+    font-size: .75rem;
+    font-weight: 700;
+    text-align: center;
+}
+.prob-bracket--right { margin-left: 3%; }
+.prob-bracket::before,
+.prob-bracket::after {
+    content: '';
+    position: absolute;
+    bottom: -.35rem;
+    height: .35rem;
+    border-left: 1px solid #64748b;
+}
+.prob-bracket::before { left: 0; }
+.prob-bracket::after { right: 0; }
+
+
+.prob-learn { max-width: 44rem; margin-inline: auto; }
+.prob-learn h3 { line-height: 1.35; }
+.prob-learn p { line-height: 1.65; }
+
+.exclusive-rings {
+    display: flex;
+    justify-content: center;
+    gap: clamp(1rem, 5vw, 3rem);
+    margin-block: 1.5rem;
+}
+.exclusive-ring-group { flex: 0 1 10rem; min-width: 0; text-align: center; }
+.exclusive-ring-group h4 { margin: 0 0 .6rem; font-size: 1rem; }
+.exclusive-ring {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    border: 3px solid #2563eb;
+    border-radius: 50%;
+    font-size: clamp(1.1rem, 5vw, 1.5rem);
+    font-weight: 800;
+}
+.exclusive-ring-group + .exclusive-ring-group .exclusive-ring { border-color: #ea580c; }
+
+.exclusive-results { margin-block: 1.5rem; }
+.exclusive-result-ends { display: flex; justify-content: space-between; font-size: .75rem; }
+.exclusive-result-bar { display: flex; width: 100%; border: 1px solid #64748b; }
+.exclusive-result-part {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-width: 0;
+    min-height: 4rem;
+    padding: .3rem .1rem;
+    font-size: .85rem;
+    font-weight: 800;
+}
+.exclusive-result-part + .exclusive-result-part { border-left: 1px solid #64748b; }
+.exclusive-colour-0 { background: #dbeafe; }
+.exclusive-colour-1 { background: #ffedd5; }
+.exclusive-colour-2 { background: #dcfce7; }
+
+.exclusive-prob-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-block: 1.5rem; font-size: .85rem; }
+.exclusive-prob-table caption { margin-bottom: .6rem; font-size: 1rem; font-weight: 800; }
+.exclusive-prob-table th, .exclusive-prob-table td { height: 44px; border: 1px solid #cbd5e1; padding: .3rem .15rem; text-align: center; }
+.exclusive-prob-table th { background: #f1f5f9; }
+.exclusive-prob-table th:first-child, .exclusive-prob-table td:first-child { width: 35%; }
+.exclusive-prob-table .is-highlighted { outline: 3px solid #2563eb; outline-offset: -3px; background: #dbeafe; }
+
+.exclusive-hop { position: absolute; top: 0; left: 0; width: 100%; height: 2.5rem; overflow: visible; pointer-events: none; }
+.exclusive-hop path { fill: none; stroke: #334155; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.exclusive-hop-label { position: absolute; top: -.4rem; transform: translateX(-50%); font-size: .75rem; }
+
+.exclusive-sevenths { margin-block: 1.5rem; }
+.exclusive-sevenths-labels { display: grid; grid-template-columns: 2fr 5fr; text-align: center; margin-bottom: .5rem; font-weight: 800; }
+.exclusive-sevenths-bar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid #64748b; }
+.exclusive-sevenths-bar span { min-height: 3.5rem; }
+.exclusive-sevenths-bar span + span { border-left: 1px solid #64748b; }
+.exclusive-sevenths-bar .is-win { background: #93c5fd; }
+
+.prob-dice {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .5rem;
+    justify-items: center;
+}
+
+@media (min-width: 520px) {
+    .prob-dice { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+.prob-die { display: block; width: 100%; max-width: 62px; }
+.prob-die svg { display: block; width: 100%; height: auto; }
+.prob-die__box { fill: #ffffff; stroke: var(--border-dark); stroke-width: 2; }
+.prob-die__dot { fill: #1c2b4a; }
+.prob-die.is-picked .prob-die__box { fill: var(--primary-light); stroke: var(--primary); stroke-width: 3; }
+
+/* Cards: a row that wraps. */
+
+.prob-fraction-boxes {
+    display: grid;
+    justify-items: center;
+    gap: .5rem;
+    margin: 1.5rem 0 .5rem;
+}
+
+.prob-fraction-boxes__entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem .8rem;
+}
+
+.prob-fraction-boxes__label { font-size: 1.3rem; font-weight: 800; }
+.prob-fraction-boxes__stack { display: grid; gap: .4rem; justify-items: center; }
+.prob-fraction-box { display: flex; gap: .4rem; }
+.prob-fraction-box--bottom { padding-top: .4rem; border-top: 2px solid var(--text); }
+
+.exclusive-decimal-entry { display: flex; align-items: center; justify-content: center; gap: .4rem; margin-block: 1rem; }
+.exclusive-decimal-prefix { font-size: 1.6rem; font-weight: 800; }
+.exclusive-missing-box { display: inline-block; width: 1.6rem; height: 1.8rem; vertical-align: middle; border: 2px dashed #94a3b8; border-radius: .3rem; }
+.exclusive-scale-tap { cursor: pointer; touch-action: pan-y; }
+.exclusive-scale-tap:focus-visible { outline: 2px solid #2563eb; border-radius: .5rem; }
+.prob-marker.is-correct { background: #1d9e75; }
+.prob-marker.is-incorrect { background: var(--error-dark); }

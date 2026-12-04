@@ -383,5 +383,11 @@
     "interactive",
     "question-bank",
     "comparison"
+  ],
+  "mutually-exclusive-and-exhaustive-events": [
+    "explanation",
+    "interactive",
+    "question-bank",
+    "comparison"
   ]
 }
