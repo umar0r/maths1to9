@@ -29,6 +29,7 @@ $pageTitle = 'Mutually exclusive events';
     >
     <link rel="stylesheet" href="../../assets/css/app.css?v=64">
     <link rel="stylesheet" href="../../assets/css/digit-cards.css?v=2">
+    <link rel="stylesheet" href="../../vendor/katex/katex.min.css">
     <link rel="stylesheet" href="./lesson.css?v=2">
 </head>
 
@@ -67,11 +68,12 @@ $pageTitle = 'Mutually exclusive events';
     <script src="../../assets/js/progress.js?v=3"></script>
 
     <script src="../../assets/js/digit-cards.js?v=2"></script>
-    <script src="./exclusive.js?v=2"></script>
+    <script src="../../vendor/katex/katex.min.js"></script>
+    <script src="./exclusive.js?v=3"></script>
 
     <!-- Data and behaviour specific to this lesson -->
-    <script src="./questions.js?v=2"></script>
-    <script src="./interactive.js?v=2"></script>
+    <script src="./questions.js?v=3"></script>
+    <script src="./interactive.js?v=3"></script>
 
     <!-- Shared lesson renderer; loaded last -->
     <script src="../../assets/js/lesson-engine.js?v=83"></script>
