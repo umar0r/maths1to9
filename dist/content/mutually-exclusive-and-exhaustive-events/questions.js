@@ -14,7 +14,7 @@
         const H = window.MutuallyExclusiveEvents;
         const shared = window.Maths1to9LessonEngine;
         return api.runQuestionSet('question-bank', {
-            version: 1,
+            version: 2,
             upgrade: () => null,
             count: api.getLesson().question_bank.session_length,
             practiseAgain: true,
@@ -32,7 +32,7 @@
         sectionEvent('gate');
         api.setSectionAction('comparison', { label: 'Check', disabled: true, onClick() {} });
         const section = await api.useSectionState('comparison', {
-            version: 1,
+            version: 2,
             initial: () => ({
                 index: 0, screen: 0, furthestScreen: 0, finished: false, cards: {},
                 seed: window.Maths1to9LessonEngine.randomInt(0, 4294967295)
@@ -79,7 +79,7 @@
                     ? window.MutuallyExclusiveEvents.drawDice(host)
                     : window.MutuallyExclusiveEvents.drawProbTable(host, question.table) } : {}),
                 options: window.Maths1to9LessonEngine.shuffle(question.options.map((label, option) => ({
-                    label, correct: option === question.answer, feedback: question.feedback[option]
+                    label, correct: option === question.answer, feedback: window.MutuallyExclusiveEvents.richMath(question.feedback[option])
                 })), window.Maths1to9LessonEngine.seededRandom(state.seed + index)),
                 sectionId: 'comparison', questionId: `final-check-${index + 1}`,
                 scored: true, readOnly, lockedReview: true,
@@ -91,7 +91,7 @@
             const list = document.createElement('ul');
             for (const point of lesson.comparison.summary.points) {
                 const item = document.createElement('li');
-                item.textContent = point.text;
+                window.MutuallyExclusiveEvents.appendItalicX(item, point.text);
                 list.append(item);
             }
             root.append(list);

@@ -56,6 +56,29 @@
                 line(root, '0.45 + 0.3 = 0.75');
                 line(root, 'P(lose) = 1 − 0.75 = 0.25');
             }
+        },
+        {
+            title: "If two missing probabilities are the same, find what's left and halve it.",
+            draw(root) {
+                line(root, 'Green and yellow are just as likely. Red and blue add up to 0.38 + 0.26 = 0.64, so 1 − 0.64 = 0.36 is left, and 0.36 ÷ 2 = 0.18 each.');
+                H.drawProbTable(root, {
+                    title: 'Where a spin wheel lands', names: ['Red', 'Blue', 'Green', 'Yellow'], values: [.38, .26, null, null]
+                });
+            }
+        },
+        {
+            title: 'If one is twice as likely as another, call them x and 2x, then solve.',
+            draw(root) {
+                line(root, 'Yellow is twice as likely as blue, so blue is <i>x</i> and yellow is 2<i>x</i>.');
+                H.drawProbTable(root, {
+                    title: 'Where a spin wheel lands', names: ['Red', 'Blue', 'Yellow'], values: [.4, 'x', '2x']
+                });
+                ['0.4 + x + 2x = 1', '3x = 0.6', 'x = 0.2', 'P(yellow) = 2x = 0.4'].forEach(text => {
+                    const working = document.createElement('p');
+                    H.appendItalicX(working, text);
+                    root.append(working);
+                });
+            }
         }
     ];
 
@@ -66,7 +89,7 @@
         document.getElementById('lesson-section-explanation').append(root);
         api.gateSection('explanation');
         const section = await api.useSectionState('learn', {
-            version: 1,
+            version: 2,
             initial: () => ({ screen: 0, furthestScreen: 0, finished: false }),
             upgrade: () => null
         });
@@ -91,7 +114,7 @@
             root.replaceChildren();
             const screen = screens[state.screen];
             const heading = document.createElement('h3');
-            heading.textContent = screen.title;
+            H.appendItalicX(heading, screen.title);
             heading.dataset.screenHeading = '';
             heading.tabIndex = -1;
             root.append(heading);
@@ -130,11 +153,13 @@
             "The chance it snows tomorrow is 0.2. Tap where the chance it doesn't snow goes.",
             'The chance of rolling a 6 is 1/6. Use the number cards to write the chance of not rolling a 6.',
             'Use the number cards to write the chance of losing.',
-            'The chest only has gold, silver and bronze gems. Use the number cards to write the chance of bronze.'
+            'The chest only has gold, silver and bronze gems. Use the number cards to write the chance of bronze.',
+            'Green and yellow are just as likely. Use the number cards to write the chance of green.',
+            'Use the number cards to write the chance of yellow.'
         ];
         api.gateSection('interactive');
         const section = await api.useSectionState('interactive', {
-            version: 1,
+            version: 2,
             initial: () => ({ screen: 0, index: 0, furthestScreen: 0, finished: false, cards: {} }),
             upgrade: () => null
         });
@@ -259,13 +284,17 @@
             if (screen === 1) H.drawDice(host, { picked: [6] });
             else H.drawProbTable(host, screen === 2 ? {
                 title: 'How a football match ends', names: ['Win', 'Draw', 'Lose'], values: [.35, .2, '']
-            } : {
+            } : screen === 3 ? {
                 title: 'Picking a gem from the chest', names: ['Gold', 'Silver', 'Bronze'], values: ['3/10', '5/10', '']
+            } : screen === 4 ? {
+                title: 'Where a spin wheel lands', names: ['Red', 'Blue', 'Green', 'Yellow'], values: [.3, .4, '', null]
+            } : {
+                title: 'Where a spin wheel lands', names: ['Red', 'Blue', 'Yellow'], values: [.4, 'x', '3x']
             });
-            if (screen === 2) {
+            if ([2, 4, 5].includes(screen)) {
                 const expression = document.createElement('p');
                 expression.className = 'prob-sum-line';
-                expression.textContent = 'P(lose) =';
+                expression.textContent = `P(${screen === 2 ? 'lose' : screen === 4 ? 'green' : 'yellow'}) =`;
                 host.append(expression);
             }
         }

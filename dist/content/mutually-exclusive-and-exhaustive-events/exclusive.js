@@ -308,6 +308,29 @@
         host.append(picture);
     }
 
+    // Lesson-owned text and table cells can use real italic elements.
+    function appendItalicX(host, text) {
+        String(text).split(/(\b\d*x\b)/).forEach(piece => {
+            const match = piece.match(/^(\d*)x$/);
+            if (match) {
+                if (match[1]) host.append(document.createTextNode(match[1]));
+                host.append(element('i', 'x'));
+            } else if (piece) host.append(document.createTextNode(piece));
+        });
+    }
+
+    // The engine supports { latex } for its own feedback. Allow a line break
+    // between words so long feedback can still wrap on a phone.
+    function richMath(text) {
+        if (!/\b\d*x\b/.test(text)) return text;
+        const escape = part => part.replace(/[\\{}$&#_%]/g, character => `\\${character}`);
+        const operators = { '×': '\\times', '÷': '\\div', '−': '-' };
+        const latex = String(text).split(/(\s+)/).map(word => /\s/.test(word) ? '\\ \\allowbreak '
+            : word.split(/(\b\d*x\b|[×÷−])/).filter(Boolean).map(piece => /^\d*x$/.test(piece)
+                ? piece : operators[piece] || `\\text{${escape(piece)}}`).join('')).join('');
+        return { latex, text };
+    }
+
     function drawProbTable(host, { title, names, values, highlight = [] }) {
         const table = element('table', '', 'exclusive-prob-table');
         table.append(element('caption', title));
@@ -329,6 +352,7 @@
         values.forEach((value, index) => {
             const cell = element('td');
             if (value === '') cell.append(element('span', '', 'exclusive-missing-box'));
+            else if (/^\d*x$/.test(String(value))) appendItalicX(cell, value);
             else if (String(value).includes('/')) cell.innerHTML = fractionHtml(...String(value).split('/'));
             else cell.textContent = value === null ? '?' : String(value);
             if (highlight.includes(index)) cell.classList.add('is-highlighted');
@@ -427,7 +451,19 @@
         return { correct, feedback };
     }
 
-    function markGuidedDecimal(value) {
+    function markGuidedDecimal(value, screen = 2) {
+        if (screen === 4) return { correct: value === 0.15, feedback: value === 0.15
+            ? 'Yes. 0.3 + 0.4 = 0.7, 1 − 0.7 = 0.3, and 0.3 ÷ 2 = 0.15.'
+            : value === 0.3 ? "That's what's left for green and yellow together. Halve it."
+                : value === 0.7 ? "That's red and blue added. Take it away from 1, then halve it."
+                    : value === 0.35 ? "You've halved red and blue. Take them away from 1 first, then halve what's left."
+                        : "Take red and blue away from 1, then halve what's left." };
+        if (screen === 5) return { correct: value === 0.45, feedback: value === 0.45
+            ? 'Yes. 0.4 + x + 3x = 1, so 4x = 0.6 and x = 0.15. Yellow is 3x = 0.45.'
+            : value === 0.15 ? "That's x. Yellow is 3x."
+                : value === 0.6 ? "That's 4x, blue and yellow together. Find x, then yellow is 3x."
+                    : value === 0.2 ? 'x + 3x is 4x, not 3x. Divide 0.6 by 4 to find x.'
+                        : 'Write 0.4 + x + 3x = 1 and solve it. Then yellow is 3x.' };
         return { correct: value === 0.45, feedback: value === 0.45
             ? 'Yes. 0.35 + 0.2 = 0.55, and 1 − 0.55 = 0.45.'
             : value === 0.65 ? "You've taken away the win. Take away the draw too."
@@ -437,8 +473,8 @@
     }
 
     function guidedWidget(screen) {
-        const decimal = screen === 2;
-        const mark = value => decimal ? markGuidedDecimal(decimalNumber(value)) : markGuidedFraction(screen, value);
+        const decimal = [2, 4, 5].includes(screen);
+        const mark = value => decimal ? markGuidedDecimal(decimalNumber(value), screen) : markGuidedFraction(screen, value);
         return {
             keepValueOnRetry: true,
             render(host, { value, editable, onChange }) {
@@ -457,7 +493,7 @@
                     : ['top:left', 'top:right', 'bottom:left', 'bottom:right'])
                     .filter(id => value?.digits?.[id] !== undefined)
                     .map(id => [id, result.correct ? 'right' : 'wrong']));
-                return { ...result, value: scope.Maths1to9DigitCards.markedValue(value, marks) };
+                return { ...result, feedback: richMath(result.feedback), value: scope.Maths1to9DigitCards.markedValue(value, marks) };
             },
             answerText(value) {
                 if (decimal) return decimalNumber(value) === null ? '' : String(decimalNumber(value));
@@ -466,7 +502,121 @@
         };
     }
 
-    const practiceTypes = ['not', 'not-fraction', 'missing', 'can-both', 'adds-to-1'];
+    const wheelColours = ['Red', 'Blue', 'Green', 'Yellow'];
+
+    function twoMissingData(item, random, shared) {
+        const int = (min, max) => shared.randomInt(min, max, random);
+        if (item.type === 'three-times') {
+            const x = [6, 9, 12, 15][int(0, 3)];
+            const left = 4 * x;
+            const a = int(5, 100 - left - 5), b = 100 - left - a;
+            const answer = 3 * x;
+            const options = [
+                { cents: answer, correct: true,
+                    feedback: `Yes. D is x and C is 3x, so 4x = ${decimalText(left)}. x = ${decimalText(x)}, and C is 3 × ${decimalText(x)} = ${decimalText(answer)}.` },
+                { cents: x, correct: false,
+                    feedback: "That's P(D). There are three times as many C counters, so C is 3x." },
+                { cents: left, correct: false,
+                    feedback: `That's C and D together. D is x and C is 3x, so 4x = ${decimalText(left)}.` },
+                { cents: left / 3, correct: false,
+                    feedback: 'C and D together are x + 3x = 4x. Divide by 4, not 3.' }
+            ];
+            return { type: item.type, x, left, a, b, answer,
+                options: shared.shuffle(options.map(option => ({ ...option, label: decimalText(option.cents) })), random) };
+        }
+        const count = item.type === 'equal' ? 4 : int(3, 4);
+        const names = wheelColours.slice(0, count);
+        const unknown = shared.shuffle(Array.from({ length: count }, (_, i) => i), random).slice(0, 2);
+        const known = Array.from({ length: count }, (_, i) => i).filter(i => !unknown.includes(i));
+        const values = Array(count).fill(0);
+        if (item.type === 'equal') {
+            let a, b, sum;
+            do {
+                a = int(5, 60); b = int(5, 60); sum = a + b;
+                // At 0.5, the known sum and what's left are the same mistake
+                // value but need different hints. Choose a clearer table.
+            } while (sum > 90 || sum % 2 || sum === 50);
+            values[known[0]] = a; values[known[1]] = b;
+            const left = 100 - sum, answer = left / 2;
+            unknown.forEach(i => { values[i] = answer; });
+            return { type: item.type, names, values, unknown, known, sum, left, answer };
+        }
+        const k = int(2, 4);
+        const x = int(5, Math.min(20, Math.floor(80 / (k + 1))));
+        const left = (k + 1) * x;
+        values[unknown[0]] = x; values[unknown[1]] = k * x;
+        const totalKnown = 100 - left;
+        values[known[0]] = known.length === 1 ? totalKnown : int(5, totalKnown - 5);
+        if (known.length === 2) values[known[1]] = totalKnown - values[known[0]];
+        return { type: item.type, names, values, unknown, known, k, x, left, answer: k * x };
+    }
+
+    function twoMissingTable(data) {
+        return {
+            title: 'Where a spin wheel lands', names: data.names,
+            values: data.values.map((cents, i) => data.unknown.includes(i)
+                ? data.type === 'equal' ? null : i === data.unknown[0] ? 'x' : `${data.k}x`
+                : decimalText(cents))
+        };
+    }
+
+    function hundredths(value) {
+        const text = String(value).trim().replace(/[−–]/g, '-').replace(/^(-?)\./, (_, sign) => `${sign}0.`);
+        const match = text.match(/^(-?)(\d+)(?:\.(\d*))?$/);
+        if (!match || /[1-9]/.test((match[3] || '').slice(2))) return null;
+        const cents = Number(match[2]) * 100 + Number((match[3] || '').padEnd(2, '0').slice(0, 2));
+        return (match[1] ? -1 : 1) * cents;
+    }
+
+    function markTwoMissing(data, value) {
+        const cents = hundredths(value);
+        const correct = cents === data.answer;
+        if (data.type === 'equal') {
+            const a = data.names[data.unknown[0]].toLowerCase();
+            const b = data.names[data.unknown[1]].toLowerCase();
+            const known = data.known.map(i => decimalText(data.values[i]));
+            return { correct, feedback: correct
+                ? `Yes. ${known[0]} + ${known[1]} = ${decimalText(data.sum)}, 1 − ${decimalText(data.sum)} = ${decimalText(data.left)}, and ${decimalText(data.left)} ÷ 2 = ${decimalText(data.answer)}.`
+                : cents === data.left ? `That's what's left for ${a} and ${b} together. Halve it.`
+                    : cents === data.sum ? "That's the ones you know added. Take it away from 1, then halve it."
+                        : cents === data.sum / 2 ? "You've halved the ones you know. Take them away from 1 first, then halve what's left."
+                            : "Take the ones you know away from 1, then halve what's left." };
+        }
+        const colour = data.names[data.unknown[1]], lower = colour.toLowerCase();
+        return { correct, feedback: correct
+            ? `Yes. ${data.k + 1}x = ${decimalText(data.left)}, so x = ${decimalText(data.x)}. ${colour} is ${data.k}x = ${decimalText(data.answer)}.`
+            : cents === data.x ? `That's x. ${colour} is ${data.k}x.`
+                : cents === data.left ? `That's ${data.k + 1}x, both together. Find x, then ${lower} is ${data.k}x.`
+                    : data.left % data.k === 0 && cents === data.left / data.k
+                        ? `x + ${data.k}x is ${data.k + 1}x, not ${data.k}x. Divide ${decimalText(data.left)} by ${data.k + 1} to find x.`
+                        : `Write the equation and solve it. Then ${lower} is ${data.k}x.` };
+    }
+
+    function twoMissingQuestion(data) {
+        if (data.type === 'three-times') return {
+            questionType: data.type, input: 'choice',
+            prompt: `A counter is A, B, C or D. P(A) = ${decimalText(data.a)} and P(B) = ${decimalText(data.b)}. There are three times as many C counters as D counters. What is P(C)?`,
+            options: data.options.map(option => ({ ...option, feedback: richMath(option.feedback) }))
+        };
+        const equal = data.type === 'equal';
+        const first = data.names[data.unknown[0]], second = data.names[data.unknown[1]].toLowerCase();
+        const mistakes = equal ? [data.left, data.sum, data.sum / 2] : [data.x, data.left];
+        if (!equal && data.left % data.k === 0) mistakes.push(data.left / data.k);
+        const answer = decimalText(data.answer);
+        return {
+            questionType: data.type, input: 'number', answer,
+            prompt: equal ? `${first} and ${second} are just as likely. What is the chance of ${first.toLowerCase()}?`
+                : `What is the chance of ${second}?`,
+            figure: host => drawProbTable(host, twoMissingTable(data)),
+            feedback: richMath(markTwoMissing(data, answer).feedback),
+            rules: mistakes.filter(cents => cents !== data.answer).map(cents => ({
+                value: decimalText(cents), feedback: richMath(markTwoMissing(data, decimalText(cents)).feedback)
+            })),
+            fallback: richMath(markTwoMissing(data, '-1').feedback)
+        };
+    }
+
+    const practiceTypes = ['not', 'not-fraction', 'missing', 'can-both', 'adds-to-1', 'equal', 'x-table', 'three-times'];
     const events = [
         ['the bus is late', "the bus isn't late"],
         ['it rains tomorrow', "it doesn't rain tomorrow"],
@@ -500,8 +650,8 @@
     }
 
     function pickPractice(random, shared) {
-        const pool = [...practiceTypes, ...practiceTypes];
-        const isChoice = type => type === 'can-both' || type === 'adds-to-1';
+        const pool = [...practiceTypes, 'equal', 'x-table'];
+        const isChoice = type => ['can-both', 'adds-to-1', 'three-times'].includes(type);
         let ordered;
         do {
             ordered = shared.shuffle(pool, random);
@@ -512,6 +662,7 @@
     }
 
     function practiceData(item, random, shared) {
+        if (['equal', 'x-table', 'three-times'].includes(item.type)) return twoMissingData(item, random, shared);
         const int = (min, max) => shared.randomInt(min, max, random);
         const data = { type: item.type };
         if (item.type === 'not') {
@@ -585,6 +736,7 @@
     }
 
     function markPractice(data, value) {
+        if (['equal', 'x-table'].includes(data.type)) return markTwoMissing(data, value);
         if (data.type === 'not-fraction') {
             const f = fractionValue(value);
             if (f && f.top * data.bottom === data.answerTop * f.bottom) {
@@ -618,6 +770,7 @@
 
     function practiceQuestion(data) {
         const { type } = data;
+        if (['equal', 'x-table', 'three-times'].includes(type)) return twoMissingQuestion(data);
         if (type === 'can-both') return {
             questionType: type, input: 'choice', prompt: "You roll a dice once. Which two can't happen at the same time?",
             options: data.options, figure: host => drawDice(host)
@@ -662,12 +815,13 @@
     }
 
     const helpers = {
-        fractionHtml, sumLine, drawScale, snapScale, drawRings,
+        appendItalicX, richMath, fractionHtml, sumLine, drawScale, snapScale, drawRings,
         drawResultBar, drawProbTable, drawRainScale, drawSevenths,
         drawDice, fractionBoxes, boxNumber, decimalBoxes, decimalNumber,
         markSnow, markGuidedFraction, markGuidedDecimal, guidedWidget,
         practiceTypes, events, diceEvents, missingContexts, decimalText, pickPractice, practiceData,
-        fractionValue, markPractice, practiceQuestion
+        fractionValue, markPractice, practiceQuestion,
+        wheelColours, twoMissingData, twoMissingTable, hundredths, markTwoMissing, twoMissingQuestion
     };
     if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
     else scope.MutuallyExclusiveEvents = helpers;

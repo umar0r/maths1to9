@@ -16,7 +16,12 @@
             "missing": "mutually-exclusive-events",
             "can-both": "mutually-exclusive-events",
             "adds-to-1": "mutually-exclusive-events",
-            "try-4": "mutually-exclusive-events"
+            "try-4": "mutually-exclusive-events",
+            "equal": "mutually-exclusive-events",
+            "x-table": "mutually-exclusive-events",
+            "three-times": "mutually-exclusive-events",
+            "try-5": "mutually-exclusive-events",
+            "try-6": "mutually-exclusive-events"
         }
     },
     "explanation": {
@@ -63,20 +68,20 @@
                 ]
             },
             {
-                "type": "adds-to-1",
-                "prompt": "A team can only win, draw or lose. Sam says the chance they win is 0.38 and the chance they lose is 0.67. Why can't he be right?",
+                "type": "equal",
+                "prompt": "A token is labelled A, B, C or D. P(A) = 0.18 and P(B) = 0.26. C and D are just as likely. What is P(C)?",
                 "options": [
-                    "0.38 + 0.67 is more than 1.",
-                    "A probability can't be more than 0.5.",
-                    "He hasn't given the chance of a draw.",
-                    "The chance of losing must be smaller than winning."
+                    "0.28",
+                    "0.56",
+                    "0.44",
+                    "0.22"
                 ],
                 "answer": 0,
                 "feedback": [
-                    "Yes. Win, draw and lose must add up to exactly 1, and these two are already more.",
-                    "A probability can be anything from 0 to 1.",
-                    "Even without the draw, these add up to more than 1.",
-                    "Losing can be more likely than winning."
+                    "Yes. 0.18 + 0.26 = 0.44, 1 \u2212 0.44 = 0.56, and 0.56 \u00f7 2 = 0.28.",
+                    "That's C and D together. Halve it.",
+                    "That's A and B added. Take it away from 1, then halve it.",
+                    "You've halved A and B. Take them away from 1 first, then halve what's left."
                 ]
             },
             {
@@ -114,34 +119,34 @@
                 ]
             },
             {
-                "type": "missing",
+                "type": "x-table",
                 "picture": "table",
                 "table": {
                     "title": "Where a spin wheel lands",
                     "names": [
                         "Red",
                         "Blue",
-                        "Green"
+                        "Yellow"
                     ],
                     "values": [
-                        0.25,
-                        0.4,
-                        null
+                        0.1,
+                        "x",
+                        "2x"
                     ]
                 },
-                "prompt": "What is the chance it lands on green?",
+                "prompt": "What is the chance of yellow?",
                 "options": [
-                    "0.35",
-                    "0.65",
-                    "0.75",
-                    "0.6"
+                    "0.6",
+                    "0.3",
+                    "0.9",
+                    "0.45"
                 ],
                 "answer": 0,
                 "feedback": [
-                    "Yes. 0.25 + 0.4 = 0.65, and 1 \u2212 0.65 = 0.35.",
-                    "That's red and blue added. Take it away from 1.",
-                    "You've only taken away red. Take away blue too.",
-                    "You've only taken away blue. Take away red too."
+                    "Yes. 0.1 + 3x = 1, so 3x = 0.9 and x = 0.3. Yellow is 2x = 0.6.",
+                    "That's x. Yellow is 2x.",
+                    "That's 3x, blue and yellow together. Find x first.",
+                    "x + 2x is 3x, not 2x. Divide 0.9 by 3 to find x."
                 ]
             }
         ],
@@ -162,6 +167,12 @@
                 },
                 {
                     "text": "For a missing probability, add the ones you know, then take that away from 1."
+                },
+                {
+                    "text": "If two missing probabilities are the same, find what's left and halve it."
+                },
+                {
+                    "text": "If one is twice as likely as another, call them x and 2x, then solve."
                 }
             ]
         }
@@ -217,6 +228,14 @@
         },
         {
             "id": "step:interactive:3",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:4",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:5",
             "kind": "guided"
         }
     ]
