@@ -1,0 +1,104 @@
+{
+    "id": "possibility-spaces",
+    "slug": "possibility-spaces",
+    "title": "Possibility spaces",
+    "subtitle": "List every result so you can work out a probability.",
+    "navigation": {
+        "back_button": true
+    },
+    "assessment": {
+        "question_types": {
+            "try-1": "systematic-outcomes",
+            "try-3": "systematic-outcomes",
+            "pairs": "systematic-outcomes",
+            "which-pairs": "systematic-outcomes",
+            "badges": "systematic-outcomes",
+            "try-2": "possibility-spaces",
+            "try-4": "possibility-spaces",
+            "grid-cell": "possibility-spaces",
+            "grid-chance": "possibility-spaces"
+        }
+    },
+    "explanation": {
+        "eyebrow": "Learn",
+        "title": "Learn",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "interactive": {
+        "eyebrow": "Try it",
+        "title": "Try it",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "question_bank": {
+        "eyebrow": "Practice",
+        "title": "Practice",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "session_length": 10
+    },
+    "section_order": [
+        "explanation",
+        "interactive",
+        "question-bank",
+        "comparison"
+    ],
+    "navigation_stages": [
+        {
+            "id": "learn",
+            "label": "Learn",
+            "sections": [
+                "explanation"
+            ]
+        },
+        {
+            "id": "try-it",
+            "label": "Try it",
+            "sections": [
+                "interactive"
+            ]
+        },
+        {
+            "id": "practice",
+            "label": "Practice",
+            "sections": [
+                "question-bank"
+            ]
+        },
+        {
+            "id": "check",
+            "label": "Check",
+            "sections": [
+                "comparison"
+            ]
+        }
+    ],
+    "comparison": {
+        "eyebrow": "Check",
+        "title": "Check",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "questions": [
+            {}
+        ]
+    },
+    "score_activities": [
+        {
+            "id": "step:interactive:0",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:1",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:2",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:3",
+            "kind": "guided"
+        }
+    ]
+}
