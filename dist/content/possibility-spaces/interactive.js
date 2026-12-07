@@ -235,13 +235,13 @@
                 api.setSectionAction('interactive', {
                     label: readOnly ? 'Next' : 'Continue', disabled: !card.correct, onClick: advance
                 });
-                api.setSectionReset('interactive', card.found.length || card.selected ? () => {
+                api.setSectionReset('interactive', () => {
                     section.update(saved => {
                         saved.cards['try-1'] = { found: [], selected: null };
                         saved.replaying['try-1'] = true;
                     });
                     render();
-                } : null);
+                });
             }
             paint();
         }
@@ -297,13 +297,13 @@
                         paint();
                     }
                 });
-                api.setSectionReset('interactive', saved.value ? () => {
+                api.setSectionReset('interactive', () => {
                     section.update(state => {
                         delete state.cards[id];
                         state.replaying[id] = true;
                     });
                     render();
-                } : null);
+                });
             }
             view.update({ value: card().value, editable: !readOnly && card().phase === 'answer', phase: card().phase });
             paint();
@@ -334,11 +334,14 @@
                 const widget = H.guidedWidget(screen);
                 const draw = widget.render;
                 widget.render = (host, options) => {
+                    dispose();
                     const view = draw(host, options);
                     dispose = () => view.destroy?.();
                     return view;
                 };
-                api.createQuestion(root, {
+                const cardRoot = document.createElement('div');
+                root.append(cardRoot);
+                api.createQuestion(cardRoot, {
                     sectionId: 'interactive', questionId: `try-${screen + 1}`, questionType: `try-${screen + 1}`,
                     scored: false, input: 'custom', prompt: titles[screen], widget,
                     figure: host => figure(host, screen), readOnly, lockedReview: true,

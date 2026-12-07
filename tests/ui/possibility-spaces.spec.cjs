@@ -19,6 +19,14 @@ for (const width of [1280, 375]) {
         test.setTimeout(180_000);
         await page.setViewportSize({ width, height: 900 });
         await page.goto('content/possibility-spaces/', { waitUntil: 'networkidle' });
+        // The first tap must be enough to enable Reset.
+        for (let i = 0; i < 5; i++) await main(page).click();
+        await expect(page).toHaveURL(/#try-it-1$/);
+        await page.getByRole('button', { name: 'A', exact: true }).click();
+        const reset = page.getByRole('button', { name: 'Reset card', exact: true });
+        await expect(reset).toBeEnabled();
+        await reset.click();
+        await expect(page.getByRole('button', { name: 'A', exact: true })).toHaveAttribute('aria-pressed', 'false');
         await reachPractice(page);
         const points = await score(page);
         const back = page.getByRole('button', { name: 'Previous screen', exact: true });
@@ -26,6 +34,10 @@ for (const width of [1280, 375]) {
         await expect(page).toHaveURL(/#try-it-4$/);
         await page.getByRole('button', { name: 'Reset card', exact: true }).click();
         await expect(page.locator('.spaces-grid__tap:visible').first()).toBeEnabled();
+        await expect(page.locator('.spaces-grid__tap:visible[aria-pressed=true]')).toHaveCount(0);
+        await page.locator('.spaces-grid__tap:visible').first().click();
+        await expect(reset).toBeEnabled();
+        await reset.click();
         await expect(page.locator('.spaces-grid__tap:visible[aria-pressed=true]')).toHaveCount(0);
         await page.reload({ waitUntil: 'networkidle' });
         await expect(page.locator('.spaces-grid__tap:visible').first()).toBeEnabled();
