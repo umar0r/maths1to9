@@ -160,14 +160,106 @@
         else render();
     }
 
-    window.Maths1to9Interactives ??= {};
-    window.Maths1to9Interactives[SLUG] = root => {
-        window.Maths1to9Lesson.gateSection('interactive');
-        root.append(H.element('p', 'Try it is coming next.'));
-        window.Maths1to9Lesson.setSectionAction('interactive', {
-            label: 'Continue', disabled: true, onClick() {}
+    async function mountTryIt(root) {
+        const api = window.Maths1to9Lesson;
+        const E = window.Maths1to9LessonEngine;
+        const titles = H.tryTitles;
+        api.gateSection('interactive');
+        const section = await api.useSectionState('interactive', {
+            version: 3,
+            initial: () => ({ screen: 0, index: 0, furthestScreen: 0, finished: false, cards: {}, replaying: {} }),
+            upgrade: () => null
         });
-    };
+        const state = section.state;
+        let timer;
+        let dispose = () => {};
+
+        function syncHash() {
+            if (api.getCurrentSection().id === 'interactive') {
+                api.setSlideHash(`try-it-${state.screen + 1}`, { replace: true });
+            }
+        }
+
+        function reportProgress() {
+            const done = titles.filter((_, index) => state.cards[`try-${index + 1}`]?.correct).length;
+            api.setSectionProgress('interactive', done, titles.length);
+        }
+
+        function showScreen(screen) {
+            section.update(saved => { saved.screen = screen; });
+            render();
+            const heading = root.querySelector('h3');
+            heading.tabIndex = -1;
+            heading.focus();
+        }
+
+        function advance() {
+            if (state.screen === titles.length - 1) {
+                section.update(saved => { saved.finished = true; saved.index = titles.length; });
+                api.completeSection('interactive');
+                api.continueSection();
+            } else {
+                const next = state.screen + 1;
+                section.update(saved => {
+                    saved.index = Math.max(saved.index, next);
+                    saved.furthestScreen = Math.max(saved.furthestScreen, next);
+                });
+                showScreen(next);
+            }
+        }
+
+        function render() {
+            clearTimeout(timer);
+            dispose();
+            dispose = () => {};
+            root.replaceChildren();
+            const screen = state.screen;
+            const id = `try-${screen + 1}`;
+            const readOnly = screen < state.index && (!state.replaying[id] || state.cards[id]?.correct);
+            api.setSectionBack('interactive', screen > 0 ? { onClick: () => showScreen(screen - 1) } : null);
+            {
+                const widget = H.guidedWidget(screen);
+                const draw = widget.render;
+                widget.render = (host, options) => {
+                    dispose();
+                    const view = draw(host, options);
+                    dispose = () => view.destroy?.();
+                    return view;
+                };
+                const cardRoot = document.createElement('div');
+                root.append(cardRoot);
+                api.createQuestion(cardRoot, {
+                    sectionId: 'interactive', questionId: `try-${screen + 1}`, questionType: `try-${screen + 1}`,
+                    scored: false, input: 'custom', prompt: titles[screen], widget,
+                    readOnly, lockedReview: true,
+                    autoContinue: false, onFeedback: reportProgress, onContinue: advance
+                });
+                api.setSectionReset('interactive', () => {
+                    section.update(saved => { delete saved.cards[id]; saved.replaying[id] = true; });
+                    render();
+                });
+                if (readOnly) api.setSectionAction('interactive', {
+                    label: screen === titles.length - 1 ? 'Continue' : 'Next', onClick: advance
+                });
+            }
+            syncHash();
+        }
+
+        titles.forEach((_, index) => api.registerHashRoute(`try-it-${index + 1}`, () => {
+            if (api.goToSection('interactive', { moveFocus: false }) === false) return false;
+            showScreen(Math.min(index, state.furthestScreen));
+        }));
+        document.addEventListener('maths1to9:section-change', () => queueMicrotask(syncHash));
+        reportProgress();
+        render();
+        const requested = titles.findIndex((_, index) => initialHash === `#try-it-${index + 1}`);
+        if (requested >= 0 && api.goToSection('interactive', { moveFocus: false }) !== false) {
+            showScreen(Math.min(requested, state.furthestScreen));
+        }
+    }
+
+    window.Maths1to9Interactives ??= {};
+    window.Maths1to9Interactives[SLUG] = mountTryIt;
     document.addEventListener('maths1to9:lesson-rendered', event => {
         if (event.detail?.slug === SLUG) mountLearn();
     });

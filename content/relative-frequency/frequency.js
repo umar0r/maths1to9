@@ -188,5 +188,543 @@
         };
     }
 
-    window.RelativeFrequency = { element, fractionHtml, drawCoin, drawDice, drawPin, drawPins, barChart, arrowNote };
+    function drawSpinWheel(host, { slices, label } = {}) {
+        const described = label || `A spin wheel with ${slices.length} slices.`;
+        const box = picture(described, 'prob-wheel');
+        const radius = 56;
+        const centre = 60;
+        const middle = 72;
+        const degreesGiven = slices.reduce((sum, slice) => sum + (Number(slice.degrees) || 0), 0);
+        const degreesLeft = slices.filter(slice => !Number(slice.degrees)).length;
+        const share = degreesLeft > 0 ? (360 - degreesGiven) / degreesLeft : 0;
+        const radians = degrees => (degrees * Math.PI) / 180;
+        const point = (degrees, distance) => [
+            centre + distance * Math.cos(radians(degrees)),
+            middle + distance * Math.sin(radians(degrees))
+        ];
+        let angle = -90;
+        const drawings = slices.map((slice, index) => {
+            const size = Number(slice.degrees) || share;
+            const start = angle;
+            angle += size;
+            const [x1, y1] = point(start, radius);
+            const [x2, y2] = point(angle, radius);
+            const large = size > 180 ? 1 : 0;
+            const colour = slice.colour || '#94a3b8';
+            const [labelX, labelY] = point(start + size / 2, radius * 0.62);
+            // A thin slice has no room for its number.
+            const number = size >= 30
+                ? `<circle cx="${labelX}" cy="${labelY}" r="9" fill="#ffffff" opacity=".92"/>` +
+                    `<text x="${labelX}" y="${labelY + 4.5}" text-anchor="middle" font-size="12" ` +
+                    `font-weight="800" fill="#1c2b4a">${index + 1}</text>`
+                : '';
+            return `<g class="prob-slice">` +
+                `<path d="M ${centre} ${middle} L ${x1} ${y1} A ${radius} ${radius} 0 ${large} 1 ${x2} ${y2} Z" fill="${colour}"/>` +
+                `${number}</g>`;
+        }).join('');
+        box.innerHTML = `<svg xmlns="${SVG_NAMESPACE}" viewBox="0 0 120 136" aria-hidden="true">` +
+            `<g class="prob-slices">${drawings}</g>` +
+            `<circle cx="${centre}" cy="${middle}" r="${radius}" fill="none" stroke="#334155" stroke-width="2"/>` +
+            `<path d="M 52 1 L 68 1 L 60 15 Z" fill="#1c2b4a"/>` +
+            `</svg>`;
+        host.append(box);
+        return { box, slices: Array.from(box.querySelectorAll('.prob-slice')) };
+    }
+
+    function fractionBoxes(host, { label, value = null, editable = true, onChange = () => {} } = {}) {
+        const wrap = element('div', '', 'prob-fraction-boxes');
+        const entry = element('div', '', 'prob-fraction-boxes__entry');
+        entry.append(element('span', label, 'prob-fraction-boxes__label'));
+        const stack = element('div', '', 'prob-fraction-boxes__stack');
+        const slots = [];
+        [['top', 'Top'], ['bottom', 'Bottom']].forEach(([group, name]) => {
+            const row = element('div', '', `prob-fraction-box${group === 'bottom' ? ' prob-fraction-box--bottom' : ''}`);
+            ['left', 'right'].forEach(side => {
+                const slot = element('button', '', 'digit-card-slot');
+                slot.type = 'button';
+                slot.setAttribute('aria-label', `${name} number, ${side} box`);
+                row.append(slot);
+                slots.push({ id: `${group}:${side}`, element: slot, group });
+            });
+            stack.append(row);
+        });
+        entry.append(stack);
+        wrap.append(entry);
+        host.append(wrap);
+        const view = window.Maths1to9DigitCards.create(wrap, {
+            slots,
+            groups: {
+                // Write the top number, then the bottom one starts in its right box.
+                top: { advance: 'right', wrap: false, next: 'bottom' },
+                bottom: { advance: 'left', wrap: false }
+            },
+            active: 'top:right',
+            value,
+            editable,
+            onChange
+        });
+        return { wrap, view, slots };
+    }
+
+    // The number in one group of boxes: "16" from a 1 and a 6, "3" from an
+    // empty left box and a 3. Null until at least one box is filled.
+    function boxNumber(value, group) {
+        const digits = value?.digits || {};
+        const text = `${digits[`${group}:left`] ?? ''}${digits[`${group}:right`] ?? ''}`;
+        return text === '' ? null : Number(text);
+    }
+
+
+    function slotCapacity(slot, items, slots) {
+        return slot.capacity ?? Math.ceil(items.length / slots.length);
+    }
+
+    /* A row of word cards and the boxes they go in, copied from Outliers.
+       Each box may carry a title. In 'try' mode a right card locks in green
+       and a wrong one goes back with a hint; in 'check' mode cards move
+       freely until the caller marks them. */
+    function sortCards(host, { items, slots, figure = null, accepts, hint = () => '',
+        mode = 'try', value = null, editable = true, onChange = () => {} }) {
+        const blank = () => ({
+            placed: Object.fromEntries(slots.map(slot => [slot.id, []])),
+            selected: null,
+            hint: '',
+            locked: []
+        });
+        const state = value && typeof value === 'object' ? JSON.parse(JSON.stringify(value)) : blank();
+        slots.forEach(slot => { state.placed[slot.id] ??= []; });
+        state.hint ??= '';
+        state.locked = Array.isArray(state.locked) ? state.locked : [];
+        let marked = false;
+        let canEdit = editable;
+
+        const root = element('div', '', 'best-fit-sort');
+        const slotRow = element('div', '', slots.length === 2
+            ? 'best-fit-sort__slots best-fit-sort__slots--pair'
+            : 'best-fit-sort__slots');
+        const tray = element('div', '', 'best-fit-sort__tray');
+        tray.setAttribute('role', 'group');
+        tray.setAttribute('aria-label', 'Cards to sort');
+        root.append(slotRow, tray);
+        host.append(root);
+
+        const cards = new Map();
+        const drops = new Map();
+        items.forEach(item => {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'best-fit-card';
+            card.textContent = item.label;
+            let press = null;
+            let dragged = false;
+            card.addEventListener('click', () => {
+                if (!dragged) pick(item.id);
+                dragged = false;
+            });
+            card.addEventListener('pointerdown', event => {
+                if (!canEdit || marked || locked(item.id)) return;
+                press = { x: event.clientX, y: event.clientY };
+                dragged = false;
+                card.setPointerCapture(event.pointerId);
+            });
+            card.addEventListener('pointermove', event => {
+                if (!press) return;
+                if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 8) {
+                    dragged = true;
+                    state.selected = item.id;
+                    paint();
+                }
+            });
+            card.addEventListener('pointerup', event => {
+                if (!press) return;
+                press = null;
+                if (!dragged) return;
+                const target = document.elementFromPoint(event.clientX, event.clientY);
+                const slot = [...drops].find(([, drop]) => drop.contains(target));
+                if (slot) place(slot[0]);
+            });
+            card.addEventListener('pointercancel', () => { press = null; });
+            tray.append(card);
+            cards.set(item.id, card);
+        });
+        slots.forEach(slot => {
+            const box = element('div', '', 'best-fit-sort__slot');
+            // The box goes in first: a graph needs its container on the page.
+            slotRow.append(box);
+            if (figure) {
+                const figureHost = element('div', '', 'best-fit-sort__figure');
+                box.append(figureHost);
+                figure(figureHost, slot);
+            }
+            const drop = document.createElement('div');
+            drop.className = 'best-fit-sort__drop';
+            drop.setAttribute('role', 'button');
+            drop.setAttribute('aria-label', slot.dropLabel || slot.label || 'Box');
+            drop.tabIndex = 0;
+            drop.addEventListener('click', () => place(slot.id));
+            drop.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    place(slot.id);
+                }
+            });
+            box.append(drop);
+            // Only a bin title shows; a slot's label is the graph's description.
+            if (slot.title) box.append(element('p', slot.title, 'best-fit-sort__title'));
+            drops.set(slot.id, drop);
+        });
+
+        function placedIn(itemId) {
+            return slots.map(slot => slot.id)
+                .find(slotId => state.placed[slotId].includes(itemId)) ?? null;
+        }
+        function locked(itemId) {
+            if (state.locked.includes(itemId)) return true;
+            const slotId = placedIn(itemId);
+            return marked && Boolean(slotId) && accepts(slotId, itemId);
+        }
+        function takeBack(itemId) {
+            const slotId = placedIn(itemId);
+            if (!canEdit || marked || !slotId || locked(itemId)) return;
+            state.placed[slotId] = state.placed[slotId].filter(other => other !== itemId);
+            state.hint = '';
+            paint();
+            onChange({ ...state });
+        }
+        function pick(itemId) {
+            if (!canEdit || marked || locked(itemId)) return;
+            state.selected = state.selected === itemId ? null : itemId;
+            paint();
+            onChange({ ...state });
+        }
+        function place(slotId) {
+            if (!canEdit || marked) return;
+            const itemId = state.selected;
+            if (!itemId) return;
+            const from = placedIn(itemId);
+            if (from === slotId) return;
+            const slot = slots.find(entry => entry.id === slotId);
+            if (from) state.placed[from] = state.placed[from].filter(other => other !== itemId);
+            // A full box sends its cards back to the row, so a spare card has
+            // somewhere to wait.
+            if (state.placed[slotId].length >= slotCapacity(slot, items, slots)) state.placed[slotId] = [];
+            state.selected = null;
+            state.placed[slotId] = [...state.placed[slotId], itemId];
+            state.hint = '';
+            paint();
+            onChange({ ...state });
+            if (mode === 'try' && allFilled()) markAll();
+        }
+
+        // Try it marks every card at once, when the last empty box is filled:
+        // right cards lock green, wrong ones go back to the row and one hint
+        // tells the pupil about the first wrong card.
+        function markAll() {
+            const wrong = [];
+            slots.forEach(slot => state.placed[slot.id].forEach(itemId => {
+                if (!accepts(slot.id, itemId)) wrong.push({ slotId: slot.id, itemId });
+            }));
+            if (!wrong.length) {
+                state.hint = '';
+                state.locked = items.map(item => item.id);
+            } else {
+                state.hint = hint(wrong[0].slotId, wrong[0].itemId);
+                wrong.forEach(({ slotId, itemId }) => {
+                    state.placed[slotId] = state.placed[slotId].filter(other => other !== itemId);
+                });
+                state.locked = items
+                    .map(item => [item.id, placedIn(item.id)])
+                    .filter(([itemId, slotId]) => Boolean(slotId) && accepts(slotId, itemId))
+                    .map(([itemId]) => itemId);
+            }
+            paint();
+            onChange({ ...state });
+        }
+        function allFilled() {
+            return slots.every(slot => state.placed[slot.id].length >= slotCapacity(slot, items, slots));
+        }
+        function paint() {
+            cards.forEach((card, itemId) => {
+                const placed = Boolean(placedIn(itemId));
+                card.hidden = placed;
+                card.disabled = !canEdit || marked;
+                card.classList.toggle('is-selected', state.selected === itemId);
+                card.setAttribute('aria-pressed', String(state.selected === itemId));
+            });
+            drops.forEach((drop, slotId) => {
+                drop.replaceChildren();
+                drop.classList.toggle('is-ready', Boolean(state.selected));
+                state.placed[slotId].forEach(itemId => {
+                    const item = items.find(entry => entry.id === itemId);
+                    const right = accepts(slotId, itemId);
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'best-fit-card best-fit-card--placed';
+                    chip.textContent = item.label;
+                    chip.disabled = !canEdit || marked || state.locked.includes(itemId);
+                    chip.addEventListener('click', () => takeBack(itemId));
+                    if (state.locked.includes(itemId)) chip.classList.add('is-correct');
+                    if (marked) chip.classList.add(right ? 'is-correct' : 'is-incorrect');
+                    drop.append(chip);
+                });
+                drop.classList.toggle('is-empty', state.placed[slotId].length === 0);
+            });
+        }
+
+        paint();
+        return {
+            root,
+            state,
+            mark(next = true) {
+                marked = next;
+                canEdit = canEdit && !next;
+                paint();
+            },
+            update({ value: next, editable: nextEditable = canEdit, marked: nextMarked = marked }) {
+                if (next) Object.assign(state, JSON.parse(JSON.stringify(next)));
+                marked = nextMarked;
+                canEdit = nextEditable;
+                paint();
+            },
+            allCorrect() {
+                return slots.every(slot => {
+                    const placed = state.placed[slot.id];
+                    return placed.length === slotCapacity(slot, items, slots) &&
+                        placed.every(itemId => accepts(slot.id, itemId));
+                });
+            }
+        };
+    }
+
+    const tryTitles = [
+        'Can you work it out, or do you have to try it? Sort the cards.',
+        '13 of these 20 pins landed point up. Use the number cards to write the relative frequency.',
+        'Spin this wheel. Use the number cards to fill in the relative frequency of red.',
+        'This dice was rolled 300 times. Tap the number it lands on too often.',
+        'Is this coin fair? Sort the results.'
+    ];
+    const sorts = {
+        0: {
+            slots: [{ id: 'work', title: 'Work it out', capacity: 4 }, { id: 'try', title: 'Try it and count', capacity: 4 }],
+            items: [
+                { id: 'dice', label: 'A fair dice lands on 6', bin: 'work' },
+                { id: 'coin', label: 'A fair coin lands heads', bin: 'work' },
+                { id: 'pin', label: 'A drawing pin lands point up', bin: 'try' },
+                { id: 'cup', label: 'A paper cup lands upside down', bin: 'try' }
+            ],
+            right: "Yes. A dice and a coin have equally likely results, so you can work them out. A pin and a cup don't.",
+            wrong: 'Is every result just as likely? Then you can work it out. If not, you have to try it.'
+        },
+        4: {
+            slots: [
+                { id: 'few', title: "Can't tell yet", capacity: 4 },
+                { id: 'fair', title: 'Looks fair', capacity: 4 },
+                { id: 'bias', title: 'Probably biased', capacity: 4 }
+            ],
+            items: [
+                { id: 'four', label: '4 heads in 5 flips', bin: 'few' },
+                { id: 'one', label: '1 head in 3 flips', bin: 'few' },
+                { id: 'half', label: '52 heads in 100 flips', bin: 'fair' },
+                { id: 'many', label: '400 heads in 500 flips', bin: 'bias' }
+            ],
+            right: "Yes. A few flips can't tell you anything. With lots of flips, close to half looks fair and far from half is probably biased.",
+            wrong: 'First check: are there enough flips to tell? If there are, compare the heads with half.'
+        }
+    };
+
+    function markSort(index, value) {
+        const config = sorts[index];
+        const placed = Object.fromEntries(config.slots.map(slot => [slot.id, []]));
+        const locked = [];
+        config.items.forEach(item => {
+            if (value?.placed?.[item.bin]?.includes(item.id)) {
+                placed[item.bin].push(item.id);
+                locked.push(item.id);
+            }
+        });
+        const correct = locked.length === config.items.length &&
+            Object.values(value?.placed || {}).flat().length === config.items.length;
+        return { correct, feedback: correct ? config.right : config.wrong,
+            value: { placed, locked, selected: null, hint: '' } };
+    }
+
+    function markFraction(value) {
+        const top = boxNumber(value, 'top');
+        const bottom = boxNumber(value, 'bottom');
+        const correct = bottom > 0 && top * 20 === bottom * 13;
+        const feedback = correct ? 'Yes. 13 ÷ 20 = 0.65.'
+            : top === 20 && bottom === 13 ? 'Point up goes on top. The number of drops goes underneath.'
+                : top === 7 && bottom === 20 ? "That's the pins that didn't land point up."
+                    : 'Put the pins that landed point up over all the drops.';
+        const marks = Object.fromEntries(Object.keys(value?.digits || {}).map(id => [id, correct ? 'right' : 'wrong']));
+        return { correct, feedback, value: { ...value, marks } };
+    }
+
+    const spinRows = [
+        { spins: 10, red: 4, digits: '4' },
+        { spins: 100, red: 30, digits: '3' },
+        { spins: 1000, red: 255, digits: '255' }
+    ];
+    function markSpins(value) {
+        const rows = spinRows.map((row, r) => [...row.digits].every((digit, c) => value?.digits?.[`${r}:${c}`] === digit));
+        const marks = Object.fromEntries(spinRows.flatMap((row, r) => [...row.digits].map((_, c) => [`${r}:${c}`, rows[r] ? 'right' : 'wrong'])));
+        const correct = rows.every(Boolean);
+        return { correct, feedback: correct
+            ? 'Yes. 0.4, 0.3, 0.255. The more spins, the closer it gets to 0.25.'
+            : 'Divide the reds by the spins in that row.', value: { ...value, marks } };
+    }
+
+    function markBar(value) {
+        const correct = value === 6;
+        return { correct, feedback: correct
+            ? 'Yes. 92 out of 300 is about 0.31. A fair dice gives about 0.17.'
+            : 'That bar is about the same height as most of the others. Look for the one that sticks out.' };
+    }
+
+    // Negative numbers' track, ticks and round markers, with a decimal scale.
+    function drawLine(host) {
+        const line = element('div', '', 'negative-line frequency-line');
+        line.setAttribute('role', 'img');
+        line.setAttribute('aria-label', 'Number line from 0 to 0.5. Dots at 0.4, 0.3 and 0.255, close to 0.25.');
+        const track = element('div', '', 'negative-track');
+        const ticks = element('div', '', 'negative-ticks');
+        for (let index = 0; index <= 10; index++) {
+            const tick = element('span', index === 5 ? '0.25' : index % 2 === 0 ? String(index / 20) : '');
+            tick.style.left = `${index * 10}%`;
+            if (index === 5) tick.className = 'negative-zero';
+            ticks.append(tick);
+        }
+        track.append(ticks);
+        [0.4, 0.3, 0.255].forEach(value => {
+            const marker = element('span', '', 'negative-marker');
+            const reading = element('span', String(value), 'negative-dot-value');
+            marker.style.left = reading.style.left = `${value * 200}%`;
+            track.append(marker, reading);
+        });
+        line.append(track);
+        host.append(line);
+    }
+
+    function guidedWidget(index) {
+        if (sorts[index]) {
+            const config = sorts[index];
+            return {
+                keepValueOnRetry: true,
+                isEmpty: value => new Set(Object.values(value?.placed || {}).flat()).size !== config.items.length,
+                mark: value => markSort(index, value),
+                answerText: value => config.slots.map(slot => `${slot.title}: ${(value?.placed?.[slot.id] || []).map(id => config.items.find(item => item.id === id).label).join('; ')}`).join('. '),
+                render(host, { value, editable, onChange }) {
+                    const view = sortCards(host, { ...config, value, editable, onChange, mode: 'check',
+                        accepts: (slot, item) => config.items.find(entry => entry.id === item).bin === slot });
+                    return {
+                        update({ value, editable, phase }) { view.update({ value, editable: editable && phase === 'answer', marked: false }); },
+                        focus() { view.root.querySelector('.best-fit-card:not(:disabled)')?.focus(); }
+                    };
+                }
+            };
+        }
+        if (index === 1) return {
+            keepValueOnRetry: true,
+            isEmpty: value => boxNumber(value, 'top') === null || boxNumber(value, 'bottom') === null,
+            mark: markFraction,
+            answerText: value => `${boxNumber(value, 'top')}/${boxNumber(value, 'bottom')}`,
+            render(host, options) {
+                drawPins(host, { total: 20, up: 13 });
+                const built = fractionBoxes(host, { ...options, label: '' });
+                const result = element('span', '= 0.65');
+                built.wrap.querySelector('.prob-fraction-boxes__entry').append(result);
+                result.hidden = true;
+                return {
+                    update(next) { built.view.update(next); result.hidden = next.phase !== 'correct'; },
+                    focus: () => built.view.focus(), destroy: () => built.view.destroy()
+                };
+            }
+        };
+        if (index === 2) return {
+            keepValueOnRetry: true,
+            isEmpty: value => spinRows.some((row, r) => [...row.digits].some((_, c) => !value?.digits?.[`${r}:${c}`])),
+            mark: markSpins,
+            answerText: value => spinRows.map((row, r) => '0.' + [...row.digits].map((_, c) => value?.digits?.[`${r}:${c}`] || '').join('')).join(', '),
+            render(host, { value, editable, onChange }) {
+                drawSpinWheel(host, { slices: ['#dc2626', '#2563eb', '#2563eb', '#2563eb'].map(colour => ({ colour })),
+                    label: 'A spin wheel with four equal parts, one red and three blue.' });
+                const table = element('table', '', 'frequency-spin-table');
+                table.setAttribute('aria-label', 'Spins, red results and relative frequencies');
+                const slots = [];
+                spinRows.forEach((row, r) => {
+                    const tr = document.createElement('tr');
+                    tr.append(element('th', `${row.spins.toLocaleString('en-GB')} spins`), element('td', `${row.red} red`));
+                    const cell = element('td');
+                    cell.append(element('span', '0.'));
+                    [...row.digits].forEach((_, c) => {
+                        const button = element('button', '', 'digit-card-slot');
+                        button.type = 'button';
+                        button.setAttribute('aria-label', `${row.spins} spins, decimal digit ${c + 1}`);
+                        cell.append(button);
+                        slots.push({ id: `${r}:${c}`, group: String(r), element: button });
+                    });
+                    tr.append(cell);
+                    table.append(tr);
+                });
+                host.append(table);
+                const view = window.Maths1to9DigitCards.create(host, { value, editable, onChange, slots, active: '0:0',
+                    groups: { 0: { advance: 'right', next: '1' }, 1: { advance: 'right', next: '2' }, 2: { advance: 'right' } } });
+                const line = element('div');
+                host.append(line);
+                drawLine(line);
+                line.hidden = true;
+                return {
+                    update(next) { view.update(next); line.hidden = next.phase !== 'correct'; },
+                    focus: () => view.focus(), destroy: () => view.destroy()
+                };
+            }
+        };
+        return {
+            isEmpty: value => value === null,
+            mark: markBar,
+            answerText: value => String(value),
+            render(host, { value, editable, onChange }) {
+                const svg = barChart(host, { labels: ['1', '2', '3', '4', '5', '6'], values: [42, 44, 41, 38, 43, 92],
+                    max: 100, step: 20, axisName: 'Rolls', description: '300 dice rolls: 42 ones, 44 twos, 41 threes, 38 fours, 43 fives and 92 sixes.' });
+                // Real buttons over the six bars also give keyboard and touch access.
+                const picks = element('div', '', 'frequency-bar-picks');
+                picks.setAttribute('role', 'group');
+                picks.setAttribute('aria-label', 'Choose a dice number');
+                const bars = Array.from(svg.querySelectorAll('.scatter-bar-chart__bar'));
+                let canEdit = editable;
+                let selected = value;
+                const buttons = bars.map((bar, i) => {
+                    const button = element('button', String(i + 1), 'answer-choice');
+                    button.type = 'button';
+                    button.setAttribute('aria-label', `Dice number ${i + 1}`);
+                    button.addEventListener('click', () => choose(i + 1));
+                    bar.addEventListener('click', () => choose(i + 1));
+                    picks.append(button);
+                    return button;
+                });
+                host.append(picks);
+                function choose(number) {
+                    if (!canEdit) return;
+                    selected = number;
+                    paint('answer');
+                    onChange(number);
+                }
+                function paint(phase) {
+                    buttons.forEach((button, i) => {
+                        button.disabled = !canEdit;
+                        button.setAttribute('aria-pressed', String(selected === i + 1));
+                        bars[i].classList.toggle('is-selected', selected === i + 1);
+                        bars[i].classList.toggle('is-correct', selected === i + 1 && phase === 'correct');
+                    });
+                }
+                return { update({ value, editable, phase }) { selected = value; canEdit = editable; paint(phase); } };
+            }
+        };
+    }
+
+    const helpers = { element, fractionHtml, drawCoin, drawDice, drawPin, drawPins, barChart, arrowNote,
+        drawSpinWheel, fractionBoxes, boxNumber, sortCards, drawLine, tryTitles, sorts, spinRows,
+        markSort, markFraction, markSpins, markBar, guidedWidget };
+    if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
+    else window.RelativeFrequency = helpers;
 })();
