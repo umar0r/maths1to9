@@ -762,8 +762,14 @@
                     chip.type = 'button';
                     chip.className = 'best-fit-card best-fit-card--placed';
                     chip.textContent = item.label;
-                    chip.disabled = !canEdit || marked || state.locked.includes(itemId);
-                    chip.addEventListener('click', () => takeBack(itemId));
+                    // A locked card stays put, but its surface still accepts a new
+                    // selected card for this box while the pupil retries.
+                    chip.disabled = !canEdit || marked;
+                    chip.addEventListener('click', event => {
+                        event.stopPropagation();
+                        if (state.selected) place(slotId);
+                        else takeBack(itemId);
+                    });
                     if (state.locked.includes(itemId)) chip.classList.add('is-correct');
                     if (marked) chip.classList.add(right ? 'is-correct' : 'is-incorrect');
                     drop.append(chip);
