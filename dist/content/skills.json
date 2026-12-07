@@ -221,7 +221,7 @@
     {"id":"probability-scale","title":"Use the probability scale from 0 to 1","content_references":["P3"]},
     {"id":"probability-forms","title":"Write probabilities as fractions, decimals and percentages","content_references":["P1"]},
     {"id":"theoretical-probability","title":"Calculate theoretical probability","content_references":["P3","P7"]},
-    {"id":"experimental-probability","title":"Calculate experimental probability","content_references":["P1","P3"]},
+    {"id":"experimental-probability","title":"Work out a relative frequency","content_references":["P1","P3"]},
     {"id":"relative-frequency","title":"Use relative frequency to estimate probability","content_references":["P3","P5"]},
     {"id":"expected-frequency","title":"Calculate expected frequencies","content_references":["P2"]},
     {"id":"randomness-and-fairness","title":"Reason about randomness, fairness and equally likely events","content_references":["P2"]},
