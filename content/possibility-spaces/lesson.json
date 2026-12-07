@@ -1,0 +1,210 @@
+{
+    "id": "possibility-spaces",
+    "slug": "possibility-spaces",
+    "title": "Possibility spaces",
+    "subtitle": "List every result so you can work out a probability.",
+    "navigation": {
+        "back_button": true
+    },
+    "assessment": {
+        "question_types": {
+            "try-1": "systematic-outcomes",
+            "try-3": "systematic-outcomes",
+            "pairs": "systematic-outcomes",
+            "which-pairs": "systematic-outcomes",
+            "badges": "systematic-outcomes",
+            "try-2": "possibility-spaces",
+            "try-4": "possibility-spaces",
+            "grid-cell": "possibility-spaces",
+            "grid-chance": "possibility-spaces",
+            "systematic-outcomes": "systematic-outcomes",
+            "possibility-space": "possibility-spaces"
+        }
+    },
+    "explanation": {
+        "eyebrow": "Learn",
+        "title": "Learn",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "interactive": {
+        "eyebrow": "Try it",
+        "title": "Try it",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "question_bank": {
+        "eyebrow": "Practice",
+        "title": "Practice",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "session_length": 10
+    },
+    "section_order": [
+        "explanation",
+        "interactive",
+        "question-bank",
+        "comparison"
+    ],
+    "navigation_stages": [
+        {
+            "id": "learn",
+            "label": "Learn",
+            "sections": [
+                "explanation"
+            ]
+        },
+        {
+            "id": "try-it",
+            "label": "Try it",
+            "sections": [
+                "interactive"
+            ]
+        },
+        {
+            "id": "practice",
+            "label": "Practice",
+            "sections": [
+                "question-bank"
+            ]
+        },
+        {
+            "id": "check",
+            "label": "Check",
+            "sections": [
+                "comparison"
+            ]
+        }
+    ],
+    "comparison": {
+        "eyebrow": "Check",
+        "title": "Check",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "questions": [
+            {
+                "type": "systematic-outcomes",
+                "prompt": "When you list the results of flipping three coins, why do you start with all heads, then swap in one tail at a time?",
+                "options": [
+                    "So you don't miss a result or write one twice.",
+                    "Heads is more likely than tails.",
+                    "There are more results with heads.",
+                    "It makes the probability bigger."
+                ],
+                "feedback": [
+                    "Yes. Working in order means you can check you've got them all.",
+                    "Heads and tails are just as likely. The order is only to keep track.",
+                    "There are just as many results with tails.",
+                    "The order you write them in doesn't change any probability."
+                ],
+                "answer": 0
+            },
+            {
+                "type": "pairs",
+                "prompt": "Pick two different ribbon colours from amber (A), blue (B), coral (C) and green (G). AB and BA are the same pair. How many different pairs are there?",
+                "options": [
+                    "6",
+                    "12",
+                    "4",
+                    "16"
+                ],
+                "feedback": [
+                    "Yes. AB, AC, AG, BC, BG and CG.",
+                    "That counts AB and BA as different. Halve it.",
+                    "There are 4 colours, but more pairs: AB, AC, AG, BC, BG, CG.",
+                    "That includes AA, BB, CC and GG, and counts AB and BA twice."
+                ],
+                "answer": 0
+            },
+            {
+                "type": "possibility-space",
+                "prompt": "You flip a coin and roll a dice, and draw a possibility space. What does each square show?",
+                "options": [
+                    "One result: what the coin shows and what the dice shows.",
+                    "The chance of that result.",
+                    "How many times that result happened.",
+                    "Only the number on the dice."
+                ],
+                "feedback": [
+                    "Yes. Every result gets its own square.",
+                    "A square shows a result, like H4. The chance comes from counting squares.",
+                    "A possibility space shows what could happen, not what did.",
+                    "Each square shows both: the coin and the dice."
+                ],
+                "answer": 0
+            },
+            {
+                "type": "badges",
+                "prompt": "A badge can have one of 4 shapes and one of 3 colours. How many different badges are possible?",
+                "options": [
+                    "12",
+                    "7",
+                    "4",
+                    "3"
+                ],
+                "feedback": [
+                    "Yes. 4 \u00d7 3 = 12.",
+                    "Times them, don't add. Each shape can go with every colour.",
+                    "Each of the 4 shapes can have 3 different colours.",
+                    "Each of the 3 colours can go on 4 different shapes."
+                ],
+                "answer": 0
+            },
+            {
+                "type": "grid-chance",
+                "prompt": "Two dice are rolled and added. What is the probability of a total of 10?",
+                "options": [
+                    "3/36",
+                    "1/36",
+                    "3/12",
+                    "2/36"
+                ],
+                "feedback": [
+                    "Yes. 4 + 6, 5 + 5 and 6 + 4 make 10. That's 3 squares out of 36.",
+                    "10 is in more than one square: 4 + 6, 5 + 5 and 6 + 4.",
+                    "There are 6 \u00d7 6 = 36 squares, not 6 + 6.",
+                    "4 + 6 and 6 + 4 are different squares, and 5 + 5 is a third."
+                ],
+                "answer": 0
+            }
+        ],
+        "summary": {
+            "title": "What you've learned",
+            "points": [
+                {
+                    "text": "To list every result, work in order so you don't miss one."
+                },
+                {
+                    "text": "To pick two from a list, pair the first with every other one, then move on to the next."
+                },
+                {
+                    "text": "For two things, put the results in a grid, called a possibility space."
+                },
+                {
+                    "text": "To count the results, times the number of choices for each thing."
+                },
+                {
+                    "text": "To find a probability, count the squares that fit, out of all the squares."
+                }
+            ]
+        }
+    },
+    "score_activities": [
+        {
+            "id": "step:interactive:0",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:1",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:2",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:3",
+            "kind": "guided"
+        }
+    ]
+}

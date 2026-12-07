@@ -1,0 +1,183 @@
+/* Match the fraction pictures in Calculating probability. */
+.prob-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.1; margin: 0 .15em; font-weight: 800; }
+.prob-frac-top { padding: 0 .2em; border-bottom: 2px solid currentColor; }
+.prob-frac-bottom { padding: 0 .2em; }
+
+.spaces-learn { max-width: 44rem; margin-inline: auto; }
+.spaces-learn h3 { line-height: 1.35; }
+.spaces-learn p { line-height: 1.65; }
+
+.spaces-list {
+    display: grid;
+    gap: .85rem;
+    width: fit-content;
+    max-width: 100%;
+    margin: 1.5rem auto;
+}
+
+.spaces-list__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: clamp(.65rem, 3vw, 1.5rem);
+}
+
+.spaces-list__results {
+    display: flex;
+    gap: clamp(.55rem, 2.5vw, 1rem);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: .95rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.spaces-list__note {
+    color: var(--text-muted);
+    font-size: .8rem;
+    white-space: nowrap;
+}
+
+/* Seven equal columns, including the row headings, fit inside the phone card. */
+.spaces-grid {
+    --grid-columns: 7;
+    position: relative;
+    box-sizing: border-box;
+    width: min(100%, 24rem);
+    margin: 1.5rem auto;
+}
+
+.spaces-grid__table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: .8rem;
+    line-height: 1;
+    text-align: center;
+}
+
+.spaces-grid__table :is(th, td) {
+    width: calc(100% / var(--grid-columns));
+    padding: 0;
+    border: 1px solid #64748b;
+}
+
+.spaces-grid__table th {
+    background: #f1f5f9;
+    font-weight: 800;
+}
+
+.spaces-grid__value {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    white-space: nowrap;
+}
+
+.spaces-grid__value.is-ringed::after {
+    content: '';
+    position: absolute;
+    inset: 10%;
+    border: 1.5px solid #334155;
+    border-radius: 50%;
+}
+
+.spaces-grid--row-mark { padding-left: 3.5rem; }
+.spaces-grid--column-mark { padding-top: 2.25rem; }
+
+.spaces-grid__row-mark,
+.spaces-grid__column-mark {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .75rem;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.spaces-grid__row-mark {
+    left: 0;
+    width: 3rem;
+    top: calc(2.25rem + (100% - 2.25rem) / 3);
+    bottom: 0;
+    border-right: 1px solid #64748b;
+}
+
+.spaces-grid__column-mark {
+    top: 0;
+    height: 1.75rem;
+    left: calc(3.5rem + (100% - 3.5rem) / var(--grid-columns));
+    right: 0;
+    border-bottom: 1px solid #64748b;
+}
+
+.spaces-grid__row-mark::before,
+.spaces-grid__row-mark::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    width: .3rem;
+    border-top: 1px solid #64748b;
+}
+
+.spaces-grid__row-mark::before { top: 0; }
+.spaces-grid__row-mark::after { bottom: 0; }
+
+.spaces-grid__column-mark::before,
+.spaces-grid__column-mark::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    height: .3rem;
+    border-left: 1px solid #64748b;
+}
+
+.spaces-grid__column-mark::before { left: 0; }
+.spaces-grid__column-mark::after { right: 0; }
+
+/* The dice uses the same faces as Calculating probability. */
+.prob-dice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; justify-items: center; }
+.prob-die { display: block; width: 100%; max-width: 62px; }
+.prob-die svg { display: block; width: 100%; height: auto; }
+.prob-die__box { fill: #ffffff; stroke: var(--border-dark); stroke-width: 2; }
+.prob-die__dot { fill: #1c2b4a; }
+.prob-die.is-picked .prob-die__box { fill: var(--primary-light); stroke: var(--primary); stroke-width: 3; }
+
+.spaces-objects {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-block: 1.5rem;
+}
+
+.spaces-objects .prob-dice { display: block; width: 62px; }
+.spaces-coin {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    aspect-ratio: 1;
+    border: 2px solid #64748b;
+    border-radius: 50%;
+    background: #f8fafc;
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
+@media (min-width: 520px) {
+    .prob-dice { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+.spaces-letters { display: flex; gap: .4rem; margin-block: 1rem; }
+.spaces-letters .answer-choice { flex: 1; min-width: 0; padding: .6rem .2rem; text-align: center; }
+.spaces-number-entry { display: flex; gap: .4rem; align-items: center; justify-content: center; margin-block: 1.5rem; }
+.spaces-grid__table--slots td { text-align: center; }
+.spaces-grid__table--slots .digit-card-slot { margin: .25rem auto; }
+.spaces-grid__tap { border: 0; padding: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.spaces-grid__tap:disabled { opacity: 1; cursor: default; }
+.spaces-grid__tap.is-right::after { border-color: var(--success); }
+.spaces-grid__tap.is-flashing { background: var(--error-background); color: var(--error); }
+.prob-wheel { width: 120px; max-width: 100%; }
+.prob-wheel svg { display: block; width: 100%; height: auto; }

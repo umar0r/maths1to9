@@ -389,5 +389,11 @@
     "interactive",
     "question-bank",
     "comparison"
+  ],
+  "possibility-spaces": [
+    "explanation",
+    "interactive",
+    "question-bank",
+    "comparison"
   ]
 }
