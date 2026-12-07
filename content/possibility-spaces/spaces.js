@@ -404,8 +404,166 @@
             answerText: value => (value?.rings || []).map(([r, c]) => `${r + 1} + ${c + 1}`).join(', ')
         };
     }
+    const practiceTypes = ['pairs', 'which-pairs', 'badges', 'grid-cell', 'grid-chance'];
+
+    function pickPractice(random, shared) {
+        let ordered;
+        do {
+            let chance = 0;
+            ordered = shared.shuffle([...practiceTypes, ...practiceTypes], random).map(type => ({
+                type, choice: type === 'which-pairs' || type === 'grid-chance' && chance++ === 1
+            }));
+        } while (ordered.some((item, i) => i > 1 && (
+            item.type === ordered[i - 1].type && item.type === ordered[i - 2].type ||
+            item.choice && ordered[i - 1].choice && ordered[i - 2].choice)));
+        return ordered.map(item => ({ ...item, seed: shared.randomInt(0, 4294967295, random) }));
+    }
+
+    function gcd(a, b) {
+        return b ? gcd(b, a % b) : a;
+    }
+
+    function sameFraction(a, b) {
+        const parse = text => String(text).split('/').map(Number);
+        const [at, ab = 1] = parse(a), [bt, bb = 1] = parse(b);
+        return ab > 0 && bb > 0 && at * bb === bt * ab;
+    }
+
+    function words(values) {
+        return values.length < 2 ? values.join('') : `${values.slice(0, -1).join(', ')} and ${values.at(-1)}`;
+    }
+
+    function chanceFits(value, condition) {
+        if (condition.kind === 'even') return value % 2 === 0;
+        return condition.kind === 'exactly' ? value === condition.number : value > condition.number;
+    }
+
+    function practiceData(item, random, shared) {
+        const int = (min, max) => shared.randomInt(min, max, random);
+        const data = { type: item.type, choice: item.choice };
+        if (item.type === 'pairs' || item.type === 'which-pairs') {
+            data.n = int(item.type === 'pairs' ? 3 : 4, item.type === 'pairs' ? 6 : 5);
+            data.letters = 'ABCDEF'.slice(0, data.n).split('');
+            data.pairs = pairsFor(data.letters);
+            data.answer = data.pairs.length;
+            if (item.type === 'which-pairs') {
+                data.missing = data.pairs[int(0, data.pairs.length - 1)];
+                data.reversed = data.pairs[int(0, data.pairs.length - 1)].split('').reverse().join('');
+                data.doubles = data.letters.map(letter => letter + letter);
+                data.options = shared.shuffle([
+                    { label: data.pairs.join(' '), correct: true, feedback: 'Yes. Every pair is there once.' },
+                    { label: data.pairs.filter(pair => pair !== data.missing).join(' '), correct: false,
+                        feedback: `${data.missing} is missing.` },
+                    { label: [...data.pairs, data.reversed].join(' '), correct: false,
+                        feedback: `${data.reversed} is the same pair as ${data.reversed.split('').reverse().join('')}. It's in twice.` },
+                    { label: [...data.pairs, ...data.doubles].join(' '), correct: false,
+                        feedback: `The two letters must be different. ${words(data.doubles)} aren't allowed.` }
+                ], random);
+            }
+        } else if (item.type === 'badges') {
+            data.a = int(2, 6);
+            do { data.b = int(2, 6); } while (data.a === data.b);
+            data.answer = data.a * data.b;
+        } else if (item.type === 'grid-cell') {
+            data.corner = int(0, 1) ? '+' : '×';
+            data.rowLabels = shared.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], random).slice(0, 3);
+            data.colLabels = shared.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], random).slice(0, 3);
+            // Avoid a + and a × giving the same answer (2 + 2 = 2 × 2).
+            do { data.r = int(0, 2); data.c = int(0, 2); }
+            while (data.rowLabels[data.r] + data.colLabels[data.c] === data.rowLabels[data.r] * data.colLabels[data.c]);
+            const row = data.rowLabels[data.r], col = data.colLabels[data.c];
+            data.answer = data.corner === '+' ? row + col : row * col;
+            data.cells = data.rowLabels.map(r => data.colLabels.map(c => data.corner === '+' ? r + c : r * c));
+        } else {
+            let fractions;
+            do {
+                data.corner = int(0, 1) ? '+' : '×';
+                data.rowLabels = Array.from({ length: int(3, 6) }, (_, i) => i + 1);
+                data.colLabels = Array.from({ length: int(3, 6) }, (_, i) => i + 1);
+                data.cells = data.rowLabels.map(r => data.colLabels.map(c => data.corner === '+' ? r + c : r * c));
+                const kind = ['exactly', 'more', 'even'][int(0, 2)];
+                data.condition = { kind, number: int(2, data.corner === '+' ? 11 : 35) };
+                data.count = data.cells.flat().filter(n => chanceFits(n, data.condition)).length;
+                data.total = data.cells.flat().length;
+                data.answer = `${data.count}/${data.total}`;
+                fractions = [data.answer, `${data.count}/${data.rowLabels.length + data.colLabels.length}`,
+                    `${data.total - data.count}/${data.total}`, `1/${data.total}`];
+            } while (data.count < (item.choice ? 2 : 1) || data.count === data.total ||
+                fractions.some((a, i) => fractions.slice(0, i).some(b => sameFraction(a, b))));
+            data.conditionText = data.condition.kind === 'even' ? 'an even number'
+                : `${data.condition.kind === 'exactly' ? 'exactly' : 'more than'} ${data.condition.number}`;
+            if (item.choice) data.options = shared.shuffle(fractions.map((label, i) => ({
+                label, correct: i === 0, feedback: markPractice(data, label).feedback
+            })), random);
+        }
+        return data;
+    }
+
+    function markPractice(data, value) {
+        const { type, answer } = data;
+        const correct = type === 'grid-chance' ? sameFraction(value, answer) : Number(value) === answer;
+        const result = feedback => ({ correct, feedback });
+        if (type === 'pairs') {
+            const counts = Array.from({ length: data.n - 1 }, (_, i) => data.n - i - 1);
+            return result(correct ? `Yes. ${counts.join(' + ')} = ${answer} pairs.`
+                : Number(value) === data.n * (data.n - 1) ? 'That counts AB and BA as different pairs. Halve it.'
+                    : Number(value) === data.n ? `There are ${data.n} letters, but more pairs. Start with every pair that has A.`
+                        : 'Pair A with every other letter, then B with the ones after it, and so on. Count them all.');
+        }
+        if (type === 'badges') return result(correct ? `Yes. ${data.a} × ${data.b} = ${answer}.`
+            : Number(value) === data.a + data.b ? "Times them, don't add. Each shape can go with every colour."
+                : Number(value) === data.a || Number(value) === data.b
+                    ? `Each of the ${data.a} shapes can have ${data.b} different colours.`
+                    : 'Times the number of shapes by the number of colours.');
+        if (type === 'grid-cell') {
+            const r = data.rowLabels[data.r], c = data.colLabels[data.c];
+            return result(correct ? `Yes. ${r} ${data.corner} ${c} = ${answer}.`
+                : data.corner === '×' && Number(value) === r + c ? `This grid times the numbers. Work out ${r} × ${c}.`
+                    : data.corner === '+' && Number(value) === r * c ? `This grid adds the numbers. Work out ${r} + ${c}.`
+                        : 'Use the number at the start of the row and the one at the top of the column.');
+        }
+        const rows = data.rowLabels.length, columns = data.colLabels.length;
+        let feedback = correct ? `Yes. ${data.count} squares fit, out of ${data.total}.`
+            : sameFraction(value, `${data.count}/${rows + columns}`) ? `There are ${rows} × ${columns} = ${data.total} squares, not ${rows + columns}.`
+                : sameFraction(value, `${data.total - data.count}/${data.total}`) ? "That's the squares that don't fit. Count the ones that do."
+                    : data.count > 1 && sameFraction(value, `1/${data.total}`) ? `Count every square that fits: there are ${data.count}.`
+                        : `Count the squares that fit. Put that over all ${data.total} squares.`;
+        if (correct) {
+            const [top, bottom = 1] = String(value).split('/').map(Number);
+            const common = gcd(top, bottom);
+            if (common > 1) feedback += ` In its simplest form that's ${top / common}/${bottom / common}.`;
+        }
+        return result(feedback);
+    }
+
+    function practiceQuestion(data) {
+        const config = { questionType: data.type };
+        if (data.type === 'pairs') config.prompt = `How many different pairs can you pick from ${data.n} letters (${words(data.letters)})? AB and BA count as the same pair.`;
+        else if (data.type === 'which-pairs') config.prompt = `Pick two different letters from ${words(data.letters)}. Which list has every pair once?`;
+        else if (data.type === 'badges') config.prompt = `A badge can have one of ${data.a} shapes and one of ${data.b} colours. How many different badges are possible?`;
+        else {
+            config.prompt = data.type === 'grid-cell' ? 'What number goes where the ? is?'
+                : `What is the probability that the ${data.corner === '+' ? 'total' : 'answer'} is ${data.conditionText}?`;
+            config.figure = host => drawGrid(host, { ...data, cells: data.type === 'grid-cell'
+                ? data.cells.map((row, r) => row.map((_, c) => r === data.r && c === data.c ? '?' : null))
+                : data.cells });
+        }
+        if (data.choice) return { ...config, input: 'choice', options: data.options };
+        const mistakes = data.type === 'pairs' ? [data.n * (data.n - 1), data.n]
+            : data.type === 'badges' ? [data.a + data.b, data.a, data.b]
+                : data.type === 'grid-cell' ? [data.corner === '+'
+                    ? data.rowLabels[data.r] * data.colLabels[data.c] : data.rowLabels[data.r] + data.colLabels[data.c]]
+                    : [`${data.count}/${data.rowLabels.length + data.colLabels.length}`,
+                        `${data.total - data.count}/${data.total}`, ...(data.count > 1 ? [`1/${data.total}`] : [])];
+        return { ...config, input: 'number', fractions: data.type === 'grid-chance', answer: String(data.answer),
+            feedback: markPractice(data, data.answer).feedback,
+            rules: [...new Set(mistakes)].filter(value => !sameFraction(value, data.answer)).map(value => ({
+                value: String(value), feedback: markPractice(data, value).feedback
+            })), fallback: markPractice(data, '-1').feedback };
+    }
+
     const helpers = { fractionHtml, drawDice, drawCoin, drawList, drawGrid, drawSpinWheel,
-        fractionBoxes, boxNumber, pairsFor, addPair, markTotals, markResults, markSevens, guidedWidget };
+        fractionBoxes, boxNumber, pairsFor, addPair, markTotals, markResults, markSevens, guidedWidget, pickPractice, practiceData, practiceQuestion, markPractice, chanceFits, sameFraction };
     if (typeof window !== 'undefined') window.PossibilitySpaces = helpers;
     if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
 })();
