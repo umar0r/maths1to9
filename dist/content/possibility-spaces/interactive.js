@@ -144,8 +144,8 @@
         ];
         api.gateSection('interactive');
         const section = await api.useSectionState('interactive', {
-            version: 2,
-            initial: () => ({ screen: 0, index: 0, furthestScreen: 0, finished: false, cards: {} }),
+            version: 3,
+            initial: () => ({ screen: 0, index: 0, furthestScreen: 0, finished: false, cards: {}, replaying: {} }),
             upgrade: () => null
         });
         const state = section.state;
@@ -238,8 +238,9 @@
                 api.setSectionReset('interactive', card.found.length || card.selected ? () => {
                     section.update(saved => {
                         saved.cards['try-1'] = { found: [], selected: null };
+                        saved.replaying['try-1'] = true;
                     });
-                    paint();
+                    render();
                 } : null);
             }
             paint();
@@ -297,9 +298,11 @@
                     }
                 });
                 api.setSectionReset('interactive', saved.value ? () => {
-                    section.update(state => { delete state.cards[id]; });
-                    view.update({ value: null, editable: true, phase: 'answer' });
-                    paint();
+                    section.update(state => {
+                        delete state.cards[id];
+                        state.replaying[id] = true;
+                    });
+                    render();
                 } : null);
             }
             view.update({ value: card().value, editable: !readOnly && card().phase === 'answer', phase: card().phase });
@@ -322,7 +325,8 @@
             dispose = () => {};
             root.replaceChildren();
             const screen = state.screen;
-            const readOnly = screen < state.index;
+            const id = `try-${screen + 1}`;
+            const readOnly = screen < state.index && (!state.replaying[id] || state.cards[id]?.correct);
             api.setSectionBack('interactive', screen > 0 ? { onClick: () => showScreen(screen - 1) } : null);
             if (screen === 0) drawPairs(readOnly);
             else if (screen === 3) drawSevens(readOnly);
