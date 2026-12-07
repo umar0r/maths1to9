@@ -316,3 +316,18 @@ test('relative frequency: tapping a card inside a box places the selected card w
         else global.document = oldDocument;
     }
 });
+
+
+test('relative frequency: solver reads every displayed sort card, including one head', () => {
+    const { sortBin } = require('./ui/solvers/relative-frequency.cjs');
+    for (const [label, bin] of [
+        ['A fair dice lands on 6', 'Work it out'],
+        ['A fair coin lands heads', 'Work it out'],
+        ['A drawing pin lands point up', 'Try it and count'],
+        ['A paper cup lands upside down', 'Try it and count'],
+        ['4 heads in 5 flips', "Can't tell yet"],
+        ['1 head in 3 flips', "Can't tell yet"],
+        ['52 heads in 100 flips', 'Looks fair'],
+        ['400 heads in 500 flips', 'Probably biased']
+    ]) assert.equal(sortBin(label), bin);
+});

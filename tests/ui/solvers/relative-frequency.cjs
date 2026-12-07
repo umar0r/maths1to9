@@ -4,6 +4,13 @@ const number = text => {
     const [a, b = 1] = String(text).split('/').map(Number);
     return a / b;
 };
+function sortBin(text) {
+    if (/heads? in/.test(text)) {
+        const [heads, flips] = text.match(/\d+/g).map(Number);
+        return flips < 20 ? "Can't tell yet" : Math.abs(heads / flips - 0.5) < 0.1 ? 'Looks fair' : 'Probably biased';
+    }
+    return text.includes('fair') ? 'Work it out' : 'Try it and count';
+}
 async function fillSlot(page, name, digit) {
     const slot = page.getByRole('button', { name, exact: true });
     if (!await slot.isEnabled() || (await slot.innerText()).trim() === digit) return false;
@@ -23,11 +30,7 @@ module.exports = async function solve(page) {
         for (const text of await cards.allTextContents()) {
             const card = sort.locator('.best-fit-sort__tray').getByRole('button', { name: text, exact: true });
             if (!await card.isEnabled()) continue;
-            let bin;
-            if (text.includes('heads in')) {
-                const [heads, flips] = text.match(/\d+/g).map(Number);
-                bin = flips < 20 ? "Can't tell yet" : Math.abs(heads / flips - 0.5) < 0.1 ? 'Looks fair' : 'Probably biased';
-            } else bin = text.includes('fair') ? 'Work it out' : 'Try it and count';
+            const bin = sortBin(text);
             if (await card.getAttribute('aria-pressed') !== 'true') await card.click();
             await sort.getByRole('button', { name: bin, exact: true }).click();
             changed = true;
@@ -105,3 +108,5 @@ module.exports = async function solve(page) {
     await input.fill(answer);
     return true;
 };
+
+module.exports.sortBin = sortBin;
