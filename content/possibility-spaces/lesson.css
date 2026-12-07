@@ -169,3 +169,15 @@
 @media (min-width: 520px) {
     .prob-dice { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
+
+.spaces-letters { display: flex; gap: .4rem; margin-block: 1rem; }
+.spaces-letters .answer-choice { flex: 1; min-width: 0; padding: .6rem .2rem; text-align: center; }
+.spaces-number-entry { display: flex; gap: .4rem; align-items: center; justify-content: center; margin-block: 1.5rem; }
+.spaces-grid__table--slots td { text-align: center; }
+.spaces-grid__table--slots .digit-card-slot { margin: .25rem auto; }
+.spaces-grid__tap { border: 0; padding: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.spaces-grid__tap:disabled { opacity: 1; cursor: default; }
+.spaces-grid__tap.is-right::after { border-color: var(--success); }
+.spaces-grid__tap.is-flashing { background: var(--error-background); color: var(--error); }
+.prob-wheel { width: 120px; max-width: 100%; }
+.prob-wheel svg { display: block; width: 100%; height: auto; }
