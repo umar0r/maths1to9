@@ -30,15 +30,16 @@ module.exports = async function solve(page) {
         if (!await letters.first().isEnabled()) return false;
         const found = await page.locator('.spaces-list:visible .spaces-list__results span').allTextContents();
         const labels = await letters.allTextContents();
+        let changed = false;
         for (let a = 0; a < labels.length; a++) for (let b = a + 1; b < labels.length; b++) {
             if (found.includes(labels[a] + labels[b])) continue;
             const selected = await letters.evaluateAll(buttons => buttons.findIndex(button => button.getAttribute('aria-pressed') === 'true'));
             if (selected >= 0) await letters.nth(selected).click();
             await letters.nth(a).click();
             await letters.nth(b).click();
-            return true;
+            changed = true;
         }
-        return false;
+        return changed;
     }
     const slots = page.locator('.spaces-grid__table--slots:visible .digit-card-slot');
     if (await slots.count()) {

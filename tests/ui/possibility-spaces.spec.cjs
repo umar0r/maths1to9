@@ -52,7 +52,9 @@ for (const width of [1280, 375]) {
         await expect(page.locator('.spaces-list:visible')).not.toContainText('AB');
         await page.reload({ waitUntil: 'networkidle' });
         await expect(page.locator('.spaces-letters:visible button').first()).toBeEnabled();
-        for (let pair = 0; pair < 10; pair++) expect(await solve(page)).toBe(true);
+        expect(await solve(page)).toBe(true);
+        await expect(page.locator('.spaces-list:visible .spaces-list__results span')).toHaveText(
+            ['AB', 'AC', 'AD', 'AE', 'BC', 'BD', 'BE', 'CD', 'CE', 'DE']);
         await expect(main(page)).toBeEnabled();
         await expect(page.locator('.spaces-letters:visible button').first()).toBeDisabled();
         expect(await score(page)).toBe(points);
