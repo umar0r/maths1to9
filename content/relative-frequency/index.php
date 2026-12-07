@@ -67,7 +67,7 @@ $pageTitle = 'Relative frequency';
     <script src="../../assets/js/progress.js?v=3"></script>
 
     <script src="../../assets/js/digit-cards.js?v=2"></script>
-    <script src="./frequency.js?v=2"></script>
+    <script src="./frequency.js?v=3"></script>
 
     <!-- Data and behaviour specific to this lesson -->
     <script src="./questions.js?v=2"></script>

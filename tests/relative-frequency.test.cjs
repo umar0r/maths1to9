@@ -222,3 +222,97 @@ test('relative frequency: five Check points, four distinct choices and five summ
         assert.equal(lesson[key].hide_eyebrow, true);
     }
 });
+
+// Only the DOM operations used by sortCards, with real event bubbling order.
+class SortNode {
+    constructor(tag) {
+        this.tagName = tag;
+        this.children = [];
+        this.parentNode = null;
+        this.className = '';
+        this.attributes = {};
+        this.handlers = {};
+        this.classList = {
+            toggle: (name, enabled) => {
+                const names = new Set(this.className.split(' ').filter(Boolean));
+                if (enabled) names.add(name);
+                else names.delete(name);
+                this.className = [...names].join(' ');
+            },
+            add: name => this.classList.toggle(name, true)
+        };
+    }
+    append(...nodes) {
+        for (const node of nodes) {
+            node.parentNode = this;
+            this.children.push(node);
+        }
+    }
+    replaceChildren(...nodes) {
+        this.children.forEach(node => { node.parentNode = null; });
+        this.children = [];
+        this.append(...nodes);
+    }
+    setAttribute(name, value) { this.attributes[name] = value; }
+    addEventListener(name, handler) { (this.handlers[name] ??= []).push(handler); }
+    click() {
+        if (this.disabled) return;
+        const path = [];
+        for (let node = this; node; node = node.parentNode) path.push(node);
+        let stopped = false;
+        const event = { stopPropagation() { stopped = true; } };
+        for (const node of path) {
+            for (const handler of node.handlers.click || []) handler(event);
+            if (stopped) break;
+        }
+    }
+}
+const descendants = root => [root, ...root.children.flatMap(descendants)];
+
+test('relative frequency: tapping a card inside a box places the selected card without taking the old one back', () => {
+    const oldDocument = global.document;
+    global.document = { createElement: tag => new SortNode(tag) };
+    try {
+        for (const index of [0, 4]) {
+            const config = H.sorts[index];
+            const host = new SortNode('div');
+            const [first, second] = config.items;
+            let saved;
+            const view = H.sortCards(host, {
+                ...config, mode: 'check',
+                accepts: (bin, id) => config.items.find(item => item.id === id).bin === bin,
+                onChange(value) { saved = JSON.parse(JSON.stringify(value)); }
+            });
+            const nodes = () => descendants(host);
+            const trayCard = item => nodes().find(node => node.textContent === item.label && node.parentNode?.className === 'best-fit-sort__tray');
+            const placedCard = item => nodes().find(node => node.textContent === item.label && node.className.includes('best-fit-card--placed'));
+            const drop = nodes().find(node => node.className.includes('best-fit-sort__drop'));
+            trayCard(first).click();
+            drop.click();
+            assert.deepEqual(view.state.placed[first.bin], [first.id]);
+            trayCard(second).click();
+            assert.equal(saved.selected, second.id);
+            placedCard(first).click();
+            assert.deepEqual(view.state.placed[first.bin], [first.id, second.id]);
+            assert.equal(view.state.selected, null);
+            assert.deepEqual(saved.placed[first.bin], [first.id, second.id]);
+            // With no card selected, the same tap deliberately returns that card.
+            placedCard(first).click();
+            assert.deepEqual(view.state.placed[first.bin], [second.id]);
+            assert.equal(trayCard(first).hidden, false);
+            // Right cards remain locked after a wrong sort. Their surface must
+            // still let a selected card reach the box during the retry.
+            const placed = Object.fromEntries(config.slots.map(slot => [slot.id, []]));
+            placed[first.bin] = [first.id];
+            view.update({ value: { placed, locked: [first.id], selected: null, hint: '' }, editable: true, marked: false });
+            placedCard(first).click();
+            assert.deepEqual(view.state.placed[first.bin], [first.id]);
+            trayCard(second).click();
+            placedCard(first).click();
+            assert.deepEqual(view.state.placed[first.bin], [first.id, second.id]);
+        }
+    } finally {
+        if (oldDocument === undefined) delete global.document;
+        else global.document = oldDocument;
+    }
+});
