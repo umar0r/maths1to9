@@ -81,6 +81,24 @@ test('lines of best fit: occupied boxes accept a selected card and keep locked c
             placed('a').click();
             assert.deepEqual(view.state.placed.inside, ['a', 'b']);
             assert.deepEqual(view.state.locked, ['a']);
+            // A full box with even one locked card refuses the new card.
+            tray('c').click();
+            placed('a').click();
+            assert.deepEqual(view.state.placed.inside, ['a', 'b']);
+            assert.equal(view.state.selected, 'c');
+            assert.equal(tray('c').hidden, false);
+            // Reject before removing a selected card from another box, too.
+            view.update({ value: { placed: { inside: ['a', 'b'], outside: ['c'] }, locked: ['a'], selected: 'c', hint: '' }, editable: true, marked: false });
+            placed('a').click();
+            assert.deepEqual(view.state.placed, { inside: ['a', 'b'], outside: ['c'] });
+            assert.equal(view.state.selected, 'c');
+            // A full unlocked box still sends its old cards back to the tray.
+            view.update({ value: { placed: { inside: ['a', 'b'], outside: [] }, locked: [], selected: 'c', hint: '' }, editable: true, marked: false });
+            placed('a').click();
+            assert.deepEqual(view.state.placed.inside, ['c']);
+            assert.equal(view.state.selected, null);
+            assert.equal(tray('a').hidden, false);
+            assert.equal(tray('b').hidden, false);
             // Finished and read-only cards cannot change their saved placement.
             view.update({ value: { placed: { inside: ['a'], outside: [] }, locked: ['a'], selected: 'b', hint: '' }, editable: false, marked: true });
             placed('a').click();

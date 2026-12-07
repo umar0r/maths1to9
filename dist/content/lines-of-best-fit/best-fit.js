@@ -705,6 +705,8 @@
             const from = placedIn(itemId);
             if (from === slotId) return;
             const slot = slots.find(entry => entry.id === slotId);
+            if (state.placed[slotId].length >= slotCapacity(slot, items, slots) &&
+                state.placed[slotId].some(id => locked(id))) return;
             if (from) state.placed[from] = state.placed[from].filter(other => other !== itemId);
             // A full box sends its cards back to the row, so a spare card has
             // somewhere to wait.
