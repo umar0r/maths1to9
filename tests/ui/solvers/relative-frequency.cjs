@@ -20,9 +20,9 @@ module.exports = async function solve(page) {
     if (await sort.count()) {
         const cards = sort.locator('.best-fit-sort__tray .best-fit-card:visible');
         let changed = false;
-        for (const card of await cards.all()) {
+        for (const text of await cards.allTextContents()) {
+            const card = sort.locator('.best-fit-sort__tray').getByRole('button', { name: text, exact: true });
             if (!await card.isEnabled()) continue;
-            const text = await card.innerText();
             let bin;
             if (text.includes('heads in')) {
                 const [heads, flips] = text.match(/\d+/g).map(Number);

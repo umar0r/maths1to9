@@ -119,6 +119,11 @@ test('relative frequency: 200 full 32-bit seeds give the specified order, ranges
             }
             if (expected !== undefined) assert.equal(number(data.answer), expected);
             assert.ok(data.rules.every(rule => !H.markPractice(data, rule.value).correct));
+            const named = [data.answer, ...data.rules.map(rule => rule.value)];
+            named.forEach((value, i) => named.slice(0, i).forEach(other => {
+                assert.notEqual(value, other);
+                if (Number.isFinite(number(value)) && Number.isFinite(number(other))) assert.notEqual(number(value), number(other));
+            }));
             if (item.choice) {
                 assert.equal(q.options.length, 4);
                 assert.equal(new Set(q.options.map(option => option.label)).size, 4);

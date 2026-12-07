@@ -254,11 +254,11 @@
         const view = window.Maths1to9DigitCards.create(wrap, {
             slots,
             groups: {
-                // Write the top number, then the bottom one starts in its right box.
+                // Fill the two-digit top number, then the two-digit bottom number.
                 top: { advance: 'right', wrap: false, next: 'bottom' },
-                bottom: { advance: 'left', wrap: false }
+                bottom: { advance: 'right', wrap: false }
             },
-            active: 'top:right',
+            active: 'top:left',
             value,
             editable,
             onChange
@@ -571,7 +571,8 @@
         const correct = rows.every(Boolean);
         return { correct, feedback: correct
             ? 'Yes. 0.4, 0.3, 0.255. The more spins, the closer it gets to 0.25.'
-            : 'Divide the reds by the spins in that row.', value: { ...value, marks } };
+            : 'Divide the reds by the spins in that row.',
+            value: { ...value, marks, lockedRows: rows.flatMap((right, row) => right ? [row] : []) } };
     }
 
     function markBar(value) {
@@ -662,7 +663,8 @@
                         button.type = 'button';
                         button.setAttribute('aria-label', `${row.spins} spins, decimal digit ${c + 1}`);
                         cell.append(button);
-                        slots.push({ id: `${r}:${c}`, group: String(r), element: button });
+                        slots.push({ id: `${r}:${c}`, group: String(r), element: button,
+                            allowed: current => !current?.lockedRows?.includes(r) });
                     });
                     tr.append(cell);
                     table.append(tr);
@@ -850,6 +852,10 @@
             rule("It's fair, because a coin has two sides.", "A coin can be biased. You'd need lots more flips to tell.");
             rule("It's biased, because a fair coin gives exactly half heads.", "A fair coin doesn't give exactly half every time.");
         }
+        // Each named misconception needs an unambiguous answer and feedback.
+        const candidates = [data.answer, ...data.rules.map(rule => rule.value)];
+        if (candidates.some((value, i) => candidates.slice(0, i).some(other =>
+            value === other || sameFraction(value, other)))) return practiceData(item, random, shared);
         if (data.choice) data.options = shared.shuffle([
             { label: data.answer, correct: true, feedback: data.feedback },
             ...data.rules.map(({ value, feedback }) => ({ label: value, correct: false, feedback }))
