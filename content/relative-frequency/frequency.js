@@ -722,9 +722,157 @@
         };
     }
 
+    const practiceOrder = ['rf-decimal', 'rf-table', 'rf-other', 'rf-fraction', 'bias', 'few-tries', 'rf-other', 'combine', 'bias', 'rf-decimal'];
+    function pickPractice(random, shared) {
+        const farFirst = random() < 0.5;
+        return practiceOrder.map((type, index) => ({
+            type, choice: ![0, 3, 6, 9].includes(index),
+            far: type === 'bias' ? (index === 4 ? farFirst : !farFirst) : null,
+            seed: shared.randomInt(0, 4294967295, random)
+        }));
+    }
+    function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
+    function rational(text) {
+        const pieces = String(text).trim().split('/');
+        if (pieces.length > 2) return null;
+        const pair = pieces.map(piece => {
+            if (!/^-?\d+(\.\d+)?$/.test(piece)) return null;
+            const places = (piece.split('.')[1] || '').length;
+            return [Number(piece.replace('.', '')), 10 ** places];
+        });
+        if (pair.some(value => !value)) return null;
+        const [a, b] = pair[0];
+        const [c, d] = pair[1] || [1, 1];
+        return c === 0 ? null : [a * d, b * c];
+    }
+    function sameFraction(a, b) {
+        const left = rational(a), right = rational(b);
+        return Boolean(left && right && left[0] * right[1] === right[0] * left[1]);
+    }
+    const decimal = value => String(Number(value.toFixed(8)));
+    function simplest(feedback, top, bottom) {
+        const common = gcd(top, bottom);
+        return feedback + (common > 1 ? ` In its simplest form that's ${top / common}/${bottom / common}.` : '');
+    }
+
+    function practiceData(item, random, shared) {
+        const int = (min, max) => shared.randomInt(min, max, random);
+        const pick = values => values[int(0, values.length - 1)];
+        const data = { type: item.type, choice: item.choice, far: item.far, rules: [] };
+        const rule = (value, feedback) => data.rules.push({ value: String(value), feedback });
+        if (['rf-decimal', 'rf-fraction', 'rf-other'].includes(item.type)) {
+            data.n = item.type === 'rf-fraction' ? int(10, 60)
+                : pick(item.type === 'rf-other' ? [20, 40, 50, 80, 100, 200] : [20, 25, 40, 50, 80, 100, 200, 250]);
+            do { data.k = int(1, data.n - 1); } while (data.k * 2 === data.n);
+            const { n, k } = data;
+            if (item.type === 'rf-decimal') {
+                data.prompt = pick([
+                    `A spin wheel landed on blue ${k} times in ${n} spins.`,
+                    `A drawing pin landed point up ${k} times in ${n} drops.`,
+                    `A paper cup landed upside down ${k} times in ${n} throws.`
+                ]) + ' What is the relative frequency? Write it as a decimal.';
+                data.answer = decimal(k / n);
+                data.feedback = `Yes. ${k} ÷ ${n} = ${data.answer}.`;
+                rule(decimal((n - k) / n), "That's the relative frequency of it not happening.");
+                if (n !== 100) rule(decimal(k / 100), `Divide by ${n}, the number of tries, not 100.`);
+                for (const factor of [10, 100]) rule(decimal(k / n * factor), `${k} out of ${n} is less than 1. Check the decimal point.`);
+                data.fallback = 'Divide how many times it happened by how many tries.';
+            } else if (item.type === 'rf-fraction') {
+                data.prompt = `A drawing pin landed point up ${k} times in ${n} drops. Write the relative frequency as a fraction.`;
+                data.answer = `${k}/${n}`;
+                data.feedback = simplest(`Yes. ${k} out of ${n} drops is ${k}/${n}.`, k, n);
+                rule(`${n}/${k}`, 'The number of drops goes underneath.');
+                rule(`${n - k}/${n}`, "That's the drops that didn't land point up.");
+                rule(`${k}/${n - k}`, `Put it over all ${n} drops, not just the ones that didn't land point up.`);
+                data.fallback = 'Put the times it landed point up over all the drops.';
+            } else {
+                data.prompt = `A coin landed heads ${k} times in ${n} flips. Estimate the probability of tails. Write it as a decimal.`;
+                data.answer = decimal((n - k) / n);
+                data.feedback = `Yes. ${n - k} tails out of ${n}, so ${n - k} ÷ ${n} = ${data.answer}.`;
+                rule(decimal(k / n), "That's heads.");
+                rule('0.5', "That's what a fair coin would give. Use the results.");
+                rule(n - k, `That's how many tails. Divide by ${n}.`);
+                data.fallback = `Take the heads away from the flips, then divide by ${n}.`;
+            }
+        } else if (item.type === 'rf-table') {
+            data.n = pick([40, 50, 100]);
+            do {
+                data.a = int(3, data.n - 9);
+                data.b = int(3, data.n - data.a - 6);
+                data.c = int(3, data.n - data.a - data.b - 3);
+                data.d = data.n - data.a - data.b - data.c;
+            } while (data.c === data.d || data.c + data.d === data.a + data.b);
+            const { a, b, c, d, n } = data;
+            data.prompt = `Scores of 0, 1, 2 and 3 came up ${a}, ${b}, ${c} and ${d} times in ${n} games. Estimate the probability of scoring 2 or more.`;
+            data.answer = `${c + d}/${n}`;
+            data.feedback = simplest(`Yes. 2 and 3 came up ${c} + ${d} = ${c + d} times, out of ${n}.`, c + d, n);
+            rule(`${a + b}/${n}`, "That's less than 2.");
+            rule(`${c}/${n}`, "That's only a score of 2. Add the 3s.");
+            rule(`${d}/${n}`, "That's only a score of 3. Add the 2s.");
+        } else if (item.type === 'combine') {
+            data.m = pick([20, 25, 40]);
+            const m = data.m;
+            do {
+                data.a = int(1, m - 1);
+                data.b = int(1, 99 - m);
+            } while (data.a * 1000 % m !== 0 || data.b * 1000 % (100 - m) !== 0 || data.a / m === data.b / (100 - m));
+            const { a, b } = data;
+            data.prompt = `Test A had ${a} wins in ${m} tries. Test B had ${b} wins in ${100 - m} tries. What is the best estimate of the probability of a win?`;
+            data.answer = decimal((a + b) / 100);
+            data.feedback = `Yes. Use all the results: ${a} + ${b} = ${a + b} wins in 100 tries.`;
+            rule(decimal((a / m + b / (100 - m)) / 2), "You've averaged the two, but the tests are different sizes. Put all the wins over all the tries.");
+            rule(decimal(a / m), "That's only Test A. Use all 100 tries.");
+            rule(decimal(b / (100 - m)), "That's only Test B. Use all 100 tries.");
+        } else if (item.type === 'bias') {
+            data.n = pick([300, 600, 1200]);
+            const n = data.n;
+            if (data.far) data.k = int(Math.ceil(n * 0.3), Math.floor(n * 0.5));
+            else do { data.k = int(Math.ceil(n / 6 - n * 0.02), Math.floor(n / 6 + n * 0.02)); } while (data.k === n / 6);
+            const k = data.k;
+            data.prompt = `A dice was rolled ${n} times. It landed on 6 ${k} times. Is it biased?`;
+            const far = 'Probably biased. The relative frequency is far from 1/6.';
+            const close = 'Looks fair. The relative frequency is close to 1/6.';
+            data.answer = data.far ? far : close;
+            const reason = `${k} ÷ ${n} is about ${(k / n).toFixed(2)}. That's ${data.far ? 'far from' : 'close to'} 1/6, which is about 0.17.`;
+            data.feedback = 'Yes. ' + reason;
+            rule(data.far ? close : far, reason);
+            rule(`Biased, because a fair dice lands on 6 exactly ${n / 6} times.`, "A fair dice doesn't land on 6 exactly 1/6 of the time. Compare the relative frequency with 1/6.");
+            rule('Fair, because a dice can land on any number.', 'A biased dice can land on any number too. Compare the relative frequency with 1/6.');
+        } else {
+            data.n = int(4, 8);
+            data.k = pick([0, 1, data.n - 1, data.n]);
+            const { k, n } = data;
+            data.prompt = `A coin was flipped ${n} times. It landed heads ${k} times. What can you say?`;
+            data.answer = 'There are too few flips to tell.';
+            data.feedback = 'Yes. With so few flips, a fair coin can easily do that.';
+            rule(`It's biased. ${k} out of ${n} is far from half.`, `${n} flips is too few. A fair coin can do that.`);
+            rule("It's fair, because a coin has two sides.", "A coin can be biased. You'd need lots more flips to tell.");
+            rule("It's biased, because a fair coin gives exactly half heads.", "A fair coin doesn't give exactly half every time.");
+        }
+        if (data.choice) data.options = shared.shuffle([
+            { label: data.answer, correct: true, feedback: data.feedback },
+            ...data.rules.map(({ value, feedback }) => ({ label: value, correct: false, feedback }))
+        ], random);
+        return data;
+    }
+
+    function markPractice(data, value) {
+        const matches = (a, b) => a === b || sameFraction(a, b);
+        const correct = matches(String(value), data.answer);
+        return { correct, feedback: correct ? data.feedback
+            : data.rules.find(rule => matches(String(value), rule.value))?.feedback || data.fallback };
+    }
+    function practiceQuestion(data) {
+        const config = { questionType: data.type, prompt: data.prompt };
+        if (data.choice) return { ...config, input: 'choice', options: data.options };
+        return { ...config, input: 'number', fractions: data.type === 'rf-fraction',
+            answer: data.answer, feedback: data.feedback, rules: data.rules, fallback: data.fallback };
+    }
+
     const helpers = { element, fractionHtml, drawCoin, drawDice, drawPin, drawPins, barChart, arrowNote,
         drawSpinWheel, fractionBoxes, boxNumber, sortCards, drawLine, tryTitles, sorts, spinRows,
-        markSort, markFraction, markSpins, markBar, guidedWidget };
+        markSort, markFraction, markSpins, markBar, guidedWidget,
+        practiceOrder, pickPractice, practiceData, practiceQuestion, markPractice, sameFraction };
     if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
     else window.RelativeFrequency = helpers;
 })();
