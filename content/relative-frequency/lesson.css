@@ -304,6 +304,6 @@
 .scatter-bar-chart__bar { cursor: pointer; }
 .scatter-bar-chart__bar.is-selected { stroke: #1c2b4a; stroke-width: 3; }
 .scatter-bar-chart__bar.is-correct { fill: var(--success); }
-.frequency-line { padding-inline: .75rem; }
+.frequency-line { padding-inline: .25rem; }
 .frequency-line .negative-dot-value { font-size: .75rem; }
 .frequency-line .negative-zero { font-size: .75rem; }

@@ -395,5 +395,11 @@
     "interactive",
     "question-bank",
     "comparison"
+  ],
+  "relative-frequency": [
+    "explanation",
+    "interactive",
+    "question-bank",
+    "comparison"
   ]
 }

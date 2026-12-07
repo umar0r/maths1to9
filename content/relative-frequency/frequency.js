@@ -614,7 +614,8 @@
                 mark: value => markSort(index, value),
                 answerText: value => config.slots.map(slot => `${slot.title}: ${(value?.placed?.[slot.id] || []).map(id => config.items.find(item => item.id === id).label).join('; ')}`).join('. '),
                 render(host, { value, editable, onChange }) {
-                    const view = sortCards(host, { ...config, value, editable, onChange, mode: 'check',
+                    const view = sortCards(host, { ...config, slots: config.slots.map(slot => ({ ...slot, dropLabel: slot.title })),
+                        value, editable, onChange, mode: 'check',
                         accepts: (slot, item) => config.items.find(entry => entry.id === item).bin === slot });
                     return {
                         update({ value, editable, phase }) { view.update({ value, editable: editable && phase === 'answer', marked: false }); },
