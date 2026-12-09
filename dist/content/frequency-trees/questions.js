@@ -14,7 +14,7 @@
         const H = window.FrequencyTrees;
         const shared = window.Maths1to9LessonEngine;
         return api.runQuestionSet('question-bank', {
-            version: 1,
+            version: 2,
             upgrade: () => null,
             count: api.getLesson().question_bank.session_length,
             practiseAgain: true,

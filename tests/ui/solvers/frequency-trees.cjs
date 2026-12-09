@@ -78,7 +78,7 @@ module.exports = async function solve(page) {
     else if (prompt.startsWith('Two teams')) {
         const sums = [0, 1, 2].map(i => nums[i] + nums[i + 3]);
         const best = sums.indexOf(Math.max(...sums));
-        answer = `${['repair', 'install', 'inspect'][best]}: ${sums[best]} jobs`;
+        answer = `${['Repair', 'Install', 'Inspect'][best]}: ${sums[best]} jobs`;
     } else if (prompt.startsWith('A tree records')) answer = String(nums[0] - nums[0] * nums[1] / nums[2]);
     else if (prompt.startsWith('One ') || prompt.startsWith('A pupil is picked')) {
         const roots = nodes.filter(node => !node.parent);

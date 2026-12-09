@@ -18,12 +18,12 @@ const numeric = text => {
 };
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
 const simple = (text, a, b) => text + (gcd(a, b) > 1 ? ` In its simplest form that's ${a / gcd(a, b)}/${b / gcd(a, b)}.` : '');
-function checkTree(node) {
-    assert.ok(Number.isInteger(node.value) && node.value >= 1);
+function checkTree(node, minimum = 1) {
+    assert.ok(Number.isInteger(node.value) && node.value >= minimum);
     if (node.children) {
         assert.ok(node.children.length === 2 || node.children.length === 3);
         assert.equal(node.children.reduce((sum, child) => sum + child.value, 0), node.value);
-        node.children.forEach(checkTree);
+        node.children.forEach(child => checkTree(child, minimum));
     }
 }
 function find(node, id) { return node.id === id ? node : (node.children || []).map(child => find(child, id)).find(Boolean); }
@@ -43,7 +43,8 @@ test('frequency trees: 200 full 32-bit seeds independently verify every split, a
             const data = H.practiceData(item, E.seededRandom(item.seed), E);
             assert.deepEqual(data, H.practiceData(item, E.seededRandom(item.seed), E));
             seen.add(data.type);
-            checkTree(data.tree);
+            checkTree(data.tree, 3);
+            assert.ok(data.a >= 3 && data.b >= 3);
             assert.ok(data.tree.value >= 40 && data.tree.value <= 200);
             const question = H.practiceQuestion(data);
             assert.equal(question.input, item.choice ? 'choice' : 'number');
@@ -78,6 +79,7 @@ test('frequency trees: 200 full 32-bit seeds independently verify every split, a
             } else if (data.type === 'whole-prob') {
                 const a = one.children[data.last].value, b = two.children[data.last].value;
                 const sum = a + b, total = data.tree.value;
+                assert.ok(sum < Math.min(one.value, two.value));
                 expected = sum / total;
                 right = simple(`Yes. ${a} + ${b} = ${sum}, out of ${total}.`, sum, total);
                 feedback(data, `${a}/${total}`, `Add the ${data.labels.last[data.last]} boxes from both branches.`);
@@ -90,6 +92,7 @@ test('frequency trees: 200 full 32-bit seeds independently verify every split, a
                 }
             } else if (data.type === 'branch-prob') {
                 const branch = data.tree.children[data.side], count = branch.children[data.last].value;
+                assert.ok(count < branch.value - count);
                 expected = count / branch.value;
                 right = simple(`Yes. ${count} of the ${branch.value} ${data.labels.groups[data.side]} are ${data.labels.descriptions[data.last]}.`, count, branch.value);
                 feedback(data, `${count}/${data.tree.value}`, `You're only picking from ${data.labels.groups[data.side]}, so the bottom number is ${branch.value}.`);
@@ -97,6 +100,7 @@ test('frequency trees: 200 full 32-bit seeds independently verify every split, a
                 feedback(data, `${count}/${branch.value - count}`, `Put it over all ${branch.value} ${data.labels.groups[data.side]}, not just the ones that aren't ${data.labels.descriptions[data.last]}.`);
             } else if (data.type === 'across') {
                 const all = one.children[0].value + two.children[0].value;
+                assert.ok(all >= 3 && one.children[0].value >= 3 && all - one.children[0].value >= 3);
                 expected = all - one.children[0].value;
                 right = `Yes. ${all} − ${one.children[0].value} = ${expected}.`;
                 feedback(data, all + one.children[0].value, `Take away: ${all} − ${one.children[0].value}.`);
@@ -110,10 +114,11 @@ test('frequency trees: 200 full 32-bit seeds independently verify every split, a
                 const largestSingle = Math.max(...one.children.map(n => n.value), ...two.children.map(n => n.value));
                 assert.notEqual(one.children[best].value, largestSingle);
                 assert.notEqual(two.children[best].value, largestSingle);
-                expected = `${one.children[best].label}: ${largest} jobs`;
+                const title = label => label[0].toUpperCase() + label.slice(1);
+                expected = `${title(one.children[best].label)}: ${largest} jobs`;
                 right = `Yes. ${one.children[best].value} + ${two.children[best].value} = ${largest}, more than the others.`;
                 totals.forEach((sum, i) => {
-                    if (i !== best) feedback(data, `${one.children[i].label}: ${sum} jobs`, `${one.children[i].label} is ${one.children[i].value} + ${two.children[i].value} = ${sum}. Add both teams for every job.`);
+                    if (i !== best) feedback(data, `${title(one.children[i].label)}: ${sum} jobs`, `${title(one.children[i].label)} is ${one.children[i].value} + ${two.children[i].value} = ${sum}. Add both teams for every job.`);
                 });
                 feedback(data, "They're all the same", 'Add both teams for every job, then compare.');
             } else {
@@ -136,6 +141,19 @@ test('frequency trees: 200 full 32-bit seeds independently verify every split, a
                 if (Number.isFinite(numeric(value)) && Number.isFinite(numeric(other))) assert.notEqual(numeric(value), numeric(other));
             }));
             data.rules.forEach(rule => feedback(data, rule.value, rule.feedback));
+            if (['whole-prob', 'branch-prob'].includes(data.type)) {
+                for (const fraction of candidates.filter(value => String(value).includes('/'))) {
+                    assert.ok(numeric(fraction) > 0 && numeric(fraction) < 1, `Probability option ${fraction} must be below 1`);
+                }
+            }
+            if (data.type === 'most-common') {
+                for (const option of question.options) {
+                    assert.match(option.label, /^[A-Z]/);
+                    assert.match(option.feedback, /^[A-Z]/);
+                    if (/jobs$/.test(option.label)) assert.match(option.label, /^(Repair|Install|Inspect):/);
+                    if (/ is /.test(option.feedback)) assert.match(option.feedback, /^(Repair|Install|Inspect) is /);
+                }
+            }
             if (item.choice) {
                 assert.equal(question.options.length, 4);
                 assert.equal(question.options.filter(option => option.correct).length, 1);

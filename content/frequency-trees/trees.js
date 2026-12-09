@@ -373,8 +373,8 @@
         const int = (min, max) => shared.randomInt(min, max, random);
         const pick = values => values[int(0, values.length - 1)];
         for (let attempt = 0; attempt < 1000; attempt++) {
-            const labels = pick(labelSets), n = int(40, 200), branch = int(2, n - 2);
-            const a = int(1, branch - 1), b = int(1, n - branch - 1);
+            const labels = pick(labelSets), n = int(40, 200), branch = int(6, n - 6);
+            const a = int(3, branch - 3), b = int(3, n - branch - 3);
             const data = { type: item.type, choice: item.choice, labels, n, branch, a, b, rules: [] };
             data.tree = makeTree(labels, n, branch, a, b);
             const rule = (value, feedback) => data.rules.push({ value: String(value), feedback });
@@ -403,7 +403,7 @@
                     }
                 });
             } else if (item.type === 'count-not-prob') {
-                data.count = int(1, n - 1);
+                data.count = int(3, n - 3);
                 if (data.count * 2 === n) continue;
                 data.prompt = `A frequency tree records ${n} visitors. ${data.count} arrive before noon. What goes in the before-noon box?`;
                 data.answer = String(data.count);
@@ -426,6 +426,7 @@
                 const count = data.tree.children[data.side].children[data.last].value;
                 const name = labels.descriptions[data.last];
                 if (item.type === 'whole-prob') {
+                    if (one + two >= Math.min(branch, n - branch)) continue;
                     data.answer = `${one + two}/${n}`;
                     data.prompt = `One ${labels.unit} is picked at random. What's the probability it's ${name}?`;
                     data.feedback = simplest(`Yes. ${one} + ${two} = ${one + two}, out of ${n}.`, one + two, n);
@@ -434,6 +435,7 @@
                     rule(one + two, `That's how many. Put it over ${n}.`);
                     data.fallback = `Add the ${labels.last[data.last]} boxes, then put them over ${n}.`;
                 } else {
+                    if (count >= total - count) continue;
                     data.answer = `${count}/${total}`;
                     data.prompt = `One is picked from the ${labels.groups[data.side]} only. What's the probability it's ${name}?`;
                     data.feedback = simplest(`Yes. ${count} of the ${total} ${labels.groups[data.side]} are ${name}.`, count, total);
@@ -455,7 +457,7 @@
                 data.figureTree.children.forEach(child => { child.children[0].value = '?'; });
             } else if (item.type === 'most-common') {
                 data.jobs = ['repair', 'install', 'inspect'];
-                data.teams = [Array.from({ length: 3 }, () => int(1, 28)), Array.from({ length: 3 }, () => int(1, 28))];
+                data.teams = [Array.from({ length: 3 }, () => int(3, 28)), Array.from({ length: 3 }, () => int(3, 28))];
                 const sums = data.jobs.map((_, i) => data.teams[0][i] + data.teams[1][i]);
                 const sorted = [...sums].sort((x, y) => y - x);
                 const best = sums.indexOf(sorted[0]);
@@ -464,10 +466,11 @@
                 if (new Set(sums).size !== 3 || sorted[0] - sorted[1] < 2 || singleJobs.includes(data.jobs[best])) continue;
                 data.best = best;
                 data.prompt = `Two teams record their jobs. Team A: repair ${data.teams[0][0]}, install ${data.teams[0][1]}, inspect ${data.teams[0][2]}. Team B: repair ${data.teams[1][0]}, install ${data.teams[1][1]}, inspect ${data.teams[1][2]}. Which job is most common overall?`;
-                data.answer = `${data.jobs[best]}: ${sums[best]} jobs`;
+                const jobTitles = ['Repair', 'Install', 'Inspect'];
+                data.answer = `${jobTitles[best]}: ${sums[best]} jobs`;
                 data.feedback = `Yes. ${data.teams[0][best]} + ${data.teams[1][best]} = ${sums[best]}, more than the others.`;
                 data.jobs.forEach((job, i) => {
-                    if (i !== best) rule(`${job}: ${sums[i]} jobs`, `${job} is ${data.teams[0][i]} + ${data.teams[1][i]} = ${sums[i]}. Add both teams for every job.`);
+                    if (i !== best) rule(`${jobTitles[i]}: ${sums[i]} jobs`, `${jobTitles[i]} is ${data.teams[0][i]} + ${data.teams[1][i]} = ${sums[i]}. Add both teams for every job.`);
                 });
                 rule("They're all the same", 'Add both teams for every job, then compare.');
                 data.tree = { id: 'root', label: 'Jobs', value: sums.reduce((x, y) => x + y), children: data.teams.map((team, i) => ({
