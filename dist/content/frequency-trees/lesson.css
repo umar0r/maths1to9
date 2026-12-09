@@ -1,0 +1,68 @@
+.prob-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin-inline: .15em;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+.prob-frac-top { min-width: 1.3em; padding: 0 .15em .1em; border-bottom: 1.5px solid currentColor; text-align: center; }
+.prob-frac-bottom { padding-top: .1em; }
+
+.freq-tree-picture {
+    position: relative;
+    width: min(100%, 560px);
+    margin: 1.5rem auto .5rem;
+}
+.freq-tree { position: relative; width: 100%; font-variant-numeric: tabular-nums; }
+.freq-tree-node { position: absolute; transform: translate(-50%, -50%); width: 52px; }
+.freq-tree-label {
+    position: absolute;
+    bottom: calc(100% + 5px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 64px;
+    text-align: center;
+    font-size: .75rem;
+    line-height: 1.2;
+    color: #334155;
+}
+.freq-tree-box {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 52px;
+    height: 44px;
+    border: 1.5px solid #475569;
+    border-radius: 7px;
+    background: #fff;
+    color: #1e293b;
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+.freq-tree-box.is-shaded { background: #dbeafe; }
+.freq-tree-value { display: grid; place-items: center; width: 36px; height: 36px; }
+.freq-tree-value.is-ringed { border: 2px solid #334155; border-radius: 50%; }
+.freq-tree-lines, .freq-tree-arrow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.freq-tree-lines line { stroke: #475569; stroke-width: 1.5; }
+.freq-tree-annotation--top { padding-top: 42px; }
+.freq-tree-annotation--bottom { padding-bottom: 50px; }
+.freq-tree-note { position: absolute; left: 0; color: #334155; font-size: .9rem; line-height: 1.25; }
+.freq-tree-annotation--top .freq-tree-note { top: 0; }
+.freq-tree-annotation--bottom .freq-tree-note { bottom: 0; }
+.freq-tree-arrow { overflow: visible; }
+.freq-tree-arrow path { fill: none; stroke: #334155; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+body[data-lesson-id="frequency-trees"] [data-screen-heading][tabindex="-1"]:focus { outline: none; }
+
+.freq-tree-gaps { display: flex; justify-content: center; gap: 0; padding: 0; }
+.freq-tree-gaps .digit-card-slot { width: 24px; min-width: 0; height: 40px; min-height: 0; padding: 0; font-size: 1.1rem; border-radius: 3px; }
+button.freq-tree-box { padding: 0; font-family: inherit; cursor: pointer; }
+button.freq-tree-box:disabled { opacity: 1; color: #1e293b; cursor: default; }
+button.freq-tree-box:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.freq-tree-value.is-correct-ring { border-color: #15803d; color: #15803d; }
+.freq-tree-box.is-wrong-flash { background: #fee2e2; border-color: #dc2626; }
+.prob-fraction-boxes { margin: 1rem auto; text-align: center; }
+.prob-fraction-boxes__stack { display: inline-flex; flex-direction: column; gap: .3rem; }
+.prob-fraction-box { display: flex; justify-content: center; gap: .25rem; padding: .2rem; }
+.prob-fraction-box--bottom { border-top: 2px solid #334155; padding-top: .5rem; }
