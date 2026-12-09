@@ -54,3 +54,15 @@
 .freq-tree-arrow { overflow: visible; }
 .freq-tree-arrow path { fill: none; stroke: #334155; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 body[data-lesson-id="frequency-trees"] [data-screen-heading][tabindex="-1"]:focus { outline: none; }
+
+.freq-tree-gaps { display: flex; justify-content: center; gap: 0; padding: 0; }
+.freq-tree-gaps .digit-card-slot { width: 24px; min-width: 0; height: 40px; min-height: 0; padding: 0; font-size: 1.1rem; border-radius: 3px; }
+button.freq-tree-box { padding: 0; font-family: inherit; cursor: pointer; }
+button.freq-tree-box:disabled { opacity: 1; color: #1e293b; cursor: default; }
+button.freq-tree-box:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.freq-tree-value.is-correct-ring { border-color: #15803d; color: #15803d; }
+.freq-tree-box.is-wrong-flash { background: #fee2e2; border-color: #dc2626; }
+.prob-fraction-boxes { margin: 1rem auto; text-align: center; }
+.prob-fraction-boxes__stack { display: inline-flex; flex-direction: column; gap: .3rem; }
+.prob-fraction-box { display: flex; justify-content: center; gap: .25rem; padding: .2rem; }
+.prob-fraction-box--bottom { border-top: 2px solid #334155; padding-top: .5rem; }

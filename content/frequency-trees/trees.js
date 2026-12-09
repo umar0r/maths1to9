@@ -44,6 +44,7 @@
         const nodes = new Map();
         const boxes = new Map();
         const entries = [];
+        const slots = [];
         let leaves = 0;
         let depth = 0;
 
@@ -66,11 +67,26 @@
             node.style.left = `calc(${column * 100}% + ${32 - column * 64}px)`;
             node.style.top = `${44 + entry.row * 80}px`;
             const label = element('span', entry.node.label, 'freq-tree-label');
-            const box = element('div', '', 'freq-tree-box');
+            const box = element(options.onTap ? 'button' : 'div', '', 'freq-tree-box');
+            if (options.onTap) {
+                box.type = 'button';
+                box.setAttribute('aria-label', `${entry.parent ? entry.parent.node.label + ', ' : ''}${entry.node.label}: ${entry.node.value}`);
+                box.setAttribute('aria-pressed', 'false');
+                box.addEventListener('click', () => options.onTap(entry.id));
+            }
             if (entry.shaded) box.classList.add('is-shaded');
             const value = element('span', entry.node.value === null ? '' : String(entry.node.value), 'freq-tree-value');
             if ((options.ring || []).includes(entry.id)) value.classList.add('is-ringed');
-            box.append(value);
+            if ((options.gaps || []).includes(entry.id)) {
+                box.classList.add('freq-tree-gaps');
+                (options.gapWidths?.[entry.id] === 1 ? ['right'] : ['left', 'right']).forEach(side => {
+                    const button = element('button', '', 'digit-card-slot');
+                    button.type = 'button';
+                    button.setAttribute('aria-label', `${entry.parent ? entry.parent.node.label + ', ' : ''}${entry.node.label}, ${side} box`);
+                    box.append(button);
+                    slots.push({ id: `${entry.id}:${side}`, group: entry.id, element: button });
+                });
+            } else box.append(value);
             node.append(label, box);
             figure.append(node);
             nodes.set(entry.id, node);
@@ -99,7 +115,7 @@
         observer.observe(figure);
         requestAnimationFrame(drawLines);
         document.fonts.ready.then(drawLines);
-        return { figure, nodes, boxes, dispose: () => observer.disconnect() };
+        return { figure, nodes, boxes, slots, dispose: () => observer.disconnect() };
     }
 
     // Place value's thin curved arrow and open head, aimed at a measured box.
@@ -143,5 +159,192 @@
         return () => observer.disconnect();
     }
 
-    window.FrequencyTrees = { element, fractionHtml, pupilTree, drawFreqTree, treeNote };
+    const tryTitles = [
+        'Fill in the top box.',
+        'Fill in the empty boxes.',
+        "Tap the boxes you'd add to find how many pupils were late.",
+        'A bus pupil is picked. Use the number cards to write the chance they were late.'
+    ];
+
+    function travelTree() {
+        return { id: 'pupils', label: 'Pupils', value: 60, children: [
+            { id: 'walk', label: 'Walk', value: 25, children: [
+                { id: 'walk-time', label: 'On time', value: 21 },
+                { id: 'walk-late', label: 'Late', value: 4 }
+            ] },
+            { id: 'bus', label: 'Bus', value: 35, children: [
+                { id: 'bus-time', label: 'On time', value: 26 },
+                { id: 'bus-late', label: 'Late', value: 9 }
+            ] }
+        ] };
+    }
+
+    function boxNumber(value, group) {
+        const text = `${value?.digits?.[`${group}:left`] ?? ''}${value?.digits?.[`${group}:right`] ?? ''}`;
+        return text === '' ? null : Number(text);
+    }
+
+    function fractionBoxes(host, { value = null, editable = true, onChange = () => {} } = {}) {
+        const wrap = element('div', '', 'prob-fraction-boxes');
+        const stack = element('div', '', 'prob-fraction-boxes__stack');
+        const slots = [];
+        [['top', 'Top'], ['bottom', 'Bottom']].forEach(([group, label]) => {
+            const row = element('div', '', `prob-fraction-box${group === 'bottom' ? ' prob-fraction-box--bottom' : ''}`);
+            ['left', 'right'].forEach(side => {
+                const button = element('button', '', 'digit-card-slot');
+                button.type = 'button';
+                button.setAttribute('aria-label', `${label} number, ${side} box`);
+                row.append(button);
+                slots.push({ id: `${group}:${side}`, group, element: button });
+            });
+            stack.append(row);
+        });
+        wrap.append(stack);
+        host.append(wrap);
+        const view = window.Maths1to9DigitCards.create(wrap, {
+            slots, groups: { top: { advance: 'right', wrap: false, next: 'bottom' }, bottom: { advance: 'right', wrap: false } },
+            active: 'top:left', value, editable, onChange
+        });
+        return { wrap, view, slots };
+    }
+
+    function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
+    function rational(text) {
+        const raw = String(text).trim();
+        if (raw.endsWith('%')) {
+            const parsed = rational(raw.slice(0, -1));
+            return parsed ? [parsed[0], parsed[1] * 100] : null;
+        }
+        const parts = raw.split('/');
+        if (parts.length > 2 || parts.some(part => !/^-?\d+(\.\d+)?$/.test(part))) return null;
+        const pairs = parts.map(part => [Number(part.replace('.', '')), 10 ** ((part.split('.')[1] || '').length)]);
+        const [a, b] = pairs[0], [c, d] = pairs[1] || [1, 1];
+        return c === 0 ? null : [a * d, b * c];
+    }
+    function sameFraction(a, b) {
+        const left = rational(a), right = rational(b);
+        return Boolean(left && right && left[0] * right[1] === right[0] * left[1]);
+    }
+
+    const gapAnswers = [{ pupils: 60 }, { bus: 35, 'walk-late': 4, 'bus-time': 26 }];
+    function markGaps(index, value) {
+        const answers = gapAnswers[index];
+        const lockedGroups = Object.keys(answers).filter(id => boxNumber(value, id) === answers[id]);
+        const correct = lockedGroups.length === Object.keys(answers).length;
+        const marks = {};
+        Object.keys(answers).forEach(id => ['left', 'right'].forEach(side => {
+            if (value?.digits?.[`${id}:${side}`] !== undefined) marks[`${id}:${side}`] = lockedGroups.includes(id) ? 'right' : 'wrong';
+        }));
+        const feedback = correct ? (index === 0 ? 'Yes. 25 + 35 = 60.' : 'Yes. 60 − 25 = 35, 25 − 21 = 4 and 35 − 9 = 26.')
+            : index === 1 ? 'Take away: the box it came from, minus the box next to it.'
+            : boxNumber(value, 'pupils') === 10 ? 'The two boxes add up to the one they came from. 25 + 35.' : 'Add the two boxes underneath.';
+        return { correct, feedback, value: { ...value, digits: { ...value?.digits }, marks, lockedGroups } };
+    }
+    const lateIds = ['walk-late', 'bus-late'];
+    function markLate(value) {
+        const selected = [...new Set(value?.selected || [])];
+        const removed = selected.filter(id => !lateIds.includes(id));
+        const kept = selected.filter(id => lateIds.includes(id));
+        const correct = removed.length === 0 && kept.length === 2;
+        return { correct, feedback: correct ? 'Yes. 4 + 9 = 13 late pupils out of 60, so P(late) = 13/60.'
+            : removed.length ? 'Only tap the boxes that say Late.' : 'Pupils who walk can be late too. Find both Late boxes.',
+            value: { selected: kept, removed } };
+    }
+    function markFraction(value) {
+        const text = `${boxNumber(value, 'top')}/${boxNumber(value, 'bottom')}`;
+        const correct = sameFraction(text, '9/35');
+        const feedback = correct ? 'Yes. 9 of the 35 bus pupils were late.'
+            : sameFraction(text, '9/60') ? "You're only picking from bus pupils, so the bottom number is 35."
+            : sameFraction(text, '13/60') ? "That's all the late pupils. Only count the bus ones."
+            : 'Put the late bus pupils over all the bus pupils.';
+        const marks = Object.fromEntries(Object.keys(value?.digits || {}).map(id => [id, correct ? 'right' : 'wrong']));
+        return { correct, feedback, value: { ...value, digits: { ...value?.digits }, marks } };
+    }
+
+    function guidedWidget(index) {
+        if (index < 2) return {
+            keepValueOnRetry: true,
+            isEmpty(value) {
+                return Object.entries(gapAnswers[index]).some(([id, answer]) =>
+                    (answer < 10 ? ['right'] : ['left', 'right']).some(side => value?.digits?.[`${id}:${side}`] === undefined));
+            },
+            mark: value => markGaps(index, value),
+            answerText: value => Object.keys(gapAnswers[index]).map(id => boxNumber(value, id)).join(', '),
+            render(host, options) {
+                const tree = travelTree();
+                if (index === 0) tree.children.forEach(child => { delete child.children; });
+                const picture = element('div', '', 'freq-tree-picture');
+                host.append(picture);
+                const built = drawFreqTree(picture, tree, { gaps: Object.keys(gapAnswers[index]), gapWidths: { 'walk-late': 1 } });
+                const groups = Object.keys(gapAnswers[index]);
+                const slots = built.slots.map(slot => ({ ...slot, allowed: value => !value?.lockedGroups?.includes(slot.group) }));
+                const view = window.Maths1to9DigitCards.create(host, {
+                    ...options, slots, active: `${groups[0]}:left`,
+                    groups: Object.fromEntries(groups.map((id, i) => [id, { advance: 'right', wrap: false, next: groups[i + 1] }]))
+                });
+                return { update: next => view.update(next), focus: () => view.focus(),
+                    destroy() { view.destroy(); built.dispose(); } };
+            }
+        };
+        if (index === 2) return {
+            keepValueOnRetry: true,
+            isEmpty: value => !value?.selected?.length,
+            mark: markLate,
+            answerText: value => (value?.selected || []).join(', '),
+            render(host, { value, editable, onChange }) {
+                let current = value || { selected: [] }, canEdit = editable;
+                let timer;
+                const picture = element('div', '', 'freq-tree-picture');
+                host.append(picture);
+                const view = drawFreqTree(picture, travelTree(), { onTap(id) {
+                    if (!canEdit) return;
+                    const selected = current.selected || [];
+                    current = { selected: selected.includes(id) ? selected.filter(key => key !== id) : [...selected, id] };
+                    paint('answer');
+                    onChange(current);
+                } });
+                function paint(phase) {
+                    view.boxes.forEach((box, id) => {
+                        box.disabled = !canEdit;
+                        box.setAttribute('aria-pressed', String(current.selected?.includes(id) || false));
+                        const number = box.querySelector('.freq-tree-value');
+                        number.classList.toggle('is-ringed', current.selected?.includes(id) || false);
+                        number.classList.toggle('is-correct-ring', phase === 'correct' && current.selected?.includes(id));
+                        box.classList.toggle('is-wrong-flash', phase === 'wrong' && current.removed?.includes(id));
+                    });
+                }
+                return {
+                    update(next) {
+                        clearTimeout(timer);
+                        current = next.value || { selected: [] };
+                        canEdit = next.editable;
+                        paint(next.phase);
+                        timer = setTimeout(() => view.boxes.forEach(box => box.classList.remove('is-wrong-flash')), 650);
+                    },
+                    focus() { [...view.boxes.values()].find(box => !box.disabled)?.focus(); },
+                    destroy() { clearTimeout(timer); view.dispose(); }
+                };
+            }
+        };
+        return {
+            keepValueOnRetry: true,
+            isEmpty: value => boxNumber(value, 'top') === null || boxNumber(value, 'bottom') === null,
+            mark: markFraction,
+            answerText: value => `${boxNumber(value, 'top')}/${boxNumber(value, 'bottom')}`,
+            render(host, options) {
+                const picture = element('div', '', 'freq-tree-picture');
+                host.append(picture);
+                const tree = drawFreqTree(picture, travelTree(), { shade: 'bus' });
+                const built = fractionBoxes(host, options);
+                return { update: next => built.view.update(next), focus: () => built.view.focus(),
+                    destroy() { built.view.destroy(); tree.dispose(); } };
+            }
+        };
+    }
+
+    const helpers = { element, fractionHtml, pupilTree, drawFreqTree, treeNote,
+        travelTree, fractionBoxes, boxNumber, sameFraction, tryTitles, gapAnswers,
+        markGaps, markLate, markFraction, guidedWidget };
+    if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
+    else window.FrequencyTrees = helpers;
 })();
