@@ -1,0 +1,309 @@
+/* Fractions match Calculating probability. */
+.prob-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.1; margin: 0 .15em; font-weight: 800; }
+.prob-frac-top { padding: 0 .2em; border-bottom: 2px solid currentColor; }
+.prob-frac-bottom { padding: 0 .2em; }
+
+.frequency-learn { max-width: 44rem; margin-inline: auto; }
+.frequency-learn h3 { line-height: 1.35; }
+.frequency-learn p { line-height: 1.65; }
+.frequency-compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+    align-items: center;
+    margin: 1.5rem auto;
+    max-width: 30rem;
+}
+.frequency-objects {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    min-width: 0;
+}
+.frequency-question { font-size: 2rem; font-weight: 800; }
+.frequency-coin {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    aspect-ratio: 1;
+    border: 2px solid #64748b;
+    border-radius: 50%;
+    background: #f8fafc;
+    font-size: 1.5rem;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+.frequency-pin { display: block; width: 42px; max-width: 35%; height: auto; }
+.frequency-pins {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: .2rem;
+    max-width: 28rem;
+    margin: 1.5rem auto;
+}
+.frequency-pin--small { width: 100%; max-width: 100%; }
+.frequency-annotation { position: relative; max-width: 21rem; margin: 1.5rem auto; }
+.frequency-equation { display: flex; align-items: center; justify-content: center; gap: .4rem; font-size: 1.25rem; font-weight: 800; }
+.frequency-arrow-note { display: block; width: fit-content; margin-top: 2.75rem; font-size: .8rem; color: #334155; }
+.frequency-arrows { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.frequency-arrows path { fill: none; stroke: #334155; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.frequency-results { display: grid; gap: 1rem; }
+.frequency-results__row { display: grid; grid-template-columns: minmax(0, 1fr) 3.2rem 1rem 3.5rem; align-items: center; gap: .35rem; font-size: .95rem; }
+.frequency-result { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+.frequency-result p { margin: .75rem 0 .5rem; }
+.frequency-note { font-size: .8rem; color: #475569; }
+
+/* Dice faces use the established probability picture classes. */
+.prob-dice { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; justify-items: center; }
+.prob-die { display: block; width: 100%; max-width: 62px; }
+.prob-die svg { display: block; width: 100%; height: auto; }
+.prob-die__box { fill: #fff; stroke: var(--border-dark); stroke-width: 2; }
+.prob-die__dot { fill: #1c2b4a; }
+.prob-die.is-picked .prob-die__box { fill: var(--primary-light); stroke: var(--primary); stroke-width: 3; }
+
+/* Bar chart copied from Scatter graphs. */
+.scatter-bar-chart {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--border-dark);
+    background: var(--surface);
+}
+
+.scatter-bar-chart text {
+    font-family: "Nunito", sans-serif;
+}
+
+.scatter-bar-chart__grid {
+    stroke: var(--border);
+    stroke-width: 1;
+}
+
+.scatter-bar-chart__axis {
+    stroke: var(--text-soft);
+    stroke-width: 2;
+}
+
+.scatter-bar-chart__number {
+    fill: var(--text);
+    font-size: 11px;
+    text-anchor: end;
+    dominant-baseline: middle;
+}
+
+.scatter-bar-chart__name {
+    fill: var(--text);
+    font-size: 11px;
+}
+
+.scatter-bar-chart__label {
+    fill: var(--text);
+    font-size: 10px;
+    text-anchor: middle;
+}
+
+.scatter-bar-chart__bar {
+    fill: var(--primary);
+}
+
+
+.frequency-learn .scatter-bar-chart { max-width: 24rem; margin: 1.5rem auto; }
+
+.best-fit-sort {
+    margin: 1rem 0;
+}
+
+.best-fit-sort__slots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+}
+
+.best-fit-sort__slot {
+    display: grid;
+    grid-template-rows: auto auto auto;
+    align-content: start;
+    gap: 0.5rem;
+}
+
+.best-fit-sort__drop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 3rem;
+    padding: 0.35rem;
+    border: 2px dashed var(--border-dark);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    cursor: pointer;
+}
+
+.best-fit-sort__drop.is-ready {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+.best-fit-sort__drop:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.best-fit-sort__title {
+    margin: 0;
+    font-weight: 800;
+    text-align: center;
+}
+
+.best-fit-sort__tray {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    margin-top: 1.25rem;
+}
+
+.best-fit-card {
+    touch-action: none;
+    padding: 0.6rem 0.9rem;
+    border: 0;
+    border-radius: 0.6rem;
+    background: var(--primary);
+    color: #ffffff;
+    font: inherit;
+    font-weight: 800;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.best-fit-card.is-selected {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.best-fit-card.is-correct {
+    background: var(--success-dark);
+}
+
+.best-fit-card.is-incorrect {
+    background: var(--error-dark);
+}
+
+.best-fit-card:disabled {
+    cursor: default;
+}
+
+.best-fit-sort__drop .best-fit-card {
+    max-width: 100%;
+    text-align: center;
+}
+
+/* One box at a time on a phone, so a long card has room to read. */
+@media (max-width: 767px) {
+    .best-fit-sort__slots {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+.prob-fraction-boxes {
+    display: grid;
+    justify-items: center;
+    gap: .5rem;
+    margin: 1.5rem 0 .5rem;
+}
+
+.prob-fraction-boxes__entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem .8rem;
+}
+
+.prob-fraction-boxes__label { font-size: 1.3rem; font-weight: 800; }
+.prob-fraction-boxes__stack { display: grid; gap: .4rem; justify-items: center; }
+.prob-fraction-box { display: flex; gap: .4rem; }
+.prob-fraction-box--bottom { padding-top: .4rem; border-top: 2px solid var(--text); }
+.negative-line {
+    padding: 1.5rem 1rem;
+    margin-block: 1rem;
+}
+
+.negative-track {
+    position: relative;
+    height: 6rem;
+}
+
+.negative-ticks {
+    position: absolute;
+    top: 2.5rem;
+    width: 100%;
+    border-top: 3px solid #64748b;
+}
+
+.negative-ticks span {
+    position: absolute;
+    padding-top: .7rem;
+    transform: translateX(-50%);
+    font-size: .75rem;
+}
+
+.negative-ticks span::before {
+    content: '';
+    position: absolute;
+    height: .5rem;
+    border-left: 1px solid;
+    top: 0;
+    left: 50%;
+}
+
+.negative-marker {
+    position: absolute;
+    top: calc(2.5rem + 1.5px);
+    transform: translate(-50%, -50%);
+    width: .85rem;
+    height: .85rem;
+    border-radius: 50%;
+    background: #126879;
+}
+
+
+.negative-ticks .negative-zero {
+    color: #7c46c4;
+    font-size: 1.05rem;
+    font-weight: 900;
+}
+
+.negative-ticks .negative-zero::before {
+    height: .9rem;
+    border-left: 3px solid #7c46c4;
+    transform: translateX(-1px);
+}
+
+
+.negative-dot-value {
+    position: absolute;
+    top: 4.6rem;
+    transform: translateX(-50%);
+    color: #126879;
+    font-size: .9rem;
+    font-weight: 800;
+}
+
+.prob-wheel { width: 120px; max-width: 100%; margin: 1rem auto; }
+.prob-wheel svg { display: block; width: 100%; height: auto; }
+.frequency-spin-table { width: 100%; max-width: 26rem; margin: 1rem auto; border-collapse: collapse; font-size: .8rem; }
+.frequency-spin-table :is(th, td) { padding: .35rem .15rem; text-align: left; }
+.frequency-spin-table td:last-child { white-space: nowrap; }
+.frequency-spin-table .digit-card-slot { display: inline-grid; width: 1.6rem; min-width: 1.6rem; height: 2.3rem; margin-left: .15rem; font-size: 1rem; }
+.frequency-bar-picks { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .25rem; }
+.frequency-bar-picks button { min-width: 0; padding: .4rem; text-align: center; }
+.scatter-bar-chart__bar { cursor: pointer; }
+.scatter-bar-chart__bar.is-selected { stroke: #1c2b4a; stroke-width: 3; }
+.scatter-bar-chart__bar.is-correct { fill: var(--success); }
+.frequency-line { padding-inline: .25rem; }
+.frequency-line .negative-dot-value { font-size: .75rem; }
+.frequency-line .negative-zero { font-size: .75rem; }

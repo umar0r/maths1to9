@@ -1,0 +1,216 @@
+{
+    "id": "relative-frequency",
+    "slug": "relative-frequency",
+    "title": "Relative frequency",
+    "subtitle": "Estimate a probability from what really happened.",
+    "navigation": {
+        "back_button": true
+    },
+    "assessment": {
+        "question_types": {
+            "try-1": "experimental-probability",
+            "try-2": "experimental-probability",
+            "rf-decimal": "experimental-probability",
+            "rf-fraction": "experimental-probability",
+            "rf-other": "experimental-probability",
+            "rf-table": "experimental-probability",
+            "try-3": "relative-frequency",
+            "try-4": "relative-frequency",
+            "try-5": "relative-frequency",
+            "combine": "relative-frequency",
+            "bias": "relative-frequency",
+            "few-tries": "relative-frequency",
+            "relative-frequency": "relative-frequency"
+        }
+    },
+    "explanation": {
+        "eyebrow": "Learn",
+        "title": "Learn",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "interactive": {
+        "eyebrow": "Try it",
+        "title": "Try it",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "question_bank": {
+        "eyebrow": "Practice",
+        "title": "Practice",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "session_length": 10
+    },
+    "section_order": [
+        "explanation",
+        "interactive",
+        "question-bank",
+        "comparison"
+    ],
+    "navigation_stages": [
+        {
+            "id": "learn",
+            "label": "Learn",
+            "sections": [
+                "explanation"
+            ]
+        },
+        {
+            "id": "try-it",
+            "label": "Try it",
+            "sections": [
+                "interactive"
+            ]
+        },
+        {
+            "id": "practice",
+            "label": "Practice",
+            "sections": [
+                "question-bank"
+            ]
+        },
+        {
+            "id": "check",
+            "label": "Check",
+            "sections": [
+                "comparison"
+            ]
+        }
+    ],
+    "comparison": {
+        "eyebrow": "Check",
+        "title": "Check",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "questions": [
+            {
+                "type": "try-1",
+                "prompt": "Which of these do you have to try lots of times to find?",
+                "options": [
+                    "A drawing pin landing point up.",
+                    "A fair dice landing on 6.",
+                    "A fair coin landing heads.",
+                    "Picking a red counter from a bag of 3 red and 7 blue."
+                ],
+                "feedback": [
+                    "Yes. A pin's two ways of landing aren't equally likely, so you have to try it.",
+                    "A dice has 6 equally likely sides, so you can work it out: 1/6.",
+                    "Heads and tails are equally likely, so you can work it out: 1/2.",
+                    "Every counter is equally likely, so you can work it out: 3/10."
+                ],
+                "answer": 0
+            },
+            {
+                "type": "rf-decimal",
+                "prompt": "A spin wheel landed on blue 21 times in 70 spins. What is the relative frequency of blue?",
+                "options": [
+                    "0.3",
+                    "0.7",
+                    "21",
+                    "0.21"
+                ],
+                "feedback": [
+                    "Yes. 21 ÷ 70 = 0.3.",
+                    "That's the relative frequency of not blue.",
+                    "That's how many times. Divide by 70.",
+                    "Divide by 70, the number of spins, not 100."
+                ],
+                "answer": 0
+            },
+            {
+                "type": "relative-frequency",
+                "prompt": "Ari spins a spin wheel 30 times. Dev spins the same wheel 300 times. Whose estimate is better?",
+                "options": [
+                    "Dev's, because he spun it more times.",
+                    "Ari's, because fewer spins means fewer mistakes.",
+                    "Whoever got the bigger relative frequency.",
+                    "They're just as good."
+                ],
+                "feedback": [
+                    "Yes. More spins give a better estimate.",
+                    "More spins give a better estimate, not fewer.",
+                    "A bigger relative frequency isn't a better one. More spins are better.",
+                    "Dev's 300 spins give a better estimate than Ari's 30."
+                ],
+                "answer": 0
+            },
+            {
+                "type": "bias",
+                "prompt": "A spin wheel has 4 equal parts, and 1 is red. It landed on red 400 times in 800 spins. What does this show?",
+                "options": [
+                    "It's probably biased. 400 ÷ 800 = 0.5, far from 0.25.",
+                    "It's fair, because 400 is half of 800.",
+                    "It's biased towards blue.",
+                    "You can't tell, because every spin is random."
+                ],
+                "feedback": [
+                    "Yes. A fair wheel gives red about 1/4 of the time, not half.",
+                    "A fair wheel gives red about 1/4 of the time. 0.5 is far from 0.25.",
+                    "Red came up half the time, far more than 1/4. It's biased towards red.",
+                    "800 spins is plenty. Red came up far more than 1/4 of the time."
+                ],
+                "answer": 0
+            },
+            {
+                "type": "few-tries",
+                "prompt": "A coin landed heads 8 times in 12 flips. Does that prove it's biased?",
+                "options": [
+                    "No. 12 flips is too few to tell.",
+                    "Yes. 12 fair flips always give 6 heads.",
+                    "Yes. 8 is more than half of 12.",
+                    "No. A coin can't be biased."
+                ],
+                "feedback": [
+                    "Yes. A fair coin can easily give 8 heads in 12 flips.",
+                    "A fair coin doesn't give exactly half every time.",
+                    "With only 12 flips, a fair coin can easily give 8 heads.",
+                    "A coin can be biased. 12 flips just isn't enough to tell."
+                ],
+                "answer": 0
+            }
+        ],
+        "summary": {
+            "title": "What you've learned",
+            "points": [
+                {
+                    "text": "Some probabilities can't be worked out. You have to try it lots of times and count."
+                },
+                {
+                    "text": "To estimate a probability, divide how many times it happened by how many tries. This is called the relative frequency."
+                },
+                {
+                    "text": "The more tries, the closer the estimate gets to the real probability."
+                },
+                {
+                    "text": "If the estimate is far from what it should be, it's probably biased. Biased means not fair."
+                },
+                {
+                    "text": "A few tries can't show bias. You need lots."
+                }
+            ]
+        }
+    },
+    "score_activities": [
+        {
+            "id": "step:interactive:0",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:1",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:2",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:3",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:4",
+            "kind": "guided"
+        }
+    ]
+}
