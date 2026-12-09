@@ -705,6 +705,8 @@
             const from = placedIn(itemId);
             if (from === slotId) return;
             const slot = slots.find(entry => entry.id === slotId);
+            if (state.placed[slotId].length >= slotCapacity(slot, items, slots) &&
+                state.placed[slotId].some(id => locked(id))) return;
             if (from) state.placed[from] = state.placed[from].filter(other => other !== itemId);
             // A full box sends its cards back to the row, so a spare card has
             // somewhere to wait.
@@ -762,8 +764,14 @@
                     chip.type = 'button';
                     chip.className = 'best-fit-card best-fit-card--placed';
                     chip.textContent = item.label;
-                    chip.disabled = !canEdit || marked || state.locked.includes(itemId);
-                    chip.addEventListener('click', () => takeBack(itemId));
+                    // A locked card stays put, but its surface still accepts a new
+                    // selected card for this box while the pupil retries.
+                    chip.disabled = !canEdit || marked;
+                    chip.addEventListener('click', event => {
+                        event.stopPropagation();
+                        if (state.selected) place(slotId);
+                        else takeBack(itemId);
+                    });
                     if (state.locked.includes(itemId)) chip.classList.add('is-correct');
                     if (marked) chip.classList.add(right ? 'is-correct' : 'is-incorrect');
                     drop.append(chip);
