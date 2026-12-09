@@ -342,9 +342,185 @@
         };
     }
 
+    const practiceOrder = ['tree-gap', 'count-not-prob', 'whole-prob', 'across', 'branch-prob', 'tree-gap', 'most-common', 'branch-prob', 'fraction-split', 'whole-prob'];
+    const labelSets = [
+        { root: 'Visitors', unit: 'visitor', branches: ['Adult', 'Child'], groups: ['adult visitors', 'child visitors'], split: 'are adults or children', last: ['Tour', 'No tour'], descriptions: ['on a tour', 'not on a tour'] },
+        { root: 'Orders', unit: 'order', branches: ['Small', 'Large'], groups: ['small orders', 'large orders'], split: 'are small or large', last: ['Collected', 'Delivered'], descriptions: ['collected', 'delivered'] },
+        { root: 'Parcels', unit: 'parcel', branches: ['Van', 'Bike'], groups: ['van parcels', 'bike parcels'], split: 'go by van or by bike', last: ['Fragile', 'Not fragile'], descriptions: ['fragile', 'not fragile'] },
+        { root: 'Pupils', unit: 'pupil', branches: ['Walk', 'Bus'], groups: ['pupils who walk', 'bus pupils'], split: 'walk or take the bus', last: ['On time', 'Late'], descriptions: ['on time', 'late'] }
+    ];
+    function pickPractice(random, shared) {
+        return practiceOrder.map((type, index) => ({ type, choice: [1, 2, 4, 6, 7].includes(index), seed: shared.randomInt(0, 4294967295, random) }));
+    }
+    function simplest(feedback, top, bottom) {
+        const common = gcd(top, bottom);
+        return feedback + (common > 1 ? ` In its simplest form that's ${top / common}/${bottom / common}.` : '');
+    }
+    function makeTree(labels, n, branch, a, b) {
+        return { id: 'root', label: labels.root, value: n, children: [branch, n - branch].map((total, i) => ({
+            id: `branch-${i}`, label: labels.branches[i], value: total, children: [
+                { id: `leaf-${i}-0`, label: labels.last[0], value: i ? b : a },
+                { id: `leaf-${i}-1`, label: labels.last[1], value: total - (i ? b : a) }
+            ]
+        })) };
+    }
+    function walkTree(tree, visit) {
+        visit(tree);
+        (tree.children || []).forEach(child => walkTree(child, visit));
+    }
+    function practiceData(item, random, shared) {
+        const int = (min, max) => shared.randomInt(min, max, random);
+        const pick = values => values[int(0, values.length - 1)];
+        for (let attempt = 0; attempt < 1000; attempt++) {
+            const labels = pick(labelSets), n = int(40, 200), branch = int(2, n - 2);
+            const a = int(1, branch - 1), b = int(1, n - branch - 1);
+            const data = { type: item.type, choice: item.choice, labels, n, branch, a, b, rules: [] };
+            data.tree = makeTree(labels, n, branch, a, b);
+            const rule = (value, feedback) => data.rules.push({ value: String(value), feedback });
+            if (item.type === 'tree-gap') {
+                data.gap = pick(['root', 'branch-0', 'branch-1', 'leaf-0-0', 'leaf-0-1', 'leaf-1-0', 'leaf-1-1']);
+                const branchIndex = data.gap.includes('-1') && data.gap.startsWith('branch') ? 1
+                    : data.gap.startsWith('leaf') ? Number(data.gap.split('-')[1]) : 0;
+                const parent = data.tree.children[branchIndex];
+                const leafIndex = data.gap.startsWith('leaf') ? Number(data.gap.split('-')[2]) : 0;
+                data.operation = data.gap === 'root' || data.gap.startsWith('branch') && random() < .5 ? 'add' : 'subtract';
+                const left = data.gap === 'root' ? branch : data.operation === 'add' ? parent.children[0].value : data.gap.startsWith('branch') ? n : parent.value;
+                const right = data.gap === 'root' ? n - branch : data.operation === 'add' ? parent.children[1].value
+                    : data.gap.startsWith('branch') ? data.tree.children[1 - branchIndex].value : parent.children[1 - leafIndex].value;
+                data.left = left; data.right = right;
+                data.answer = String(data.operation === 'add' ? left + right : left - right);
+                data.prompt = 'What number goes where the ? is?';
+                data.feedback = `Yes. ${left} ${data.operation === 'add' ? '+' : '−'} ${right} = ${data.answer}.`;
+                rule(data.operation === 'add' ? Math.abs(left - right) : left + right, data.operation === 'add' ? 'Add the two boxes underneath.' : 'Take away: the box it came from, minus the box next to it.');
+                data.fallback = 'The two boxes on each split add up to the box they came from.';
+                data.figureTree = JSON.parse(JSON.stringify(data.tree));
+                walkTree(data.figureTree, node => {
+                    if (node.id === data.gap) node.value = '?';
+                    else if (data.gap.startsWith('branch')) {
+                        if (data.operation === 'add' && (node.id === 'root' || node.id === `branch-${1 - branchIndex}`)) node.value = null;
+                        if (data.operation === 'subtract' && node.id.startsWith(`leaf-${branchIndex}-`)) node.value = null;
+                    }
+                });
+            } else if (item.type === 'count-not-prob') {
+                data.count = int(1, n - 1);
+                if (data.count * 2 === n) continue;
+                data.prompt = `A frequency tree records ${n} visitors. ${data.count} arrive before noon. What goes in the before-noon box?`;
+                data.answer = String(data.count);
+                data.feedback = 'Yes. A frequency tree shows how many.';
+                rule(`${data.count}/${n}`, 'A frequency tree shows how many, not a probability.');
+                const rounded = Number((data.count / n).toFixed(3));
+                const exact = rounded * n === data.count;
+                rule(exact ? String(rounded) : `${(data.count / n * 100).toFixed(1)}%`, 'A frequency tree shows how many, not a probability.');
+                rule(n - data.count, "That's the visitors after noon.");
+                data.tree = { id: 'root', label: 'Visitors', value: n, children: [
+                    { id: 'before', label: 'Before noon', value: data.count }, { id: 'after', label: 'After noon', value: n - data.count }
+                ] };
+                data.figureTree = JSON.parse(JSON.stringify(data.tree));
+                data.figureTree.children[0].value = '?';
+            } else if (item.type === 'whole-prob' || item.type === 'branch-prob') {
+                data.last = int(0, 1); data.side = int(0, 1);
+                const one = data.tree.children[0].children[data.last].value;
+                const two = data.tree.children[1].children[data.last].value;
+                const total = data.tree.children[data.side].value;
+                const count = data.tree.children[data.side].children[data.last].value;
+                const name = labels.descriptions[data.last];
+                if (item.type === 'whole-prob') {
+                    data.answer = `${one + two}/${n}`;
+                    data.prompt = `One ${labels.unit} is picked at random. What's the probability it's ${name}?`;
+                    data.feedback = simplest(`Yes. ${one} + ${two} = ${one + two}, out of ${n}.`, one + two, n);
+                    rule(`${one}/${n}`, `Add the ${labels.last[data.last]} boxes from both branches.`);
+                    rule(`${one + two}/${total}`, `You're picking from everyone, so the bottom number is ${n}.`);
+                    rule(one + two, `That's how many. Put it over ${n}.`);
+                    data.fallback = `Add the ${labels.last[data.last]} boxes, then put them over ${n}.`;
+                } else {
+                    data.answer = `${count}/${total}`;
+                    data.prompt = `One is picked from the ${labels.groups[data.side]} only. What's the probability it's ${name}?`;
+                    data.feedback = simplest(`Yes. ${count} of the ${total} ${labels.groups[data.side]} are ${name}.`, count, total);
+                    rule(`${count}/${n}`, `You're only picking from ${labels.groups[data.side]}, so the bottom number is ${total}.`);
+                    rule(`${total}/${n}`, `That's the chance of picking ${labels.groups[data.side]}, not of being ${name}.`);
+                    rule(`${count}/${total - count}`, `Put it over all ${total} ${labels.groups[data.side]}, not just the ones that aren't ${name}.`);
+                }
+                data.fractions = true;
+            } else if (item.type === 'across') {
+                data.totalSelected = a + b;
+                const selectedGroup = labels.root === 'Visitors' ? 'visitors on a tour' : labels.root === 'Pupils' ? 'pupils who were on time' : `${labels.descriptions[0]} ${labels.root.toLowerCase()}`;
+                data.prompt = `${n} ${labels.root.toLowerCase()} ${labels.split}. ${a + b} are ${labels.descriptions[0]}. ${a} of the ${labels.groups[0]} are ${labels.descriptions[0]}. How many ${labels.groups[1]} are ${labels.descriptions[0]}?`;
+                data.answer = String(b);
+                data.feedback = `Yes. ${a + b} − ${a} = ${b}.`;
+                rule(a + b + a, `Take away: ${a + b} − ${a}.`);
+                rule(a + b, `That's all the ${selectedGroup}. Take away the ${labels.branches[0].toLowerCase()} ones.`);
+                data.fallback = labels.root === 'Visitors' || labels.root === 'Pupils' ? `Take the ${labels.branches[0].toLowerCase()} ones away from all the ${selectedGroup}.` : `Take the ${labels.branches[0].toLowerCase()} ones away from all the ${labels.descriptions[0]} ones.`;
+                data.figureTree = JSON.parse(JSON.stringify(data.tree));
+                data.figureTree.children.forEach(child => { child.children[0].value = '?'; });
+            } else if (item.type === 'most-common') {
+                data.jobs = ['repair', 'install', 'inspect'];
+                data.teams = [Array.from({ length: 3 }, () => int(1, 28)), Array.from({ length: 3 }, () => int(1, 28))];
+                const sums = data.jobs.map((_, i) => data.teams[0][i] + data.teams[1][i]);
+                const sorted = [...sums].sort((x, y) => y - x);
+                const best = sums.indexOf(sorted[0]);
+                const largest = Math.max(...data.teams.flat());
+                const singleJobs = data.jobs.filter((_, i) => data.teams.some(team => team[i] === largest));
+                if (new Set(sums).size !== 3 || sorted[0] - sorted[1] < 2 || singleJobs.includes(data.jobs[best])) continue;
+                data.best = best;
+                data.prompt = `Two teams record their jobs. Team A: repair ${data.teams[0][0]}, install ${data.teams[0][1]}, inspect ${data.teams[0][2]}. Team B: repair ${data.teams[1][0]}, install ${data.teams[1][1]}, inspect ${data.teams[1][2]}. Which job is most common overall?`;
+                data.answer = `${data.jobs[best]}: ${sums[best]} jobs`;
+                data.feedback = `Yes. ${data.teams[0][best]} + ${data.teams[1][best]} = ${sums[best]}, more than the others.`;
+                data.jobs.forEach((job, i) => {
+                    if (i !== best) rule(`${job}: ${sums[i]} jobs`, `${job} is ${data.teams[0][i]} + ${data.teams[1][i]} = ${sums[i]}. Add both teams for every job.`);
+                });
+                rule("They're all the same", 'Add both teams for every job, then compare.');
+                data.tree = { id: 'root', label: 'Jobs', value: sums.reduce((x, y) => x + y), children: data.teams.map((team, i) => ({
+                    id: `team-${i}`, label: `Team ${i ? 'B' : 'A'}`, value: team.reduce((x, y) => x + y), children: team.map((count, j) => ({ id: `job-${i}-${j}`, label: data.jobs[j], value: count }))
+                })) };
+                data.n = data.tree.value;
+                if (data.n < 40 || data.n > 200) continue;
+            } else if (item.type === 'fraction-split') {
+                data.q = pick([4, 5, 8, 10]); data.p = int(1, data.q - 1);
+                data.n = int(Math.ceil(40 / data.q), Math.floor(200 / data.q)) * data.q;
+                const collected = data.n * data.p / data.q;
+                data.answer = String(data.n - collected);
+                data.prompt = `A tree records ${data.n} orders. ${data.p}/${data.q} are collected from the shop. The rest are delivered. How many are delivered?`;
+                data.feedback = `Yes. ${data.p}/${data.q} of ${data.n} is ${collected}, and ${data.n} − ${collected} = ${data.answer}.`;
+                rule(collected, `That's how many are collected. Take it away from ${data.n}.`);
+                data.fallback = `Work out ${data.p}/${data.q} of ${data.n}, then take it away from ${data.n}.`;
+                data.tree = { id: 'root', label: 'Orders', value: data.n, children: [
+                    { id: 'collected', label: 'Collected', value: collected }, { id: 'delivered', label: 'Delivered', value: data.n - collected }
+                ] };
+                data.figureTree = JSON.parse(JSON.stringify(data.tree));
+                data.figureTree.children.forEach(child => { child.value = '?'; });
+            } else throw new Error(`Unknown frequency tree type: ${item.type}`);
+            const candidates = [data.answer, ...data.rules.map(rule => rule.value)];
+            if (candidates.some((value, i) => candidates.slice(0, i).some(other => value === other || sameFraction(value, other)))) continue;
+            if (data.choice) data.options = shared.shuffle([
+                { label: data.answer, correct: true, feedback: data.feedback },
+                ...data.rules.map(({ value, feedback }) => ({ label: value, correct: false, feedback }))
+            ], random);
+            return data;
+        }
+        throw new Error(`Could not make distinct answers for ${item.type}.`);
+    }
+    function markPractice(data, value) {
+        const matches = (a, b) => a === b || sameFraction(a, b);
+        const correct = matches(String(value), data.answer);
+        return { correct, feedback: correct ? data.feedback : data.rules.find(rule => matches(String(value), rule.value))?.feedback || data.fallback };
+    }
+    function practiceQuestion(data) {
+        const config = { questionType: data.type, prompt: data.prompt,
+            figure(host) {
+                const picture = element('div', '', 'freq-tree-picture');
+                host.append(picture);
+                drawFreqTree(picture, data.figureTree || data.tree);
+            }
+        };
+        return data.choice ? { ...config, input: 'choice', options: data.options }
+            : { ...config, input: 'number', fractions: Boolean(data.fractions), answer: data.answer,
+                feedback: data.feedback, rules: data.rules, fallback: data.fallback };
+    }
+
     const helpers = { element, fractionHtml, pupilTree, drawFreqTree, treeNote,
         travelTree, fractionBoxes, boxNumber, sameFraction, tryTitles, gapAnswers,
-        markGaps, markLate, markFraction, guidedWidget };
+        markGaps, markLate, markFraction, guidedWidget,
+        labelSets, practiceOrder, pickPractice, practiceData, practiceQuestion, markPractice };
     if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
     else window.FrequencyTrees = helpers;
 })();
