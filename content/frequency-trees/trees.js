@@ -351,7 +351,20 @@
         { root: 'Pupils', unit: 'pupil', branches: ['Walk', 'Bus'], groups: ['pupils who walk', 'bus pupils'], split: 'walk or take the bus', last: ['On time', 'Late'], descriptions: ['on time', 'late'] }
     ];
     function pickPractice(random, shared) {
-        return practiceOrder.map((type, index) => ({ type, choice: [1, 2, 4, 6, 7].includes(index), seed: shared.randomInt(0, 4294967295, random) }));
+        const previous = new Map();
+        const repeatedTypes = new Set(['tree-gap', 'whole-prob', 'branch-prob']);
+        return practiceOrder.map((type, index) => {
+            const item = { type, choice: [1, 2, 4, 6, 7].includes(index), seed: shared.randomInt(0, 4294967295, random) };
+            if (repeatedTypes.has(type)) {
+                const earlier = previous.get(type);
+                const labels = labelSets.map((_, i) => i).filter(i => i !== earlier?.labelIndex);
+                item.labelIndex = labels[shared.randomInt(0, labels.length - 1, random)];
+                const total = shared.randomInt(40, earlier ? 199 : 200, random);
+                item.total = earlier && total >= earlier.total ? total + 1 : total;
+                previous.set(type, item);
+            }
+            return item;
+        });
     }
     function simplest(feedback, top, bottom) {
         const common = gcd(top, bottom);
@@ -373,7 +386,10 @@
         const int = (min, max) => shared.randomInt(min, max, random);
         const pick = values => values[int(0, values.length - 1)];
         for (let attempt = 0; attempt < 1000; attempt++) {
-            const labels = pick(labelSets), n = int(40, 200), branch = int(6, n - 6);
+            // Keep the planned labels and total even if a retry consumes more
+            // random values, or the engine changes a seed used in an earlier set.
+            const labels = item.labelIndex === undefined ? pick(labelSets) : labelSets[item.labelIndex];
+            const n = item.total ?? int(40, 200), branch = int(6, n - 6);
             const a = int(3, branch - 3), b = int(3, n - branch - 3);
             const data = { type: item.type, choice: item.choice, labels, n, branch, a, b, rules: [] };
             data.tree = makeTree(labels, n, branch, a, b);

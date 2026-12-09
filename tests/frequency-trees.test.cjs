@@ -166,6 +166,22 @@ test('frequency trees: 200 full 32-bit seeds independently verify every split, a
     assert.equal(gaps.size, 7);
 });
 
+test('frequency trees: sets never repeat a question across 200 full 32-bit seeds', () => {
+    const seeds = [11, 222, 3333, ...Array.from({ length: 200 }, (_, index) => Math.imul(index + 1, 2654435761) >>> 0)];
+    for (const seed of seeds) {
+        const items = H.pickPractice(E.seededRandom(seed), E);
+        const data = items.map(item => H.practiceData(item, E.seededRandom(item.seed), E));
+        const keys = data.map(question => JSON.stringify([question.prompt, question.tree, question.answer]));
+        const displayedKeys = data.map(question => JSON.stringify([question.prompt, question.figureTree || question.tree, question.answer]));
+        assert.equal(new Set(keys).size, 10, `Repeated question for seed ${seed}`);
+        assert.equal(new Set(displayedKeys).size, 10, `Repeated displayed question for seed ${seed}`);
+        for (const [first, second] of [[0, 5], [2, 9], [4, 7]]) {
+            assert.notEqual(data[first].tree.value, data[second].tree.value, `Repeated total for seed ${seed}, ${items[first].type}`);
+            assert.notEqual(data[first].tree.label, data[second].tree.label, `Repeated labels for seed ${seed}, ${items[first].type}`);
+        }
+    }
+});
+
 const digitValue = groups => ({ digits: Object.fromEntries(Object.entries(groups).flatMap(([id, value]) =>
     [...String(value).padStart(2, '0')].map((digit, i) => [`${id}:${i ? 'right' : 'left'}`, digit]))) });
 test('frequency trees: guided gaps mark together and preserve correct groups', () => {
