@@ -19,7 +19,11 @@
             "branch-prob": "frequency-trees",
             "most-common": "frequency-trees",
             "fraction-split": "frequency-trees",
-            "frequency-trees": "frequency-trees"
+            "check-shows": "frequency-trees",
+            "check-adding": "frequency-trees",
+            "check-subtracting": "frequency-trees",
+            "check-whole": "frequency-trees",
+            "check-branch": "frequency-trees"
         }
     },
     "explanation": {
@@ -84,10 +88,113 @@
         "hide_heading": true,
         "questions": [
             {
-                "type": "frequency-trees",
-                "prompt": "Check is coming later."
+                "type": "check-shows",
+                "prompt": "What does each box in a frequency tree show?",
+                "options": [
+                    "How many are in that group.",
+                    "The chance of being in that group.",
+                    "The total of the whole tree.",
+                    "The difference between two groups."
+                ],
+                "feedback": [
+                    "Yes. A frequency tree shows how many, not a probability.",
+                    "A frequency tree shows how many. The chance comes from putting that over a total.",
+                    "Only the first box shows the whole group. The others show the smaller groups.",
+                    "Each box shows how many are in its own group."
+                ],
+                "answer": 0
+            },
+            {
+                "type": "check-adding",
+                "prompt": "A box shows 45. It splits into two boxes showing 20 and 30. What's wrong?",
+                "options": [
+                    "20 + 30 = 50, not 45. The two boxes must add up to 45.",
+                    "Nothing. The boxes can be any numbers.",
+                    "30 should be bigger than 45.",
+                    "The top box should be 20 × 30."
+                ],
+                "feedback": [
+                    "Yes. The numbers on each split add up to the number they came from.",
+                    "The two boxes must add up to the box they came from: 45.",
+                    "Each box is part of 45, so it can't be bigger.",
+                    "Add the two boxes, don't multiply."
+                ],
+                "answer": 0
+            },
+            {
+                "type": "check-subtracting",
+                "prompt": "A library records 84 loans. 49 are fiction and the rest are non-fiction. What goes in the non-fiction box?",
+                "options": [
+                    "35",
+                    "133",
+                    "49",
+                    "84"
+                ],
+                "feedback": [
+                    "Yes. 84 − 49 = 35.",
+                    "Take away, don't add: 84 − 49.",
+                    "That's the fiction box.",
+                    "That's all the loans."
+                ],
+                "answer": 0
+            },
+            {
+                "type": "check-whole",
+                "prompt": "A pupil is picked at random. What's the probability they're in a club?",
+                "options": [
+                    "31/80",
+                    "18/80",
+                    "13/35",
+                    "18/45"
+                ],
+                "feedback": [
+                    "Yes. 18 + 13 = 31 club pupils, out of 80.",
+                    "That's only Year 10. Add the club pupils from both years.",
+                    "That's only Year 11, out of Year 11. Add both years and put them over 80.",
+                    "That's only Year 10, out of Year 10. Add both years and put them over 80."
+                ],
+                "answer": 0,
+                "tree": true
+            },
+            {
+                "type": "check-branch",
+                "prompt": "A pupil is picked from Year 11 only. What's the probability they're in a club?",
+                "options": [
+                    "13/35",
+                    "13/80",
+                    "31/80",
+                    "35/80"
+                ],
+                "feedback": [
+                    "Yes. 13 of the 35 Year 11 pupils are in a club.",
+                    "You're only picking from Year 11, so the bottom number is 35.",
+                    "That's all the club pupils. Only count Year 11.",
+                    "That's the chance of picking a Year 11 pupil, not of being in a club."
+                ],
+                "answer": 0,
+                "tree": true
             }
-        ]
+        ],
+        "summary": {
+            "title": "What you've learned",
+            "points": [
+                {
+                    "text": "A frequency tree splits a group into smaller groups and shows how many are in each."
+                },
+                {
+                    "text": "The numbers on each split add up to the number they came from."
+                },
+                {
+                    "text": "To fill a gap, take away."
+                },
+                {
+                    "text": "To pick from everyone, put the count over the whole total."
+                },
+                {
+                    "text": "To pick from one group only, put the count over that group's number."
+                }
+            ]
+        }
     },
     "score_activities": [
         {

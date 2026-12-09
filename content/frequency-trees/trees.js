@@ -63,6 +63,7 @@
         entries.forEach(entry => {
             const node = element('div', '', 'freq-tree-node');
             node.dataset.nodeId = entry.id;
+            node.dataset.parentId = entry.parent?.id || '';
             const column = depth ? entry.level / depth : .5;
             node.style.left = `calc(${column * 100}% + ${32 - column * 64}px)`;
             node.style.top = `${44 + entry.row * 80}px`;
@@ -517,10 +518,23 @@
                 feedback: data.feedback, rules: data.rules, fallback: data.fallback };
     }
 
+    function checkTree() {
+        return { id: 'pupils', label: 'Pupils', value: 80, children: [
+            { id: 'year-10', label: 'Year 10', value: 45, children: [
+                { id: 'year-10-club', label: 'Club', value: 18 },
+                { id: 'year-10-no-club', label: 'No club', value: 27 }
+            ] },
+            { id: 'year-11', label: 'Year 11', value: 35, children: [
+                { id: 'year-11-club', label: 'Club', value: 13 },
+                { id: 'year-11-no-club', label: 'No club', value: 22 }
+            ] }
+        ] };
+    }
+
     const helpers = { element, fractionHtml, pupilTree, drawFreqTree, treeNote,
         travelTree, fractionBoxes, boxNumber, sameFraction, tryTitles, gapAnswers,
         markGaps, markLate, markFraction, guidedWidget,
-        labelSets, practiceOrder, pickPractice, practiceData, practiceQuestion, markPractice };
+        checkTree, labelSets, practiceOrder, pickPractice, practiceData, practiceQuestion, markPractice };
     if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
     else window.FrequencyTrees = helpers;
 })();
