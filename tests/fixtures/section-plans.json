@@ -401,5 +401,11 @@
     "interactive",
     "question-bank",
     "comparison"
+  ],
+  "frequency-trees": [
+    "explanation",
+    "interactive",
+    "question-bank",
+    "comparison"
   ]
 }
