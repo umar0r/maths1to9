@@ -7,23 +7,23 @@
     const screens = [
         {
             title: 'An expected outcome is about how many times something will happen.',
-            line: "You know a fair coin lands on heads about half the time. This spinner has 4 equal parts, and 1 is red, so red comes up about 1 time in every 4 spins. Spin it 200 times and you'd expect about 50 reds."
+            line: "This spinner has 4 equal parts, and one of them is red. If you spin it 200 times, you would expect it to land on red about 50 times."
         },
         {
             title: 'To work it out, multiply the probability by the number of tries.',
-            line: `This spinner has 3 Win parts out of 8, so the probability of a win is ${H.fractionHtml(3, 8)}. Spin it 240 times.`
+            line: `This spinner has 8 equal parts, and 3 of them say Win. So the probability of a win is ${H.fractionHtml(3, 8)}. If you spin it 240 times, you would expect ${H.fractionHtml(3, 8)} × 240 wins.`
         },
         {
             title: 'The answer is a number of times, not a probability.',
-            line: `The probability a seed grows is 0.4. Plant 200 seeds and you'd expect 0.4 × 200 = 80 to grow. Write 80, not ${H.fractionHtml(80, 200)}.`
+            line: `The probability that a seed grows is 0.4. If you plant 200 seeds, you would expect 0.4 × 200 = 80 of them to grow. So the answer is 80 seeds, not ${H.fractionHtml(80, 200)}.`
         },
         {
             title: 'You can use the results of an experiment too.',
-            line: `At a stall, 14 out of 100 visitors bought a drink. For the next 500 visitors, you'd expect ${H.fractionHtml(14, 100)} × 500 = 70 to buy one.`
+            line: `At a stall, 14 out of 100 visitors bought a drink. If 500 more visitors come, you would expect ${H.fractionHtml(14, 100)} × 500 = 70 of them to buy a drink.`
         },
         {
             title: "Expected doesn't mean exactly.",
-            line: "Flip a fair coin 64 times and you'd expect 32 heads. You might get 29 or 35 instead. That's chance, not a mistake."
+            line: "If you flip a fair coin 64 times, you would expect 32 heads. But you might get 29, or 35. That's just chance. It doesn't mean something went wrong."
         }
     ];
 
