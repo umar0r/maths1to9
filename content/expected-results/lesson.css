@@ -54,3 +54,17 @@ body[data-lesson-id="expected-results"] [data-screen-heading][tabindex="-1"]:foc
 .scatter-bar-chart__bar { fill: var(--primary); }
 .expected-chart-line { stroke: #334155; stroke-width: 1.5; stroke-dasharray: 5 4; }
 .expected-chart-label { fill: #334155; font-size: 11px; text-anchor: start; }
+
+/* The shared digit cards fill one number gap at a time in the working. */
+.expected-picture-caption { text-align: center; }
+.expected-guided-working { display: grid; justify-items: center; gap: .8rem; margin: 1.5rem auto; }
+.expected-guided-working[hidden] { display: none; }
+.expected-guided-line { display: flex; align-items: center; justify-content: center; gap: .5rem; font-size: clamp(1.05rem, 4vw, 1.4rem); font-weight: 800; }
+.expected-number-gap { display: inline-flex; gap: .15rem; }
+.expected-number-gap .digit-card-slot { width: 2rem; min-width: 0; height: 44px; padding: 0; font-size: 1.2rem; }
+.expected-results__count.is-correct-ring { border-color: #15803d; color: #15803d; }
+.expected-results__tap:disabled { opacity: 1; color: inherit; cursor: default; }
+@media (max-width: 400px) {
+    .expected-guided-line { gap: .35rem; }
+    .expected-number-gap .digit-card-slot { width: 1.75rem; }
+}
