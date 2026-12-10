@@ -385,8 +385,193 @@
         };
     }
 
+    const practiceOrder = ['spinner', 'decimal', 'table', 'not', 'decimal', 'fair', 'round', 'table', 'spinner', 'not'];
+    const spinnerColours = { red: '#fca5a5', blue: '#93c5fd', green: '#86efac', yellow: '#fde047' };
+    const contextCounts = { spinner: 4, decimal: 4, table: 2, not: 3, round: 3 };
+
+    function pickPractice(random, shared) {
+        const previous = new Map();
+        return practiceOrder.map((type, index) => {
+            const item = { type, choice: [1, 3, 5, 7, 8].includes(index), seed: shared.randomInt(0, 4294967295, random) };
+            if (contextCounts[type]) {
+                // A repeated type has a different context even if the runner
+                // changes its seed to avoid a seed used in an earlier session.
+                const contexts = Array.from({ length: contextCounts[type] }, (_, context) => context)
+                    .filter(context => context !== previous.get(type));
+                item.context = contexts[shared.randomInt(0, contexts.length - 1, random)];
+                previous.set(type, item.context);
+            }
+            return item;
+        });
+    }
+
+    const decimal = value => String(Number(value.toFixed(8)));
+    function rational(value) {
+        const parts = String(value).trim().replace(/,/g, '').replace(/−/g, '-').split('/');
+        if (parts.length > 2 || parts.some(part => !/^-?\d+(\.\d+)?$/.test(part))) return null;
+        const pairs = parts.map(part => [Number(part.replace('.', '')), 10 ** (part.split('.')[1] || '').length]);
+        const [a, b] = pairs[0], [c, d] = pairs[1] || [1, 1];
+        return c === 0 ? null : [a * d, b * c];
+    }
+    function sameValue(a, b) {
+        if (String(a) === String(b)) return true;
+        const left = rational(a), right = rational(b);
+        return Boolean(left && right && left[0] * right[1] === right[0] * left[1]);
+    }
+
+    function practiceData(item, random, shared) {
+        const int = (min, max) => shared.randomInt(min, max, random);
+        const pick = values => values[int(0, values.length - 1)];
+        for (let attempt = 0; attempt < 1000; attempt++) {
+            const context = item.context ?? int(0, (contextCounts[item.type] || 1) - 1);
+            const data = { type: item.type, choice: item.choice, context, rules: [] };
+            const rule = (value, feedback) => data.rules.push({ value: typeof value === 'number' ? decimal(value) : value, feedback });
+            if (item.type === 'spinner') {
+                data.q = pick([4, 5, 6, 8, 10]);
+                data.k = int(2, data.q - 1);
+                data.n = data.q * int(10, 60);
+                data.colour = Object.keys(spinnerColours)[context];
+                const { q, k, n, colour } = data;
+                const part = n / q;
+                data.expected = part * k;
+                data.answer = String(data.expected);
+                data.prompt = `A fair spinner has ${q} equal parts. ${k} are ${colour}. It's spun ${n} times. How many times would you expect it to land on ${colour}?`;
+                data.feedback = `Yes. ${n} ÷ ${q} = ${part}, and ${part} × ${k} = ${data.answer}.`;
+                rule(part, `That's for one part. Multiply by ${k}.`);
+                rule(n * k, `You also need to divide by the ${q} parts.`);
+                rule(n - data.expected, `That's how many don't land on ${colour}.`);
+                data.fallback = `Divide ${n} by ${q}, then multiply by ${k}.`;
+            } else if (item.type === 'decimal') {
+                data.pNumerator = pick([10, 20, 30, 40, 50, 60, 70, 80, 90, 25, 75]);
+                data.p = data.pNumerator / 100;
+                data.n = int(2, 25) * 20;
+                const { p, n } = data;
+                data.expected = data.pNumerator * n / 100;
+                data.answer = String(data.expected);
+                data.prompt = [
+                    `The probability a seed grows is ${p}. ${n} seeds are planted. How many would you expect to grow?`,
+                    `The probability a bus is late is ${p}. There are ${n} buses. How many would you expect to be late?`,
+                    `The probability a pack is rejected is ${p}. ${n} packs are checked. How many would you expect to be rejected?`,
+                    `The probability a team wins a match is ${p}. It plays ${n} matches. How many would you expect it to win?`
+                ][context];
+                data.feedback = `Yes. ${p} × ${n} = ${data.answer}.`;
+                rule(p, `That's the probability. Multiply it by ${n}.`);
+                rule(n - data.expected, "That's how many times it doesn't happen.");
+                rule(data.expected * 10, `Check the size. ${p} is less than 1, so the answer is less than ${n}.`);
+                data.fallback = `Work out ${p} × ${n}.`;
+            } else if (item.type === 'table') {
+                data.total = pick([50, 100]);
+                const total = data.total;
+                const a = int(3, total - 6), b = int(3, total - a - 3), c = total - a - b;
+                const names = context === 0 ? ['Red', 'Blue', 'Green'] : ["Didn't stop", "Stopped but didn't buy", 'Bought a drink'];
+                data.rows = names.map((name, index) => ({ name, count: [a, b, c][index] }));
+                data.rowIndex = context === 0 ? int(0, 2) : 2;
+                data.r = data.rows[data.rowIndex].count;
+                data.row = names[data.rowIndex].toLowerCase();
+                data.n = total * int(2, 1000 / total);
+                const { n, r, row } = data;
+                const lots = n / total;
+                data.title = `${total} ${context === 0 ? 'spins' : 'visitors'}`;
+                data.expected = r * lots;
+                data.answer = String(data.expected);
+                data.prompt = context === 0
+                    ? `The spinner is spun ${n} more times. How many times would you expect it to land on ${row}?`
+                    : `How many of the next ${n} visitors would you expect to buy a drink?`;
+                data.feedback = `Yes. ${n} ÷ ${total} = ${lots}, and ${lots} × ${r} = ${data.answer}.`;
+                rule(r, `That's for the first ${total}. You need ${n}.`);
+                rule(lots, `${n} ÷ ${total} = ${lots}. Now multiply by ${r}.`);
+                rule(n - data.expected, context === 0 ? `That's how many times it won't land on ${row}.` : "That's how many won't buy a drink.");
+                data.fallback = `Divide ${n} by ${total}, then multiply by ${r}.`;
+            } else if (item.type === 'not') {
+                data.n = int(2, 20) * 50;
+                data.pNumerator = pick([12, 16, 24, 28, 32, 36, 44, 48, 20, 30, 40, 60, 70]);
+                data.p = data.pNumerator / 100;
+                const { n, p } = data;
+                data.x = data.pNumerator * n / 100;
+                data.expected = n - data.x;
+                data.answer = String(data.expected);
+                data.prompt = [
+                    `A box holds ${n} buttons. The probability a button is square is ${p}. How many buttons would you expect not to be square?`,
+                    `A shop sells ${n} light bulbs. The probability a bulb is faulty is ${p}. How many would you expect not to be faulty?`,
+                    `A fair sells ${n} tickets. The probability a ticket wins a prize is ${p}. How many would you expect not to win?`
+                ][context];
+                const ones = ['square ones', 'faulty ones', 'winning tickets'][context];
+                const event = ['square', 'faulty', 'a winner'][context];
+                const pluralEvent = ['square', 'faulty', 'winners'][context];
+                data.feedback = `Yes. ${p} × ${n} = ${data.x}, and ${n} − ${data.x} = ${data.answer}.`;
+                rule(data.x, `That's the ${ones}. Take them away from ${n}.`);
+                rule((100 - data.pNumerator) / 100, `That's the probability it's not ${event}. Multiply it by ${n}.`);
+                rule(n - p, `You took the probability away from ${n}. Work out how many are ${pluralEvent} first.`);
+                data.fallback = `Work out how many are ${pluralEvent}, then take that away from ${n}.`;
+            } else if (item.type === 'fair') {
+                data.n = 6 * int(5, 20);
+                const n = data.n;
+                data.expected = n / 6;
+                data.answer = `You'd expect about ${n / 6} sixes, but you might get a few more or fewer.`;
+                data.prompt = `A fair dice is rolled ${n} times. Which is true?`;
+                data.feedback = `Yes. A six is 1/6, so you'd expect about ${n} ÷ 6 = ${n / 6}. Expected means about, not exactly.`;
+                rule(`You will get exactly ${n / 6} sixes.`, 'Expected means about, not exactly. Chance makes the real count go up and down.');
+                rule(`You'd expect about ${n / 2} sixes.`, `A dice has 6 sides, so a six is 1/6, not 1/2. ${n} ÷ 6 = ${n / 6}.`);
+                rule("If there's been no six for a while, a six is more likely next.", "A dice doesn't remember. Every roll is still 1/6.");
+            } else if (item.type === 'round') {
+                data.pNumerator = int(1, 15);
+                data.p = data.pNumerator / 100;
+                data.n = int(100, 999);
+                const { p, n } = data;
+                const hundredths = data.pNumerator * n;
+                if (hundredths % 100 === 0 || hundredths % 100 === 50) continue;
+                data.raw = hundredths / 100;
+                data.expected = Math.round(data.raw);
+                data.answer = String(data.expected);
+                data.unit = ['pack', 'pupil', 'egg'][context];
+                data.prompt = [
+                    `The probability a pack is rejected is ${p}. ${n} packs are checked. About how many would you expect to be rejected? Round to a whole number.`,
+                    `The probability a pupil is absent is ${p}. There are ${n} pupils. About how many would you expect to be absent? Round to a whole number.`,
+                    `The probability an egg is cracked is ${p}. There are ${n} eggs. About how many would you expect to be cracked? Round to a whole number.`
+                ][context];
+                data.feedback = `Yes. ${p} × ${n} = ${data.raw}, which rounds to ${data.answer}.`;
+                rule(data.raw, `You can't have part of a ${data.unit}. Round to the nearest whole number.`);
+                rule(data.raw < data.expected ? Math.floor(data.raw) : Math.ceil(data.raw),
+                    `Round to the nearest whole number. ${data.raw} rounds to ${data.answer}.`);
+                data.fallback = `Work out ${p} × ${n}, then round to a whole number.`;
+            } else throw new Error(`Unknown expected outcomes type: ${item.type}.`);
+
+            const candidates = [data.answer, ...data.rules.map(rule => rule.value)];
+            if (candidates.some((value, index) => candidates.slice(0, index).some(other => sameValue(value, other)))) continue;
+            if (data.choice) data.options = shared.shuffle([
+                { label: data.answer, correct: true, feedback: data.feedback },
+                ...data.rules.map(({ value, feedback }) => ({ label: value, correct: false, feedback }))
+            ], random);
+            return data;
+        }
+        throw new Error(`Could not make distinct answers for ${item.type}.`);
+    }
+
+    function markPractice(data, value) {
+        const correct = sameValue(value, data.answer);
+        return { correct, feedback: correct ? data.feedback
+            : data.rules.find(rule => sameValue(value, rule.value))?.feedback || data.fallback };
+    }
+
+    function practiceQuestion(data) {
+        const config = { questionType: data.type, prompt: data.prompt };
+        if (data.type === 'spinner') config.figure = host => drawSpinWheel(host, {
+            slices: Array.from({ length: data.q }, (_, part) => ({
+                colour: part < data.k ? spinnerColours[data.colour] : '#fff', label: ''
+            })),
+            label: `A fair spinner with ${data.q} equal parts, ${data.k} ${data.colour}.`
+        });
+        if (data.type === 'table') config.figure = host => drawResults(host, {
+            title: data.title, rows: data.rows, total: data.total
+        });
+        return data.choice ? { ...config, input: 'choice', options: data.options }
+            : { ...config, input: 'number', answer: data.answer, feedback: data.feedback,
+                rules: data.rules, fallback: data.fallback };
+    }
+
     const helpers = { element, fractionHtml, drawSpinWheel, drawSplitBar, drawResults, barChart, arrowNote,
-        tryTitles, tryAnswers, tryWidths, gapNumber, markRow, markTry, guidedWidget };
+        tryTitles, tryAnswers, tryWidths, gapNumber, markRow, markTry, guidedWidget,
+        practiceOrder, spinnerColours, pickPractice, practiceData, sameValue, markPractice, practiceQuestion };
     if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
     else window.ExpectedOutcomes = helpers;
 })();
