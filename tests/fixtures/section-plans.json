@@ -407,5 +407,11 @@
     "interactive",
     "question-bank",
     "comparison"
+  ],
+  "expected-results": [
+    "explanation",
+    "interactive",
+    "question-bank",
+    "comparison"
   ]
 }

@@ -1,0 +1,209 @@
+{
+    "id": "expected-results",
+    "slug": "expected-results",
+    "title": "Expected outcomes",
+    "subtitle": "Work out how many times you'd expect something to happen.",
+    "navigation": {
+        "back_button": true
+    },
+    "assessment": {
+        "question_types": {
+            "try-1": "expected-frequency",
+            "try-2": "expected-frequency",
+            "try-3": "expected-frequency",
+            "spinner": "expected-frequency",
+            "decimal": "expected-frequency",
+            "table": "expected-frequency",
+            "not": "expected-frequency",
+            "round": "expected-frequency",
+            "fair": "randomness-and-fairness",
+            "check-meaning": "expected-frequency",
+            "check-multiply": "expected-frequency",
+            "check-number": "expected-frequency",
+            "check-experiment": "expected-frequency",
+            "check-chance": "randomness-and-fairness"
+        }
+    },
+    "explanation": {
+        "eyebrow": "Learn",
+        "title": "Learn",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "interactive": {
+        "eyebrow": "Try it",
+        "title": "Try it",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "question_bank": {
+        "eyebrow": "Practice",
+        "title": "Practice",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "session_length": 10
+    },
+    "section_order": [
+        "explanation",
+        "interactive",
+        "question-bank",
+        "comparison"
+    ],
+    "navigation_stages": [
+        {
+            "id": "learn",
+            "label": "Learn",
+            "sections": [
+                "explanation"
+            ]
+        },
+        {
+            "id": "try-it",
+            "label": "Try it",
+            "sections": [
+                "interactive"
+            ]
+        },
+        {
+            "id": "practice",
+            "label": "Practice",
+            "sections": [
+                "question-bank"
+            ]
+        },
+        {
+            "id": "check",
+            "label": "Check",
+            "sections": [
+                "comparison"
+            ]
+        }
+    ],
+    "comparison": {
+        "eyebrow": "Check",
+        "title": "Check",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "questions": [
+            {
+                "type": "check-meaning",
+                "prompt": "A fair spinner has 4 equal parts. 1 part is red. Sam spins it 100 times. What is the expected outcome for red?",
+                "options": [
+                    "About 25 spins should land on red.",
+                    "The probability of red is 1/4.",
+                    "Red should come up 1 time, because it's 1 part.",
+                    "About 75 spins should land on red."
+                ],
+                "feedback": [
+                    "Yes. Red is one part out of four, and a quarter of 100 is 25.",
+                    "That's the probability. The expected outcome is a number of spins.",
+                    "Red is one part out of four, so it comes up about a quarter of the time, not just once.",
+                    "75 is how many land on the other parts."
+                ],
+                "answer": 0
+            },
+            {
+                "type": "check-multiply",
+                "prompt": "The probability a seed grows is 3/5. Priya plants 40 seeds. Which working gives how many should grow?",
+                "options": [
+                    "3/5 × 40",
+                    "40 ÷ 3/5",
+                    "3 × 40",
+                    "3/5 + 40"
+                ],
+                "feedback": [
+                    "Yes. Multiply the probability by the number of tries: 40 ÷ 5 × 3 = 24.",
+                    "Multiply, don't divide.",
+                    "You also need to divide by 5.",
+                    "Multiply, don't add."
+                ],
+                "answer": 0
+            },
+            {
+                "type": "check-number",
+                "prompt": "The probability a plant flowers is 0.6. Tom grows 150 plants. He works out how many plants he would expect to flower. Which answer is written correctly?",
+                "options": [
+                    "90",
+                    "90/150",
+                    "60",
+                    "900"
+                ],
+                "feedback": [
+                    "Yes. 0.6 × 150 = 90 plants.",
+                    "That's a probability again. Write just the number of plants.",
+                    "0.6 isn't 60 plants. Work out 0.6 × 150.",
+                    "That's 6 × 150. 0.6 is less than 1, so the answer is less than 150."
+                ],
+                "answer": 0
+            },
+            {
+                "type": "check-experiment",
+                "prompt": "Mia spins a spinner 50 times and gets blue 12 times. Which working gives how many blues to expect in 200 spins?",
+                "options": [
+                    "12/50 × 200",
+                    "50/12 × 200",
+                    "12 × 200",
+                    "12/200 × 50"
+                ],
+                "feedback": [
+                    "Yes. It landed on blue 12 times out of 50, so multiply 12/50 by the 200 spins.",
+                    "The fraction is upside down. It should be the number of blues over the number of spins.",
+                    "You also need to divide by the 50 spins.",
+                    "12 blues came from 50 spins, not 200."
+                ],
+                "answer": 0
+            },
+            {
+                "type": "check-chance",
+                "prompt": "A fair coin is flipped 64 times. It lands on heads 29 times. Which is true?",
+                "options": [
+                    "That's fine. You'd expect about 32, but chance means the real count can be a bit different.",
+                    "The coin must be biased, because it wasn't exactly 32.",
+                    "The next flips are more likely to be heads, to catch up.",
+                    "You'd expect 29 heads next time too."
+                ],
+                "feedback": [
+                    "Yes. Expected means about, not exactly.",
+                    "Being a few off is normal. Expected means about, not exactly.",
+                    "A coin doesn't remember. Each flip is still 1/2.",
+                    "A fair coin is still 1/2, so you'd still expect 32."
+                ],
+                "answer": 0
+            }
+        ],
+        "summary": {
+            "title": "What you've learned",
+            "points": [
+                {
+                    "text": "An expected outcome is about how many times something will happen."
+                },
+                {
+                    "text": "Multiply the probability by the number of tries."
+                },
+                {
+                    "text": "The answer is a number of times, not a probability."
+                },
+                {
+                    "text": "You can use the results of an experiment as the probability."
+                },
+                {
+                    "text": "Expected doesn't mean exactly. Chance makes it go up and down."
+                }
+            ]
+        }
+    },
+    "score_activities": [
+        {
+            "id": "step:interactive:0",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:1",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:2",
+            "kind": "guided"
+        }
+    ]
+}
