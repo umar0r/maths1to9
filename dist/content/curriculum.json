@@ -150,13 +150,13 @@
       "lessons": [
         {"folder":"probability-scale","title":"The probability scale","subtitle":"Describe likelihood using words, fractions, decimals and percentages.","skills":["probability-scale","probability-forms"]},
         {"folder":"theoretical-probability","title":"Calculating probability","subtitle":"Count the ways something can happen and write its probability as a fraction.","skills":["theoretical-probability"]},
-        {"folder":"venn-diagrams-and-set-notation","title":"Venn diagrams and set notation","subtitle":"Organise overlapping sets and calculate probabilities.","skills":["venn-diagrams","set-notation-probability"]},
         {"folder":"probability-from-tables","title":"Calculating probability from tables","subtitle":"Use a table to work out the chance of picking someone.","skills":["probability-from-tables"]},
         {"folder":"mutually-exclusive-and-exhaustive-events","title":"Mutually exclusive events","subtitle":"Work out the chance of something not happening.","skills":["mutually-exclusive-events","probability-complement"]},
         {"folder":"possibility-spaces","title":"Possibility spaces","subtitle":"List every result so you can work out a probability.","skills":["systematic-outcomes","possibility-spaces"]},
         {"folder":"relative-frequency","title":"Relative frequency","subtitle":"Estimate a probability from what really happened.","skills":["experimental-probability","relative-frequency"]},
         {"folder":"frequency-trees","title":"Frequency trees","subtitle":"Split a group into smaller groups and count each one.","skills":["frequency-trees"]},
         {"folder":"expected-results","title":"Expected outcomes","subtitle":"Work out how many times you'd expect something to happen.","skills":["expected-frequency","randomness-and-fairness"]},
+        {"folder":"venn-diagrams","title":"Venn diagrams","subtitle":"Sort things into two circles that overlap.","skills":["venn-diagrams"]},
         {"folder":"tree-diagrams","title":"Tree diagrams","subtitle":"Calculate probabilities for independent and dependent events.","skills":["tree-diagrams","independent-events","dependent-events"]}
       ]
     },
