@@ -63,13 +63,13 @@ async function fillSlot(page, slot, digit) {
     return true;
 }
 
-module.exports = async function solve(page) {
-    const main = page.locator('.lesson-controls button.button--primary:visible');
-    if (!await main.count() || (await main.innerText()).trim() !== 'Check') return false;
-    const root = page.locator('.question-card:visible');
-    const prompt = (await root.locator('.question-prompt').innerText()).replace(/\s+/g, ' ').trim();
+// The generic phone runner detects unchanged visible text across turns.
+// Moving a clothing card changes its position, not its words, so finish the
+// sort in one solver call rather than spending one runner turn on each card.
+async function sortClothing(root) {
     const cards = root.locator('.venn-word-card');
-    if (await cards.count()) {
+    let changed = false;
+    for (let action = 0; action < 48; action++) {
         const details = await cards.evaluateAll(nodes => nodes.map(node => ({
             label: [...node.children].map(span => span.textContent).join(' '),
             selected: node.getAttribute('aria-pressed') === 'true',
@@ -78,25 +78,35 @@ module.exports = async function solve(page) {
         const expected = label => label.startsWith('black ') ? (label.endsWith('hoodie') ? 'both' : 'left')
             : label.endsWith('hoodie') ? 'right' : 'outside';
         const selected = details.findIndex(card => card.selected);
-        if (selected >= 0) { await cards.nth(selected).click(); return true; }
+        if (selected >= 0) { await cards.nth(selected).click(); changed = true; continue; }
         const wrong = details.findIndex(card => card.part !== expected(card.label));
-        if (wrong < 0) return false;
+        if (wrong < 0) return changed;
         const card = details[wrong], target = expected(card.label);
-        if (card.part) { await cards.nth(wrong).click(); return true; }
+        if (card.part) { await cards.nth(wrong).click(); changed = true; continue; }
         const occupants = details.map((entry, index) => ({ ...entry, index })).filter(entry => entry.part === target);
         if (occupants.length === 4) {
             const misplaced = occupants.find(entry => expected(entry.label) !== target);
             if (!misplaced) throw new Error('Full Venn part has no card that can move out.');
             await cards.nth(misplaced.index).click();
-            return true;
+            changed = true; continue;
         }
         await cards.nth(wrong).click();
         // A placed card is also a destination; use it when it covers the part button.
         if (occupants.length) await cards.nth(occupants[0].index).click();
         else await root.getByRole('button', { name: { left: 'Black only', both: 'Both circles',
             right: 'Hoodies only', outside: 'Outside both circles' }[target], exact: true }).click();
-        return true;
+        changed = true;
     }
+    throw new Error('Venn clothing solver could not finish the sort.');
+}
+
+module.exports = async function solve(page) {
+    const main = page.locator('.lesson-controls button.button--primary:visible');
+    if (!await main.count() || (await main.innerText()).trim() !== 'Check') return false;
+    const root = page.locator('.question-card:visible');
+    const prompt = (await root.locator('.question-prompt').innerText()).replace(/\s+/g, ' ').trim();
+    const cards = root.locator('.venn-word-card');
+    if (await cards.count()) return sortClothing(root);
     if (prompt.startsWith('Tap the part for pupils')) {
         const left = root.getByRole('button', { name: 'PS5 only', exact: true });
         if (await left.getAttribute('aria-pressed') === 'true') return false;
