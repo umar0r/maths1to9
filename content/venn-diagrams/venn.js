@@ -511,7 +511,195 @@
         return index === 0 ? sortWidget() : index === 1 ? partWidget() : gapWidget(index);
     }
 
-    const helpers = { element, drawVenn, arrowNote, geometry, partAt, parts, clothes, tryTitles, gapNumber, markSort, markPart, markGaps, guidedWidget };
+    const practiceOrder = ['where', 'only', 'overlap', 'neither', 'read', 'only', 'overlap', 'where', 'neither', 'read'];
+    const whereSituations = [
+        {
+            intro: 'Films are sorted into two circles: comedy and action.',
+            details: {
+                both: ['One film is a comedy and an action film.', 'In the overlap', "Yes. It's a comedy and an action film.", 'The overlap is for films that are a comedy and an action film.'],
+                left: ["One film is a comedy, but it isn't an action film.", 'In the comedy circle only', "Yes. It's a comedy, but it isn't an action film.", "That part is for comedies that aren't action films."],
+                right: ["One film is an action film, but it isn't a comedy.", 'In the action circle only', "Yes. It's an action film, but it isn't a comedy.", "That part is for action films that aren't comedies."],
+                outside: ["One film is a horror film. It isn't a comedy or an action film.", 'Outside both circles', "Yes. It isn't a comedy or an action film.", "Outside is for films that aren't a comedy or an action film."]
+            }
+        },
+        {
+            intro: 'A shop sorts its trainers into two circles: white and on sale.',
+            details: {
+                both: ['One pair is white and on sale.', 'In the overlap', "Yes. It's white and it's on sale.", 'The overlap is for trainers that are white and on sale.'],
+                left: ['One pair is white and full price.', 'In the white circle only', "Yes. It's white, but it isn't on sale.", "That part is for white trainers that aren't on sale."],
+                right: ['One pair is black and on sale.', 'In the sale circle only', "Yes. It's on sale, but it isn't white.", "That part is for trainers on sale that aren't white."],
+                outside: ['One pair is black and full price.', 'Outside both circles', "Yes. It isn't white and it isn't on sale.", "Outside is for trainers that aren't white and aren't on sale."]
+            }
+        },
+        {
+            intro: 'Games are sorted into two circles: free games and online games.',
+            details: {
+                both: ['One game is free, and you can play it online.', 'In the overlap', "Yes. It's free and you can play it online.", 'The overlap is for free games that you can play online.'],
+                left: ["One game is free, but you can't play it online.", 'In the free circle only', "Yes. It's free, but you can't play it online.", "That part is for free games that you can't play online."],
+                right: ['One game costs £50, and you can play it online.', 'In the online circle only', "Yes. You can play it online, but it isn't free.", "That part is for online games that aren't free."],
+                outside: ["One game costs £50, and you can't play it online.", 'Outside both circles', "Yes. It isn't free and you can't play it online.", "Outside is for games that aren't free and that you can't play online."]
+            }
+        }
+    ];
+
+    function pickPractice(random, shared) {
+        const previous = new Map();
+        let previousPart = null;
+        return practiceOrder.map((type, index) => {
+            const contexts = [0, 1, 2].filter(context => context !== previous.get(type));
+            const context = contexts[shared.randomInt(0, contexts.length - 1, random)];
+            previous.set(type, context);
+            const item = { type, context, choice: [0, 2, 4, 6, 7].includes(index),
+                seed: shared.randomInt(0, 4294967295, random) };
+            if (type === 'where') {
+                const candidates = parts.filter(part => part !== previousPart);
+                item.part = candidates[shared.randomInt(0, candidates.length - 1, random)];
+                previousPart = item.part;
+            }
+            return item;
+        });
+    }
+
+    function sameAnswer(left, right) {
+        if (String(left).trim() === String(right).trim()) return true;
+        const numeric = value => {
+            const text = String(value).trim().replace(/,/g, '').replace(/−/g, '-');
+            return /^[-+]?\d+(?:\.\d+)?$/.test(text) ? Number(text) : NaN;
+        };
+        const a = numeric(left), b = numeric(right);
+        return Number.isFinite(a) && Number.isFinite(b) && a === b;
+    }
+
+    function practiceData(item, random, shared) {
+        const int = (min, max) => shared.randomInt(min, max, random);
+        for (let attempt = 0; attempt < 1000; attempt++) {
+            const context = item.context ?? int(0, 2);
+            const data = { type: item.type, choice: item.choice, context, rules: [] };
+            const rule = (value, feedback) => data.rules.push({ value: String(value), feedback });
+            if (item.type === 'where') {
+                data.part = item.part ?? parts[int(0, 3)];
+                const situation = whereSituations[context];
+                const [detail, answer, feedback] = situation.details[data.part];
+                data.prompt = `${situation.intro} ${detail} Where does it go?`;
+                data.answer = answer;
+                data.feedback = feedback;
+                parts.filter(part => part !== data.part).forEach(part => {
+                    const [, label, , wrong] = situation.details[part];
+                    rule(label, wrong);
+                });
+            } else if (item.type === 'overlap') {
+                data.parity = context === 2 ? 'even' : 'odd';
+                data.multiple = context === 1 ? 5 : 3;
+                data.n = int(context === 1 ? 15 : 12, 20);
+                const { parity, multiple, n } = data;
+                const numbers = Array.from({ length: n }, (_, index) => index + 1);
+                const inFirst = number => number % 2 === (parity === 'odd' ? 1 : 0);
+                const inSecond = number => number % multiple === 0;
+                data.lists = {
+                    both: numbers.filter(number => inFirst(number) && inSecond(number)),
+                    first: numbers.filter(inFirst), second: numbers.filter(inSecond),
+                    secondOnly: numbers.filter(number => inSecond(number) && !inFirst(number))
+                };
+                data.prompt = `The numbers 1 to ${n} are sorted into two circles: ${parity} numbers and multiples of ${multiple}. Multiples of ${multiple} are the numbers in the ${multiple} times table. Which numbers go in the overlap?`;
+                data.answer = data.lists.both.join(', ');
+                data.feedback = `Yes. They're ${parity} and they're multiples of ${multiple}.`;
+                rule(data.lists.first.join(', '), `Those are all the ${parity} numbers. They have to be multiples of ${multiple} too.`);
+                rule(data.lists.second.join(', '), `Those are all the multiples of ${multiple}. They have to be ${parity} too.`);
+                rule(data.lists.secondOnly.join(', '), `Those are multiples of ${multiple}, but they aren't ${parity}.`);
+            } else if (item.type === 'only') {
+                data.t = int(15, 60);
+                data.b = int(4, data.t - 4);
+                const { t, b } = data;
+                data.prompt = [
+                    `${t} pupils use TikTok, and ${b} of them also use Snapchat. How many use TikTok but not Snapchat?`,
+                    `${t} pupils bought trainers, and ${b} of them also bought a hoodie. How many bought trainers but not a hoodie?`,
+                    `${t} pupils listen to K-pop, and ${b} of them also listen to rap. How many listen to K-pop but not rap?`
+                ][context];
+                data.answer = String(t - b);
+                data.feedback = `Yes. ${t} − ${b} = ${data.answer}.`;
+                rule(t + b, `The ${b} are already part of the ${t}. Take them away.`);
+                rule(t, [
+                    `That's everyone who uses TikTok. Take away the ${b} who use Snapchat too.`,
+                    `That's everyone who bought trainers. Take away the ${b} who bought a hoodie too.`,
+                    `That's everyone who listens to K-pop. Take away the ${b} who listen to rap too.`
+                ][context]);
+                rule(b, ["That's how many use both.", "That's how many bought both.", "That's how many listen to both."][context]);
+                data.fallback = `Take the ${b} away from the ${t}.`;
+            } else if (item.type === 'neither') {
+                data.a = int(5, 25); data.b = int(5, 25); data.c = int(5, 25); data.d = int(4, 25);
+                const { a, b, c, d } = data;
+                data.n = a + b + c + d;
+                const n = data.n, sum = a + b + c;
+                if (a === 18 && b === 21 && c === 16 && n === 75) continue;
+                data.names = [['Netflix', 'Disney+'], ['Football', 'Basketball'], ['PS5', 'Xbox']][context];
+                data.prompt = [
+                    `${n} pupils were asked. ${a} have only Netflix, ${b} have both and ${c} have only Disney+. How many have neither?`,
+                    `${n} pupils were asked. ${a} play only football, ${b} play both and ${c} play only basketball. How many play neither?`,
+                    `${n} pupils were asked. ${a} have only a PS5, ${b} have both and ${c} have only an Xbox. How many have neither?`
+                ][context];
+                data.answer = String(d);
+                data.feedback = `Yes. ${a} + ${b} + ${c} = ${sum}, and ${n} − ${sum} = ${data.answer}.`;
+                rule(sum, `That's how many are in the circles. Take it away from ${n}.`);
+                rule(n - a - c, `You left out the ${b} who ${context === 1 ? 'play' : 'have'} both.`);
+                data.fallback = `Add the three numbers, then take the answer away from ${n}.`;
+            } else if (item.type === 'read') {
+                data.a = int(3, 30); data.b = int(3, 30); data.c = int(3, 30); data.d = int(3, 30);
+                const { a, b, c, d } = data;
+                if (new Set([a, b, c, d]).size !== 4) continue;
+                data.names = [['Popcorn', 'Drink'], ['Marvel', 'Star Wars'], ['Boxing', 'Football']][context];
+                data.prompt = [
+                    'How many people at the cinema bought popcorn but not a drink?',
+                    'How many pupils have seen a Marvel film but not a Star Wars film?',
+                    'How many pupils watch boxing but not football?'
+                ][context];
+                const circle = ['popcorn', 'Marvel', 'boxing'][context];
+                data.answer = String(a);
+                data.feedback = `Yes. They're in the ${circle} circle, but not in the overlap.`;
+                rule(b, ['Those people bought both.', 'Those pupils have seen both.', 'Those pupils watch both.'][context]);
+                rule(a + b, [
+                    `That includes the ${b} who bought a drink too.`,
+                    `That includes the ${b} who have seen a Star Wars film too.`,
+                    `That includes the ${b} who watch football too.`
+                ][context]);
+                rule(c, ['Those people bought a drink but not popcorn.',
+                    'Those pupils have seen a Star Wars film but not a Marvel film.',
+                    'Those pupils watch football but not boxing.'][context]);
+                data.fallback = `Find the part of the ${circle} circle that isn't in the overlap.`;
+            } else throw new Error(`Unknown Venn diagrams question type: ${item.type}.`);
+
+            const candidates = [data.answer, ...data.rules.map(entry => entry.value)];
+            if (candidates.some((value, index) => candidates.slice(0, index).some(other => sameAnswer(value, other)))) continue;
+            if (data.choice) data.options = shared.shuffle([
+                { label: data.answer, correct: true, feedback: data.feedback },
+                ...data.rules.map(entry => ({ label: entry.value, correct: false, feedback: entry.feedback }))
+            ], random);
+            return data;
+        }
+        throw new Error(`Could not make distinct answers for ${item.type}.`);
+    }
+
+    function markPractice(data, value) {
+        const correct = sameAnswer(value, data.answer);
+        return { correct, feedback: correct ? data.feedback
+            : data.rules.find(rule => sameAnswer(value, rule.value))?.feedback || data.fallback || '' };
+    }
+
+    function practiceQuestion(data) {
+        const config = { questionType: data.type, prompt: data.prompt };
+        if (data.type === 'neither' || data.type === 'read') config.figure = host => {
+            const picture = element('div', '', 'venn-annotation');
+            host.append(picture);
+            // Only describe the information shown: never calculate or announce the missing answer.
+            drawVenn(picture, { names: data.names, contents: data.type === 'read'
+                ? { left: data.a, both: data.b, right: data.c, outside: data.d } : {} });
+        };
+        return data.choice ? { ...config, input: 'choice', options: data.options }
+            : { ...config, input: 'number', answer: data.answer, feedback: data.feedback,
+                rules: data.rules, fallback: data.fallback };
+    }
+
+    const helpers = { element, drawVenn, arrowNote, geometry, partAt, parts, clothes, tryTitles, gapNumber, markSort, markPart, markGaps, guidedWidget,
+        practiceOrder, pickPractice, practiceData, markPractice, practiceQuestion };
     if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
     if (typeof window !== 'undefined') window.VennDiagrams = helpers;
 })();
