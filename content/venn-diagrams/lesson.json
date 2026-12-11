@@ -1,0 +1,123 @@
+{
+    "id": "venn-diagrams",
+    "slug": "venn-diagrams",
+    "title": "Venn diagrams",
+    "subtitle": "Sort things into two circles that overlap.",
+    "navigation": {
+        "back_button": true
+    },
+    "assessment": {
+        "question_types": {
+            "try-1": "venn-diagrams",
+            "try-2": "venn-diagrams",
+            "try-3": "venn-diagrams",
+            "try-4": "venn-diagrams",
+            "where": "venn-diagrams",
+            "only": "venn-diagrams",
+            "overlap": "venn-diagrams",
+            "neither": "venn-diagrams",
+            "read": "venn-diagrams",
+            "check-overlap": "venn-diagrams",
+            "check-first": "venn-diagrams",
+            "check-outside": "venn-diagrams",
+            "check-only": "venn-diagrams",
+            "check-neither": "venn-diagrams"
+        }
+    },
+    "explanation": {
+        "eyebrow": "Learn",
+        "title": "Learn",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "interactive": {
+        "eyebrow": "Try it",
+        "title": "Try it",
+        "hide_eyebrow": true,
+        "hide_heading": true
+    },
+    "question_bank": {
+        "eyebrow": "Practice",
+        "title": "Practice",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "session_length": 10
+    },
+    "section_order": [
+        "explanation",
+        "interactive",
+        "question-bank",
+        "comparison"
+    ],
+    "navigation_stages": [
+        {
+            "id": "learn",
+            "label": "Learn",
+            "sections": [
+                "explanation"
+            ]
+        },
+        {
+            "id": "try-it",
+            "label": "Try it",
+            "sections": [
+                "interactive"
+            ]
+        },
+        {
+            "id": "practice",
+            "label": "Practice",
+            "sections": [
+                "question-bank"
+            ]
+        },
+        {
+            "id": "check",
+            "label": "Check",
+            "sections": [
+                "comparison"
+            ]
+        }
+    ],
+    "comparison": {
+        "eyebrow": "Check",
+        "title": "Check",
+        "hide_eyebrow": true,
+        "hide_heading": true,
+        "questions": [
+            {
+                "type": "check-overlap"
+            },
+            {
+                "type": "check-first"
+            },
+            {
+                "type": "check-outside"
+            },
+            {
+                "type": "check-only"
+            },
+            {
+                "type": "check-neither"
+            }
+        ]
+    },
+    "score_activities": [
+        {
+            "id": "step:interactive:0",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:1",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:2",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:3",
+            "kind": "guided"
+        }
+    ]
+}
