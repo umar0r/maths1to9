@@ -45,8 +45,8 @@
             });
             if (index === 0) dispose.push(H.arrowNote(block, view.anchors.both, 'On both'));
             if (index === 1) {
-                dispose.push(H.arrowNote(block, view.anchors.both, 'First', 'right'));
-                dispose.push(H.arrowNote(block, view.anchors.left, 'Then the rest', 'left'));
+                dispose.push(H.arrowNote(block, view.anchors.both, 'First', 'left'));
+                dispose.push(H.arrowNote(block, view.anchors.right, 'Then the rest', 'right'));
             }
         } else if (index === 3) {
             const view = H.drawVenn(block, {
