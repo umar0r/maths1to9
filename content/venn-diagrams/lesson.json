@@ -119,5 +119,6 @@
             "id": "step:interactive:3",
             "kind": "guided"
         }
-    ]
+    ],
+    "hide_saved_answer": true
 }

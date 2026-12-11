@@ -123,14 +123,93 @@
         else render();
     }
 
-    // Stage 2 supplies the hands-on activities. Keep this section gated meanwhile.
-    function mountTryIt(root) {
+    async function mountTryIt(root) {
         const api = window.Maths1to9Lesson;
         api.gateSection('interactive');
-        root.append(H.element('p', 'Try it is coming next.'));
-        api.setSectionAction('interactive', { label: 'Check', disabled: true, onClick() {} });
-        api.setSectionBack('interactive', null);
-        api.setSectionReset('interactive', null);
+        const section = await api.useSectionState('interactive', {
+            version: 1,
+            initial: () => ({ screen: 0, index: 0, furthestScreen: 0, finished: false, cards: {} }),
+            upgrade: () => null
+        });
+        const state = section.state;
+        let dispose = () => {};
+
+        function syncHash() {
+            if (api.getCurrentSection().id === 'interactive') {
+                api.setSlideHash(`try-it-${state.screen + 1}`, { replace: true });
+            }
+        }
+
+        function reportProgress() {
+            const done = H.tryTitles.filter((_, index) => state.cards[`try-${index + 1}`]?.correct).length;
+            api.setSectionProgress('interactive', done, H.tryTitles.length);
+        }
+
+        function showScreen(screen) {
+            section.update(saved => { saved.screen = screen; });
+            render();
+            const heading = root.querySelector('h3');
+            heading.tabIndex = -1;
+            heading.focus();
+        }
+
+        function advance() {
+            if (state.screen === H.tryTitles.length - 1) {
+                section.update(saved => { saved.finished = true; saved.index = H.tryTitles.length; });
+                api.completeSection('interactive');
+                api.continueSection();
+            } else {
+                const next = state.screen + 1;
+                section.update(saved => {
+                    saved.index = Math.max(saved.index, next);
+                    saved.furthestScreen = Math.max(saved.furthestScreen, next);
+                });
+                showScreen(next);
+            }
+        }
+
+        function render() {
+            dispose();
+            dispose = () => {};
+            root.replaceChildren();
+            const screen = state.screen;
+            const readOnly = screen < state.index;
+            api.setSectionBack('interactive', screen > 0 ? { onClick: () => showScreen(screen - 1) } : null);
+            // Question cards own Reset, including replaying a finished card.
+            api.setSectionReset('interactive', null);
+            const widget = H.guidedWidget(screen);
+            const draw = widget.render;
+            widget.render = (host, options) => {
+                dispose();
+                const view = draw(host, options);
+                dispose = () => view.destroy();
+                return view;
+            };
+            const cardRoot = H.element('div');
+            root.append(cardRoot);
+            api.createQuestion(cardRoot, {
+                sectionId: 'interactive', questionId: `try-${screen + 1}`, questionType: `try-${screen + 1}`,
+                scored: false, input: 'custom', prompt: H.tryTitles[screen], widget,
+                readOnly, lockedReview: true, autoContinue: false,
+                onFeedback: reportProgress, onContinue: advance
+            });
+            if (readOnly) api.setSectionAction('interactive', {
+                label: screen === H.tryTitles.length - 1 ? 'Continue' : 'Next', onClick: advance
+            });
+            syncHash();
+        }
+
+        H.tryTitles.forEach((_, index) => api.registerHashRoute(`try-it-${index + 1}`, () => {
+            if (api.goToSection('interactive', { moveFocus: false }) === false) return false;
+            showScreen(Math.min(index, state.furthestScreen));
+        }));
+        document.addEventListener('maths1to9:section-change', () => queueMicrotask(syncHash));
+        reportProgress();
+        render();
+        const requested = H.tryTitles.findIndex((_, index) => initialHash === `#try-it-${index + 1}`);
+        if (requested >= 0 && api.goToSection('interactive', { moveFocus: false }) !== false) {
+            showScreen(Math.min(requested, state.furthestScreen));
+        }
     }
 
     window.Maths1to9Interactives ??= {};

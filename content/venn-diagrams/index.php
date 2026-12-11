@@ -29,12 +29,12 @@ $pageTitle = 'Venn diagrams';
     >
     <link rel="stylesheet" href="../../assets/css/app.css?v=64">
     <link rel="stylesheet" href="../../assets/css/digit-cards.css?v=2">
-    <link rel="stylesheet" href="./lesson.css?v=1">
+    <link rel="stylesheet" href="./lesson.css?v=2">
 </head>
 
 <body
     data-lesson-id="<?= htmlspecialchars($lessonId, ENT_QUOTES, 'UTF-8') ?>"
-    data-lesson-src="./lesson.json?v=1"
+    data-lesson-src="./lesson.json?v=2"
 >
     <header class="site-header">
         <div class="site-header__inner">
@@ -67,11 +67,11 @@ $pageTitle = 'Venn diagrams';
     <script src="../../assets/js/progress.js?v=3"></script>
 
     <script src="../../assets/js/digit-cards.js?v=2"></script>
-    <script src="./venn.js?v=1"></script>
+    <script src="./venn.js?v=2"></script>
 
     <!-- Data and behaviour specific to this lesson -->
     <script src="./questions.js?v=1"></script>
-    <script src="./interactive.js?v=2"></script>
+    <script src="./interactive.js?v=3"></script>
 
     <!-- Shared lesson renderer; loaded last -->
     <script src="../../assets/js/lesson-engine.js?v=83"></script>
