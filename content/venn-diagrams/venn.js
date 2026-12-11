@@ -245,6 +245,23 @@
             marks: { ...value?.marks }, locked: [...(value?.locked || [])], hint: value?.hint || '' };
     }
 
+    // The same placement rule is used by tap, pointer drops and the no-browser tests.
+    function placeSort(value, part) {
+        const saved = sortValue(value);
+        const id = saved.selected;
+        if (!parts.includes(part) || !id || saved.locked.includes(id)) return saved;
+        if (saved.placed[id] === part) { saved.selected = null; return saved; }
+        if (Object.values(saved.placed).filter(placed => placed === part).length >= 4) {
+            saved.hint = 'Only four cards fit in one part. Move one out first.';
+            return saved;
+        }
+        saved.placed[id] = part;
+        delete saved.marks[id];
+        saved.selected = null;
+        saved.hint = '';
+        return saved;
+    }
+
     function markSort(value) {
         const saved = sortValue(value);
         const wrong = clothes.find(item => saved.placed[item.id] !== item.part);
@@ -376,18 +393,8 @@
                 }));
 
                 function place(part) {
-                    const id = current.selected;
-                    if (!canEdit || !id || current.locked.includes(id)) return;
-                    if (current.placed[id] === part) { current.selected = null; commit(); return; }
-                    if (Object.values(current.placed).filter(placed => placed === part).length >= 4) {
-                        current.hint = 'Only four cards fit in one part. Move one out first.';
-                        commit();
-                        return;
-                    }
-                    current.placed[id] = part;
-                    delete current.marks[id];
-                    current.selected = null;
-                    current.hint = '';
+                    if (!canEdit || !current.selected || current.locked.includes(current.selected)) return;
+                    current = placeSort(current, part);
                     commit();
                 }
                 function commit() { paint(); onChange(sortValue(current)); }
@@ -698,7 +705,7 @@
                 rules: data.rules, fallback: data.fallback };
     }
 
-    const helpers = { element, drawVenn, arrowNote, geometry, partAt, parts, clothes, tryTitles, gapNumber, markSort, markPart, markGaps, guidedWidget,
+    const helpers = { element, drawVenn, arrowNote, geometry, partAt, parts, clothes, tryTitles, gapNumber, markSort, markPart, markGaps, placeSort, guidedWidget,
         practiceOrder, pickPractice, practiceData, markPractice, practiceQuestion };
     if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
     if (typeof window !== 'undefined') window.VennDiagrams = helpers;

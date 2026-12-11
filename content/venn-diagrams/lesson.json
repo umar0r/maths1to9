@@ -86,21 +86,111 @@
         "hide_heading": true,
         "questions": [
             {
-                "type": "check-overlap"
+                "type": "check-overlap",
+                "prompt": "A Venn diagram has one circle for pupils who play football and one for pupils who play basketball. Who goes in the overlap?",
+                "options": [
+                    "Pupils who play both.",
+                    "Pupils who play only one of them.",
+                    "Pupils who play neither.",
+                    "Everyone who was asked."
+                ],
+                "feedback": [
+                    "Yes. The overlap is part of both circles.",
+                    "They go in one circle, but not in the overlap.",
+                    "They go outside both circles.",
+                    "Everyone goes inside the box. The overlap is only for pupils who play both."
+                ],
+                "answer": 0
             },
             {
-                "type": "check-first"
+                "type": "check-first",
+                "prompt": "20 pupils have a PS5, 15 have an Xbox and 6 have both. Sam is filling in a Venn diagram. What should Sam write first?",
+                "options": [
+                    "6 in the overlap.",
+                    "20 in the PS5 only part.",
+                    "15 in the Xbox only part.",
+                    "35 outside the circles."
+                ],
+                "feedback": [
+                    "Yes. Once you know the overlap, you can work out the rest of each circle.",
+                    "Some of those 20 have an Xbox too, so they don't all go there.",
+                    "Some of those 15 have a PS5 too, so they don't all go there.",
+                    "Outside is for pupils who don't have a PS5 or an Xbox."
+                ],
+                "answer": 0
             },
             {
-                "type": "check-outside"
+                "type": "check-outside",
+                "prompt": "Games are sorted into two circles: PS5 and Xbox. One game is only on Nintendo Switch 2. Where does it go?",
+                "options": [
+                    "Outside the circles, but inside the box.",
+                    "Outside the box.",
+                    "In the overlap.",
+                    "It gets left out."
+                ],
+                "feedback": [
+                    "Yes. It isn't on PS5 or Xbox, but it's still one of the games.",
+                    "The box holds all the games, so it stays inside it.",
+                    "The overlap is for games you can play on both PS5 and Xbox.",
+                    "Every game has to go somewhere in the box."
+                ],
+                "answer": 0
             },
             {
-                "type": "check-only"
+                "type": "check-only",
+                "prompt": "25 pupils use Spotify, and 9 of them also use YouTube. Which working gives how many use only Spotify?",
+                "options": [
+                    "25 − 9",
+                    "25 + 9",
+                    "25 − 9 − 9",
+                    "Just 25"
+                ],
+                "feedback": [
+                    "Yes. Take away the 9 who use YouTube too.",
+                    "The 9 are already part of the 25, so don't add them again.",
+                    "Only take the 9 away once.",
+                    "That's everyone who uses Spotify. 9 of them use YouTube too."
+                ],
+                "answer": 0
             },
             {
-                "type": "check-neither"
+                "type": "check-neither",
+                "prompt": "40 pupils were asked. 10 play only football, 5 play both and 12 play only basketball. Which working gives how many play neither?",
+                "options": [
+                    "40 − 10 − 5 − 12",
+                    "10 + 5 + 12",
+                    "40 − 10 − 12",
+                    "40 − 5"
+                ],
+                "feedback": [
+                    "Yes. Take everyone in the circles away from the total.",
+                    "That's how many are in the circles. Take it away from 40.",
+                    "You left out the 5 who play both.",
+                    "That only takes away the pupils who play both."
+                ],
+                "answer": 0
             }
-        ]
+        ],
+        "summary": {
+            "title": "What you've learned",
+            "points": [
+                {
+                    "text": "A Venn diagram sorts things into two circles that overlap."
+                },
+                {
+                    "text": "Fill in the overlap first."
+                },
+                {
+                    "text": "Anything that isn't in either circle goes outside them, but inside the box."
+                },
+                {
+                    "text": "Take the overlap away to find how many are in one circle only."
+                },
+                {
+                    "text": "Take everything in the circles away from the total to find how many are in neither."
+                }
+            ]
+        }
     },
     "score_activities": [
         {
