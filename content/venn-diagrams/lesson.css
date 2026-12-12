@@ -1,0 +1,129 @@
+.venn-learn { max-width: 44rem; margin-inline: auto; }
+.venn-learn h3 { line-height: 1.35; }
+.venn-learn p { line-height: 1.65; }
+.venn-learn [data-screen-heading]:focus { outline: none; }
+
+.venn-annotation {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, 30rem);
+    margin: 1.5rem auto;
+}
+.venn-picture { display: block; grid-column: 1 / -1; width: 100%; height: auto; }
+.venn-picture text { fill: #1e293b; font-family: "Nunito", sans-serif; text-anchor: middle; }
+.venn-box { fill: #fff; stroke: #334155; stroke-width: 1.2; }
+.venn-fill--left { fill: #93c5fd; fill-opacity: .35; }
+.venn-fill--right { fill: #86efac; fill-opacity: .35; }
+.venn-outline { fill: none; stroke: #334155; stroke-width: 1.2; }
+.venn-picture .venn-name { font-size: 15px; font-weight: 800; }
+.venn-picture .venn-game { font-size: 13px; font-weight: 500; }
+.venn-picture .venn-game.is-picked { font-weight: 900; }
+.venn-picture .venn-count { font-size: 25px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* Notes sit below the box. The 44px gap is reserved for the arrows. */
+.venn-annotation .frequency-arrow-note {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    justify-self: center;
+    margin-top: 44px;
+    font-size: .8rem;
+    line-height: 1.3;
+    color: #334155;
+}
+.venn-note--centre { grid-column: 1 / -1; grid-row: 2; }
+.venn-note--left { grid-column: 1; grid-row: 2; }
+.venn-note--right { grid-column: 2; grid-row: 2; }
+.frequency-arrows { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.frequency-arrows path { fill: none; stroke: #334155; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Interactive overlays use the same 306 by 320 coordinate system as the circles. */
+.venn-stage { position: relative; grid-column: 1 / -1; width: min(100%, 30rem); margin-inline: auto; }
+.venn-stage .venn-picture { width: 100%; }
+.venn-part-button {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: .35rem;
+    background: transparent;
+    cursor: pointer;
+}
+.venn-part-button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.venn-part-button:disabled { cursor: default; }
+.venn-shade { fill: #2563eb; fill-opacity: .22; pointer-events: none; }
+.venn-shade.is-correct { fill: #15803d; }
+.venn-shade.is-incorrect { fill: #be123c; }
+
+.venn-word-tray {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 1rem auto;
+    padding: 8px;
+    border-radius: .6rem;
+    background: #f1f5f9;
+    max-width: 30rem;
+}
+.venn-word-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 48px;
+    margin: 0;
+    padding: 4px 2px;
+    border: 1px solid var(--primary-dark);
+    border-radius: .3rem;
+    background: var(--primary);
+    color: #fff;
+    font: inherit;
+    font-size: clamp(12px, 2.8vw, 16px);
+    font-weight: 700;
+    line-height: 1;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+.venn-word-card:disabled { opacity: 1; cursor: default; }
+.venn-word-card.is-selected { outline: 3px solid #f59e0b; outline-offset: 1px; }
+.venn-word-card:focus-visible { outline: 3px solid #1e293b; outline-offset: 2px; }
+/* Four cards: 27-unit height, 2-unit gaps, total 114 units. */
+.venn-sort-part {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 19.607843%;
+    height: 35.625%;
+    pointer-events: none;
+}
+.venn-word-card.is-placed {
+    position: absolute;
+    top: calc((100% - var(--card-count) * 23.684211% - (var(--card-count) - 1) * 1.754386%) / 2 + var(--card-row) * 25.438597%);
+    width: 100%;
+    height: 23.684211%;
+    min-height: 0;
+    padding: 0;
+    pointer-events: auto;
+}
+.venn-sort-part--outside { left: 50% !important; width: 92.156863%; height: 8.4375%; }
+.venn-sort-part--outside .venn-word-card.is-placed { top: 0; left: calc(var(--card-row) * 26.241135%); width: 21.276596%; height: 100%; }
+.venn-word-flight { position: fixed; z-index: 1000; min-height: 0; pointer-events: none; }
+
+.venn-number-gap { display: inline-flex; gap: 4px; }
+.venn-gap-in-picture { position: absolute; transform: translate(-50%, -50%); }
+.venn-number-gap .digit-card-slot { box-sizing: border-box; width: 28px; min-width: 0; height: 44px; min-height: 44px; padding: 0; font-size: 1.25rem; }
+.venn-facts { margin: 1rem 0; }
+.venn-facts p { margin: .25rem 0; }
+.venn-working { display: flex; align-items: center; justify-content: center; gap: .5rem; margin: 1rem 0; font-size: 1.25rem; font-weight: 800; }
+/* Mark colours come from the shared answer classes; keep these compact cards flat. */
+.venn-word-card.is-placed { border-width: 1px; box-shadow: none; }
+.venn-word-card.is-placed:hover, .venn-word-card.is-placed:active { transform: none; box-shadow: none; }
+.venn-stage .venn-word-card.is-correct { background: var(--success-background); color: var(--success-dark); border-color: var(--success); }
+.venn-stage .venn-word-card.is-incorrect { background: var(--error-background); color: var(--error-dark); border-color: var(--error); }
+.venn-word-card.is-placed.is-selected { outline: 2px solid #f59e0b; outline-offset: -2px; }
+.venn-word-card.is-placed:focus-visible { outline: 2px solid #1e293b; outline-offset: -2px; }
+.venn-word-flight { padding: 0; }
