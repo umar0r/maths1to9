@@ -413,5 +413,11 @@
     "interactive",
     "question-bank",
     "comparison"
+  ],
+  "venn-diagrams": [
+    "explanation",
+    "interactive",
+    "question-bank",
+    "comparison"
   ]
 }
