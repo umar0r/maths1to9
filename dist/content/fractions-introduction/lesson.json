@@ -16,15 +16,20 @@
         }
     },
     "explanation": {
+        "hide_eyebrow": true,
+        "hide_heading": true,
         "eyebrow": "Learn",
         "title": "Equal parts of a whole"
     },
     "interactive": {
+        "hide_eyebrow": true,
+        "hide_heading": true,
         "eyebrow": "Try it",
         "title": "Try reading and comparing fractions",
         "intro": ""
     },
     "question_bank": {
+        "hide_eyebrow": true,
         "hide_heading": true,
         "eyebrow": "Practice",
         "title": "Practise fractions",
@@ -71,6 +76,8 @@
         }
     ],
     "comparison": {
+        "hide_eyebrow": true,
+        "hide_heading": true,
         "eyebrow": "Check",
         "title": "Check what you’ve learned",
         "intro": "",
