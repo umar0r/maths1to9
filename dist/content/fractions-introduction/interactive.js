@@ -117,9 +117,11 @@
         function showScreen(screen) {
             section.update(state => { state.screen = screen; });
             render();
-            const heading = root.querySelector('h3');
-            heading.tabIndex = -1;
-            heading.focus();
+            const heading = root.querySelector('.question-prompt, [data-screen-heading]');
+            if (heading) {
+                heading.tabIndex = -1;
+                heading.focus();
+            }
         }
 
         function reportProgress() {
@@ -154,10 +156,12 @@
 
         function render() {
             root.replaceChildren();
-            const heading = document.createElement('h3');
-            heading.dataset.screenHeading = '';
-            heading.textContent = state.screen === questions.length ? 'Your completed examples' : `Example ${state.screen + 1}`;
-            root.append(heading);
+            if (state.screen === questions.length) {
+                const heading = document.createElement('h3');
+                heading.dataset.screenHeading = '';
+                heading.textContent = 'Your completed examples';
+                root.append(heading);
+            }
             api.setSectionBack('interactive', state.screen > 0 ? {
                 onClick: () => showScreen(state.screen - 1)
             } : null);
