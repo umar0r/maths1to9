@@ -29,7 +29,7 @@ $pageTitle = 'Venn diagrams';
     >
     <link rel="stylesheet" href="../../assets/css/app.css?v=64">
     <link rel="stylesheet" href="../../assets/css/digit-cards.css?v=2">
-    <link rel="stylesheet" href="./lesson.css?v=5">
+    <link rel="stylesheet" href="./lesson.css?v=6">
 </head>
 
 <body
