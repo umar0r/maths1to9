@@ -2,34 +2,50 @@
     "id": "fractions-introduction-01",
     "slug": "fractions-introduction",
     "title": "Understanding fractions",
-    "subtitle": "A fraction is one number: a count of equal parts of a whole.",
+    "subtitle": "What the top and bottom numbers mean, and the three ways to write a fraction.",
     "assessment": {
         "question_types": {
-            "nameThePart": "interpret-fractions",
-            "shadedFraction": "interpret-fractions",
-            "classifyFraction": "interpret-fractions",
-            "improperToMixed": "mixed-and-improper-fractions",
-            "mixedToImproper": "mixed-and-improper-fractions",
-            "chooseInequality": "compare-fractions",
-            "orderThree": "compare-fractions",
-            "compareNegative": "compare-fractions"
+            "shaded": "interpret-fractions",
+            "whichShape": "interpret-fractions",
+            "whichNot": "interpret-fractions",
+            "parts": "interpret-fractions",
+            "kind": "interpret-fractions",
+            "try-1": "interpret-fractions",
+            "try-2": "interpret-fractions",
+            "check-1": "interpret-fractions",
+            "check-2": "interpret-fractions",
+            "check-3": "interpret-fractions",
+            "toMixed": "mixed-and-improper-fractions",
+            "toMixedGap": "mixed-and-improper-fractions",
+            "toImproper": "mixed-and-improper-fractions",
+            "toImproperGap": "mixed-and-improper-fractions",
+            "slices": "mixed-and-improper-fractions",
+            "try-3": "mixed-and-improper-fractions",
+            "try-4": "mixed-and-improper-fractions",
+            "check-4": "mixed-and-improper-fractions",
+            "check-5": "mixed-and-improper-fractions"
         }
     },
     "explanation": {
         "eyebrow": "Learn",
-        "title": "Equal parts of a whole"
+        "title": "Equal parts of a whole",
+        "hide_heading": true,
+        "hide_eyebrow": true
     },
     "interactive": {
         "eyebrow": "Try it",
-        "title": "Try reading and comparing fractions",
-        "intro": ""
+        "title": "Try it",
+        "intro": "",
+        "hide_heading": true,
+        "hide_eyebrow": true
     },
     "question_bank": {
         "hide_heading": true,
         "eyebrow": "Practice",
         "title": "Practise fractions",
         "intro": "",
-        "session_length": 6
+        "session_length": 12,
+        "hide_eyebrow": true
     },
     "navigation": {
         "back_button": true
@@ -76,25 +92,27 @@
         "intro": "",
         "questions": [
             {
-                "type": "shadedFraction"
+                "type": "check-1"
             },
             {
-                "type": "mixedToImproper"
+                "type": "check-2"
             },
             {
-                "type": "improperToMixed"
+                "type": "check-3"
             },
             {
-                "type": "chooseInequality"
+                "type": "check-4"
             },
             {
-                "type": "compareNegative"
+                "type": "check-5"
             }
         ],
         "summary": {
-            "title": "You've finished Understanding fractions",
+            "title": "What you've learned",
             "points": []
-        }
+        },
+        "hide_heading": true,
+        "hide_eyebrow": true
     },
     "score_activities": [
         {
@@ -112,26 +130,7 @@
         {
             "id": "step:interactive:3",
             "kind": "guided"
-        },
-        {
-            "id": "step:interactive:4",
-            "kind": "guided"
-        },
-        {
-            "id": "step:interactive:5",
-            "kind": "guided"
-        },
-        {
-            "id": "step:interactive:6",
-            "kind": "guided"
-        },
-        {
-            "id": "step:interactive:7",
-            "kind": "guided"
-        },
-        {
-            "id": "fractions-introduction:pieces",
-            "kind": "explore"
         }
-    ]
+    ],
+    "hide_saved_answer": true
 }

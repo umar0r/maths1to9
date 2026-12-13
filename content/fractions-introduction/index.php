@@ -28,6 +28,7 @@ $pageTitle = 'Understanding fractions';
         crossorigin
     >
     <link rel="stylesheet" href="../../assets/css/app.css?v=64">
+    <link rel="stylesheet" href="../../assets/css/digit-cards.css?v=2">
     <link rel="stylesheet" href="./lesson.css?v=2">
 </head>
 
@@ -37,7 +38,7 @@ $pageTitle = 'Understanding fractions';
 >
     <header class="site-header">
         <div class="site-header__inner">
-            <a class="site-logo" href="../../index.php" aria-label="Maths1to9 home">
+            <a class="site-logo" href="../../" aria-label="Maths1to9 home">
                 <span class="site-logo__mark" aria-hidden="true">1–9</span>
             </a>
         </div>
@@ -64,6 +65,8 @@ $pageTitle = 'Understanding fractions';
 
     <!-- Shared browser progress handling -->
     <script src="../../assets/js/progress.js?v=3"></script>
+
+    <script src="../../assets/js/digit-cards.js?v=2"></script>
 
     <!-- Data and behaviour specific to this lesson -->
     <script src="./fractions.js?v=2"></script>
