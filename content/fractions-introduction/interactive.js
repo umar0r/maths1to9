@@ -7,7 +7,7 @@
     const screens = [
         {
             "title": "A fraction is part of one whole that has been cut into equal parts.",
-            "line": "This health bar is cut into 8 equal parts, and 3 of them are still full. So the player has 3/8 of their health left. We say it as 'three eighths'."
+            "line": "This cake is cut into 8 equal slices, and 3 of them are left. So 3/8 of the cake is left. We say it as 'three eighths'."
         },
         {
             "title": "Every part must be the same size.",
@@ -53,7 +53,8 @@
         root.append(picture);
         const dispose = [];
         if (index === 0 || index === 2) {
-            H.healthBar(picture, { parts: 8, full: 3, label: index === 0 ? '3/8' : '' });
+            H.cake(picture, { slices: 8, left: 3 });
+            if (index === 0) caption(picture, '3/8');
             if (index === 2) {
                 const block = H.element('div', '', 'fi-annotation');
                 const fraction = H.element('span', '', 'fi-fraction');
@@ -64,8 +65,8 @@
                 fraction.append(top, bottom);
                 block.append(fraction);
                 picture.append(block);
-                dispose.push(H.arrowNote(block, top, '3 parts are full', 'top'));
-                dispose.push(H.arrowNote(block, bottom, '8 equal parts in the whole bar', 'bottom'));
+                dispose.push(H.arrowNote(block, top, '3 slices are left', 'top'));
+                dispose.push(H.arrowNote(block, bottom, '8 equal slices in the whole cake', 'bottom'));
             }
         } else if (index === 1) {
             const pair = H.element('div', '', 'fi-square-pair');

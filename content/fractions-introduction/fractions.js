@@ -41,6 +41,28 @@
         return figure;
     }
 
+    function cake(host, { slices, left }) {
+        const svg = pictureSvg(204, 204, `Cake: ${left} of ${slices} equal slices left.`, 'fi-cake');
+        const point = (angle, radius = 96) => [102 + radius * Math.cos(angle), 102 + radius * Math.sin(angle)];
+        for (let slice = 0; slice < slices; slice++) {
+            const startAngle = -Math.PI / 2 + slice * 2 * Math.PI / slices;
+            const endAngle = -Math.PI / 2 + (slice + 1) * 2 * Math.PI / slices;
+            const start = point(startAngle), end = point(endAngle);
+            const outline = `M 102 102 L ${start[0]} ${start[1]} A 96 96 0 0 1 ${end[0]} ${end[1]} Z`;
+            svg.append(svgNode('path', { d: outline, fill: slice < left ? '#f5c97a' : '#fff' }));
+            if (slice < left) {
+                const icingStart = point(startAngle, 93), icingEnd = point(endAngle, 93);
+                svg.append(svgNode('path', {
+                    d: `M ${icingStart[0]} ${icingStart[1]} A 93 93 0 0 1 ${icingEnd[0]} ${icingEnd[1]}`,
+                    fill: 'none', stroke: '#f9a8d4', 'stroke-width': 6
+                }));
+            }
+            svg.append(svgNode('path', { d: outline, fill: 'none', class: 'fi-outline' }));
+        }
+        host.append(svg);
+        return svg;
+    }
+
     function pizzas(host, { slices, count, left, labels = [] }) {
         const row = element('div', '', 'fi-pizzas');
         for (let pizza = 0; pizza < count; pizza++) {
@@ -134,5 +156,5 @@
         };
     }
 
-    window.FractionsIntroduction = { element, healthBar, pizzas, squareShape, arrowNote };
+    window.FractionsIntroduction = { element, healthBar, cake, pizzas, squareShape, arrowNote };
 })();

@@ -10,7 +10,7 @@
 .fi-pizzas { display: flex; justify-content: center; align-items: flex-start; gap: .6rem; width: min(100%, 36rem); margin: 1.5rem auto; }
 .fi-pizzas figure { flex: 0 1 8rem; min-width: 0; margin: 0; }
 .fi-pizzas figcaption { margin-top: .5rem; text-align: center; font-size: .85rem; }
-.fi-square { width: min(100%, 14rem); margin-inline: auto; }
+.fi-cake, .fi-square { width: min(100%, 14rem); margin-inline: auto; }
 .fi-square-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; width: min(100%, 30rem); margin: 1.5rem auto; }
 .fi-square-pair figure { min-width: 0; margin: 0; }
 .fi-square-pair figcaption { margin-top: .6rem; text-align: center; font-size: .9rem; }
