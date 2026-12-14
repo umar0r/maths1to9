@@ -57,7 +57,10 @@
                     fill: 'none', stroke: '#f9a8d4', 'stroke-width': 6
                 }));
             }
-            svg.append(svgNode('path', { d: outline, fill: 'none', class: 'fi-outline' }));
+            const border = slice < left
+                ? { class: 'fi-outline' }
+                : { stroke: '#94a3b8', 'stroke-width': 1.5, 'stroke-dasharray': '5 4', 'stroke-linejoin': 'round' };
+            svg.append(svgNode('path', { d: outline, fill: 'none', ...border }));
         }
         host.append(svg);
         return svg;

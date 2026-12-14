@@ -48,13 +48,13 @@
     }
 
     function drawScreen(root, index) {
-        root.append(H.element('p', screens[index].line));
+        if (index !== 0) root.append(H.element('p', screens[index].line));
         const picture = H.element('div', '', 'fi-picture');
         root.append(picture);
         const dispose = [];
         if (index === 0 || index === 2) {
             H.cake(picture, { slices: 8, left: 5 });
-            if (index === 0) caption(picture, '3/8');
+            if (index === 0) picture.append(H.element('p', screens[index].line));
             if (index === 2) {
                 const block = H.element('div', '', 'fi-annotation');
                 const fraction = H.element('span', '', 'fi-fraction');
