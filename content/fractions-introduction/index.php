@@ -71,7 +71,7 @@ $pageTitle = 'Understanding fractions';
     <!-- Data and behaviour specific to this lesson -->
     <script src="./fractions.js?v=2"></script>
     <script src="./questions.js?v=19"></script>
-    <script src="./interactive.js?v=14"></script>
+    <script src="./interactive.js?v=15"></script>
 
     <!-- Shared lesson renderer; loaded last -->
     <script src="../../assets/js/lesson-engine.js?v=83"></script>

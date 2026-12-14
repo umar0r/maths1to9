@@ -7,39 +7,39 @@
     const screens = [
         {
             "title": "A fraction is part of one whole that has been cut into equal parts.",
-            "line": "This cake is cut into 8 equal slices, and 3 of them are left. So 3/8 of the cake is left. We say it as 'three eighths'."
+            "line": "3 out of the 8 (3/8) cake slices have been eaten."
         },
         {
             "title": "Every part must be the same size.",
-            "line": "Both squares are cut into 3 parts, with 1 part shaded. Only the right one shows 1/3, because its 3 parts are all the same size. In the left one, the parts are different sizes, so the shaded part isn't a third."
+            "line": "Only the right square shows 1/3, because its 3 parts are the same size."
         },
         {
-            "title": "In a fraction, the top number counts the parts you have and the bottom number counts the equal parts in the whole.",
+            "title": "The top number counts the parts you're talking about. The bottom number counts the equal parts in the whole.",
             "line": "The top number is called the numerator. The bottom number is called the denominator."
         },
         {
             "title": "The shaded parts don't have to be next to each other.",
-            "line": "This square is cut into 32 equal triangles, and 5 of them are shaded. They're spread out, but each one is still 1 of the 32 equal parts, so 5/32 of the square is shaded."
+            "line": "5 out of the 32 (5/32) triangles are shaded."
         },
         {
             "title": "A proper fraction is less than one whole, so its top number is smaller than its bottom number.",
-            "line": "There are 3 slices left out of 4, so 3/4 of the pizza is left. That's less than a whole pizza."
+            "line": "3 out of the 4 (3/4) pizza slices are left."
         },
         {
             "title": "An improper fraction is one whole or more, so its top number is the same as its bottom number or bigger.",
-            "line": "Each slice is a quarter of a pizza, and there are 7 slices, so that's 7/4 of a pizza. That's more than one whole pizza."
+            "line": "7 quarter slices make 7/4 of a pizza."
         },
         {
             "title": "A mixed number is a whole number and a fraction written together.",
-            "line": "The 7 slices make 1 whole pizza and 3/4 of another, so we can also write it as 1 3/4. 7/4 and 1 3/4 are the same amount of pizza."
+            "line": "7/4 of a pizza is 1 whole pizza and 3/4 more: 1 3/4."
         },
         {
             "title": "To change an improper fraction into a mixed number, divide the top number by the bottom number.",
-            "line": "4 slices make one pizza, and 11 ÷ 4 = 2 remainder 3. That's 2 whole pizzas with 3 slices left over, so 11/4 = 2 3/4. The bottom number stays 4, because the slices are still quarters."
+            "line": "11 slices make 2 whole pizzas with 3 slices left over."
         },
         {
             "title": "To change a mixed number into an improper fraction, times the whole number by the bottom number, then add the top number.",
-            "line": "Each whole pizza has 4 slices, so 3 pizzas have 3 × 4 = 12 slices. Add the 1 extra slice to get 13, so 3 1/4 = 13/4. The bottom number stays 4."
+            "line": "3 whole pizzas and 1 slice make 13 slices."
         }
     ];
 
@@ -53,7 +53,7 @@
         root.append(picture);
         const dispose = [];
         if (index === 0 || index === 2) {
-            H.cake(picture, { slices: 8, left: 3 });
+            H.cake(picture, { slices: 8, left: 5 });
             if (index === 0) caption(picture, '3/8');
             if (index === 2) {
                 const block = H.element('div', '', 'fi-annotation');
@@ -65,8 +65,8 @@
                 fraction.append(top, bottom);
                 block.append(fraction);
                 picture.append(block);
-                dispose.push(H.arrowNote(block, top, '3 slices are left', 'top'));
-                dispose.push(H.arrowNote(block, bottom, '8 equal slices in the whole cake', 'bottom'));
+                dispose.push(H.arrowNote(block, top, '3 slices eaten', 'top'));
+                dispose.push(H.arrowNote(block, bottom, '8 slices in the whole cake', 'bottom'));
             }
         } else if (index === 1) {
             const pair = H.element('div', '', 'fi-square-pair');
