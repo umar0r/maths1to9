@@ -159,5 +159,319 @@
         };
     }
 
-    window.FractionsIntroduction = { element, healthBar, cake, pizzas, squareShape, arrowNote };
+    const tryTitles = [
+        'Fill 4/7 of the health bar.',
+        'Put each fraction in the right box.',
+        'Change 19/8 into a mixed number.',
+        'Change 4 2/3 into an improper fraction.'
+    ];
+    const fractionCards = [
+        { id: 'a', label: '3/8', kind: 'proper' },
+        { id: 'b', label: '9/4', kind: 'improper' },
+        { id: 'c', label: '1 1/2', kind: 'mixed' },
+        { id: 'd', label: '6/6', kind: 'improper' },
+        { id: 'e', label: '2/5', kind: 'proper' },
+        { id: 'f', label: '2 3/4', kind: 'mixed' }
+    ];
+    const fractionKinds = { proper: 'Proper fraction', improper: 'Improper fraction', mixed: 'Mixed number' };
+
+    function markHealth(value) {
+        const k = Array.from({ length: 7 }, (_, index) => Boolean(value?.full?.[index])).filter(Boolean).length;
+        const correct = k === 4;
+        return { correct, feedback: correct ? 'Yes, 4 of the 7 parts are full.'
+            : k === 7 ? '7 is all the parts. Fill 4.'
+            : `You've filled ${k}. The top number says fill 4.`,
+        value: { full: [...(value?.full || [])], mark: correct ? 'right' : 'wrong' } };
+    }
+
+    function healthWidget() {
+        return {
+            keepValueOnRetry: true,
+            isEmpty: value => !value?.full?.some(Boolean),
+            mark: markHealth,
+            answerText: value => `${value?.full?.filter(Boolean).length || 0}/7`,
+            render(host, { value, editable, onChange }) {
+                let current = value, canEdit = editable;
+                const bar = element('div', '', 'fi-health-controls');
+                bar.setAttribute('role', 'group');
+                bar.setAttribute('aria-label', 'Health bar: 7 equal parts');
+                const buttons = Array.from({ length: 7 }, (_, index) => {
+                    const button = element('button', '', 'fi-health-block');
+                    button.type = 'button';
+                    button.addEventListener('click', () => {
+                        if (!canEdit) return;
+                        const full = Array.from({ length: 7 }, (_, i) => Boolean(current?.full?.[i]));
+                        full[index] = !full[index];
+                        current = { full };
+                        paint();
+                        onChange(current);
+                    });
+                    bar.append(button);
+                    return button;
+                });
+                host.append(bar);
+                function paint() {
+                    buttons.forEach((button, index) => {
+                        const full = Boolean(current?.full?.[index]);
+                        button.disabled = !canEdit;
+                        button.classList.toggle('is-full', full);
+                        button.classList.toggle('answer-choice', Boolean(current?.mark));
+                        button.classList.toggle('is-correct', current?.mark === 'right');
+                        button.classList.toggle('is-incorrect', current?.mark === 'wrong');
+                        button.setAttribute('aria-pressed', String(full));
+                        button.setAttribute('aria-label', `Part ${index + 1}, ${full ? 'full' : 'empty'}`);
+                    });
+                }
+                paint();
+                return { update(next) { current = next.value; canEdit = next.editable; paint(); },
+                    focus() { buttons[0].focus(); }, destroy() {} };
+            }
+        };
+    }
+
+    function sortValue(value) {
+        return { placed: { ...value?.placed }, selected: value?.selected ?? null,
+            marks: { ...value?.marks }, locked: [...(value?.locked || [])] };
+    }
+
+    function placeSort(value, kind) {
+        const saved = sortValue(value);
+        if (!Object.hasOwn(fractionKinds, kind) || !saved.selected || saved.locked.includes(saved.selected)) return saved;
+        saved.placed[saved.selected] = kind;
+        delete saved.marks[saved.selected];
+        saved.selected = null;
+        return saved;
+    }
+
+    function markSort(value) {
+        const saved = sortValue(value);
+        const wrong = fractionCards.find(card => saved.placed[card.id] !== card.kind);
+        const locked = fractionCards.filter(card => saved.placed[card.id] === card.kind).map(card => card.id);
+        let feedback = 'Yes, all six are in the right box.';
+        if (wrong?.kind === 'proper') feedback = `${wrong.label} has a smaller top number, so it's a proper fraction.`;
+        else if (wrong?.label === '6/6') feedback = "6/6 has the same top and bottom number, so it's an improper fraction.";
+        else if (wrong?.kind === 'improper') feedback = "9/4 has a bigger top number, so it's an improper fraction.";
+        else if (wrong) feedback = `${wrong.label} has a whole number in front, so it's a mixed number.`;
+        return { correct: !wrong, feedback, value: { ...saved, selected: null, locked,
+            marks: Object.fromEntries(fractionCards.map(card => [card.id, locked.includes(card.id) ? 'right' : 'wrong'])) } };
+    }
+
+    // Venn diagrams' tap selection and captured-pointer drag, with three box targets.
+    function sortWidget() {
+        return {
+            keepValueOnRetry: true,
+            isEmpty: value => fractionCards.some(card => !Object.hasOwn(fractionKinds, value?.placed?.[card.id])),
+            mark: markSort,
+            answerText: value => fractionCards.map(card => `${card.label}: ${fractionKinds[value?.placed?.[card.id]] || 'unplaced'}`).join('; '),
+            render(host, { value, editable, onChange }) {
+                let current = sortValue(value), canEdit = editable, drag = null, suppressClick = false;
+                const tray = element('div', '', 'fi-sort-tray');
+                tray.setAttribute('role', 'group');
+                tray.setAttribute('aria-label', 'Fraction cards');
+                const boxes = element('div', '', 'fi-sort-boxes');
+                host.append(tray, boxes);
+                const targets = Object.fromEntries(Object.entries(fractionKinds).map(([kind, label]) => {
+                    const box = element('div', '', 'fi-sort-box');
+                    box.setAttribute('role', 'group');
+                    box.setAttribute('aria-label', label);
+                    const button = element('button', label, 'fi-sort-target');
+                    button.type = 'button';
+                    button.addEventListener('click', () => place(kind));
+                    const layer = element('div', '', 'fi-sort-layer');
+                    box.append(button, layer);
+                    boxes.append(box);
+                    return [kind, { box, button, layer }];
+                }));
+                const cards = new Map(fractionCards.map(item => {
+                    const card = element('button', item.label, 'fi-sort-card');
+                    card.type = 'button';
+                    card.addEventListener('click', event => {
+                        event.stopPropagation();
+                        if (suppressClick) { suppressClick = false; return; }
+                        if (!canEdit) return;
+                        const kind = current.placed[item.id];
+                        if (kind && current.selected && current.selected !== item.id) { place(kind); return; }
+                        if (current.locked.includes(item.id)) return;
+                        if (kind && !current.selected) {
+                            delete current.placed[item.id];
+                            delete current.marks[item.id];
+                        } else current.selected = current.selected === item.id ? null : item.id;
+                        commit();
+                    });
+                    card.addEventListener('pointerdown', event => {
+                        if (!canEdit || current.locked.includes(item.id) || event.button !== 0) return;
+                        drag = { id: item.id, pointer: event.pointerId, x: event.clientX, y: event.clientY, ghost: null };
+                        card.setPointerCapture(event.pointerId);
+                    });
+                    card.addEventListener('pointermove', event => {
+                        if (!drag || drag.pointer !== event.pointerId) return;
+                        const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+                        if (!drag.ghost && Math.hypot(dx, dy) < 8) return;
+                        if (!drag.ghost) {
+                            drag.ghost = card.cloneNode(true);
+                            drag.ghost.setAttribute('aria-hidden', 'true');
+                            drag.ghost.tabIndex = -1;
+                            drag.ghost.className = 'fi-sort-card fi-sort-flight';
+                            const rect = card.getBoundingClientRect();
+                            Object.assign(drag.ghost.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
+                            document.body.append(drag.ghost);
+                            current.selected = item.id;
+                            commit();
+                        }
+                        drag.ghost.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+                    });
+                    function finish(event) {
+                        if (!drag || drag.pointer !== event.pointerId) return;
+                        const held = drag;
+                        drag = null;
+                        if (!held.ghost) return;
+                        held.ghost.remove();
+                        suppressClick = true;
+                        setTimeout(() => { suppressClick = false; }, 0);
+                        if (event.type === 'pointercancel') return;
+                        const target = Object.entries(targets).find(([, { box }]) => {
+                            const rect = box.getBoundingClientRect();
+                            return event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+                        });
+                        if (target) place(target[0]);
+                    }
+                    card.addEventListener('pointerup', finish);
+                    card.addEventListener('pointercancel', finish);
+                    return [item.id, card];
+                }));
+                function place(kind) {
+                    if (!canEdit) return;
+                    current = placeSort(current, kind);
+                    commit();
+                }
+                function commit() { paint(); onChange(sortValue(current)); }
+                function paint() {
+                    const focused = document.activeElement;
+                    fractionCards.forEach((item, index) => {
+                        const card = cards.get(item.id), kind = current.placed[item.id];
+                        const parent = targets[kind]?.layer || tray;
+                        if (card.parentElement !== parent) {
+                            const next = fractionCards.slice(index + 1).map(other => cards.get(other.id)).find(other => other.parentElement === parent);
+                            parent.insertBefore(card, next || null);
+                        }
+                        card.disabled = !canEdit;
+                        card.setAttribute('aria-disabled', String(!canEdit || current.locked.includes(item.id)));
+                        card.setAttribute('aria-pressed', String(current.selected === item.id));
+                        card.setAttribute('aria-label', `${item.label}${kind ? `, ${fractionKinds[kind]}` : ''}`);
+                        card.classList.toggle('is-selected', current.selected === item.id);
+                        card.classList.toggle('answer-choice', Boolean(current.marks[item.id]));
+                        card.classList.toggle('is-correct', current.marks[item.id] === 'right');
+                        card.classList.toggle('is-incorrect', current.marks[item.id] === 'wrong');
+                    });
+                    Object.values(targets).forEach(({ button }) => { button.disabled = !canEdit; });
+                    if (focused?.isConnected && focused !== document.activeElement && host.contains(focused)) focused.focus({ preventScroll: true });
+                }
+                paint();
+                return { update(next) { current = sortValue(next.value); canEdit = next.editable; paint(); },
+                    focus() { [...cards.values()].find(card => !card.disabled)?.focus(); },
+                    destroy() { drag?.ghost?.remove(); drag = null; } };
+            }
+        };
+    }
+
+    function gapNumber(value, group) {
+        const digits = `${value?.digits?.[`${group}:0`] ?? ''}${value?.digits?.[`${group}:1`] ?? ''}`;
+        return digits === '' ? null : Number(digits);
+    }
+
+    function gapAnswers(index) {
+        return index === 2 ? { whole: 2, remainder: 3, mixedWhole: 2, top: 3 } : { working: 14, top: 14 };
+    }
+
+    function markGaps(index, value) {
+        const answers = gapAnswers(index), groups = Object.keys(answers);
+        const lockedGroups = groups.filter(group => gapNumber(value, group) === answers[group]);
+        const correct = lockedGroups.length === groups.length;
+        let feedback;
+        if (index === 2) {
+            const firstRight = gapNumber(value, 'whole') === 2 && gapNumber(value, 'remainder') === 3;
+            feedback = correct ? 'Yes, 19/8 = 2 3/8.'
+                : firstRight ? 'Use your first line: 2 is the whole number, and 3 goes on top.'
+                : gapNumber(value, 'whole') === 3 ? '3 pizzas need 24 slices. You only have 19.'
+                : 'How many 8s go into 19? How many are left over?';
+        } else {
+            const working = gapNumber(value, 'working');
+            feedback = correct ? 'Yes, 4 2/3 = 14/3.'
+                : working === 14 ? 'Put your first answer on top. The bottom stays 3.'
+                : working === 6 ? "Don't add 4 and 2. Times 4 by 3 first."
+                : working === 10 ? 'Times 4 by the bottom number, 3.'
+                : working === 12 ? '4 × 3 = 12. Now add the 2.'
+                : 'Times 4 by 3, then add 2.';
+        }
+        const marks = Object.fromEntries(groups.flatMap(group => Array.from({ length: index === 2 ? 1 : 2 }, (_, digit) =>
+            [`${group}:${digit}`, lockedGroups.includes(group) ? 'right' : 'wrong'])));
+        return { correct, feedback, value: { ...value, digits: { ...value?.digits }, marks, lockedGroups } };
+    }
+
+    function gapWidget(index) {
+        const groups = Object.keys(gapAnswers(index));
+        return {
+            keepValueOnRetry: true,
+            isEmpty: value => groups.some(group => gapNumber(value, group) === null),
+            mark: value => markGaps(index, value),
+            answerText: value => groups.map(group => gapNumber(value, group)).join(', '),
+            render(host, { value, editable, onChange }) {
+                if (index === 2) pizzas(host, { slices: 8, count: 3, left: 19 });
+                const slots = [];
+                function gap(group, label) {
+                    const node = element('span', '', 'fi-number-gap');
+                    node.setAttribute('role', 'group');
+                    node.setAttribute('aria-label', label);
+                    for (let digit = 0; digit < (index === 2 ? 1 : 2); digit++) {
+                        const button = element('button', '', 'digit-card-slot');
+                        button.type = 'button';
+                        button.setAttribute('aria-label', `${label}, box ${digit + 1}`);
+                        node.append(button);
+                        slots.push({ id: `${group}:${digit}`, group, element: button,
+                            allowed: saved => !saved?.lockedGroups?.includes(group) });
+                    }
+                    return node;
+                }
+                const working = element('div', '', 'fi-working');
+                const first = element('div', '', 'fi-working-line');
+                const second = element('div', '', 'fi-working-line');
+                if (index === 2) {
+                    first.append(element('span', '19 ÷ 8 ='), gap('whole', 'Whole number'), element('span', 'remainder'), gap('remainder', 'Remainder'));
+                    second.append(element('span', '19/8 ='), gap('mixedWhole', 'Mixed whole number'), gap('top', 'Mixed top number'), element('span', '/8'));
+                } else {
+                    first.append(element('span', '4 × 3 + 2 ='), gap('working', 'First answer'));
+                    second.append(element('span', '4 2/3 ='), gap('top', 'Improper top number'), element('span', '/3'));
+                }
+                working.append(first, second);
+                host.append(working);
+                const digits = window.Maths1to9DigitCards.create(host, {
+                    value, editable, slots, active: `${groups[0]}:0`,
+                    groups: Object.fromEntries(groups.map((group, position) => [group, { advance: 'none', next: groups[position + 1] }])),
+                    onChange
+                });
+                return {
+                    update(next) {
+                        const current = next.value ? JSON.parse(JSON.stringify(next.value)) : null;
+                        if (next.retry && current) {
+                            current.retrying = true;
+                            current.active = slots.find(slot => !current.lockedGroups?.includes(slot.group) && current.marks?.[slot.id] === 'wrong')?.id || `${groups[0]}:0`;
+                            onChange(current);
+                        }
+                        digits.update({ ...next, value: current, retry: false });
+                    },
+                    focus() { digits.focus(); }, destroy() { digits.destroy(); }
+                };
+            }
+        };
+    }
+
+    function guidedWidget(index) {
+        return index === 0 ? healthWidget() : index === 1 ? sortWidget() : gapWidget(index);
+    }
+
+    const helpers = { element, healthBar, cake, pizzas, squareShape, arrowNote, tryTitles,
+        fractionCards, fractionKinds, markHealth, markSort, placeSort, gapNumber, markGaps, guidedWidget };
+    if (typeof module === 'object' && module.exports) module.exports = helpers;
+    if (typeof window !== 'undefined') window.FractionsIntroduction = helpers;
+
 })();

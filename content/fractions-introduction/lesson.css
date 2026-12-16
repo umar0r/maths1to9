@@ -28,3 +28,24 @@
     .fi-pizzas { gap: .35rem; }
     .fi-square-pair { gap: .75rem; }
 }
+
+/* Seven 40px touch targets fit inside the card at 375px. */
+.fi-health-controls { display: grid; grid-template-columns: repeat(7, minmax(40px, 1fr)); gap: 2px; width: min(100%, 32rem); margin: 1.5rem auto; }
+.fi-health-block { min-height: 48px; min-width: 40px; padding: 0; border: 1.5px solid #334155; border-radius: 2px; background: #e2e8f0; cursor: pointer; }
+.fi-health-block.is-full { background: #22c55e; }
+.fi-sort-tray, .fi-sort-layer { display: flex; flex-wrap: wrap; align-content: flex-start; gap: .5rem; }
+.fi-sort-tray { min-height: 3rem; margin: 1rem 0; }
+.fi-sort-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin: 1rem 0; }
+.fi-sort-box { min-width: 0; border: 1.5px solid #64748b; border-radius: .6rem; padding: .5rem; }
+.fi-sort-target { width: 100%; min-height: 44px; padding: .3rem; border: 0; background: transparent; font: inherit; font-weight: 800; cursor: pointer; }
+.fi-sort-layer { min-height: 3rem; padding-top: .5rem; }
+.fi-sort-card { min-width: 4rem; min-height: 44px; padding: .5rem .7rem; border: 2px solid #94a3b8; border-radius: .5rem; background: #f8fafc; color: #0f172a; font: inherit; font-weight: 800; white-space: nowrap; cursor: pointer; touch-action: none; }
+.fi-sort-card.is-selected { border-color: #2563eb; background: #dbeafe; }
+.fi-sort-flight { position: fixed; z-index: 2000; margin: 0; pointer-events: none; }
+.fi-working { margin: 1.5rem 0; font-size: clamp(.95rem, 3.8vw, 1.25rem); font-weight: 800; }
+.fi-working-line { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: 1rem 0; }
+.fi-number-gap { display: inline-flex; gap: .15rem; vertical-align: middle; }
+.fi-number-gap .digit-card-slot { width: 1.9rem; height: 2.5rem; min-width: 0; font-size: 1.2rem; }
+@media (max-width: 600px) {
+    .fi-sort-boxes { grid-template-columns: minmax(0, 1fr); }
+}
