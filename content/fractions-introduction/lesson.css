@@ -56,3 +56,9 @@
 .fi-cake-anchor { position: absolute; width: 0; height: 0; pointer-events: none; }
 .fi-cake-anchor--edge { left: 97%; top: 50%; }
 .fi-cake-anchor--eaten { left: 20%; top: 38%; }
+
+.fi-cake-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; width: min(100%, 30rem); margin: 1.5rem auto; }
+.fi-cake-pair figure { min-width: 0; margin: 0; }
+.fi-cake-pair figcaption { margin-top: .6rem; font-size: .85rem; line-height: 1.45; text-align: center; }
+.fi-cake-label--wrong { color: var(--error-dark); }
+.fi-cake-label--right { color: var(--success-dark); }

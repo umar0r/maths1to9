@@ -11,7 +11,7 @@
         },
         {
             "title": "Every part must be the same size.",
-            "line": "Only the right square shows 1/3, because its 3 parts are the same size."
+            "line": "1 of the 3 slices has been eaten from each cake."
         },
         {
             "title": "The top number counts the parts you're talking about. The bottom number counts the equal parts in the whole.",
@@ -83,11 +83,15 @@
                 dispose.push(H.arrowNote(block, bottom, '8 slices in the whole cake', 'bottom'));
             }
         } else if (index === 1) {
-            const pair = H.element('div', '', 'fi-square-pair');
-            for (const [cut, text] of [['unequal', 'Not 1/3'], ['strips', '1/3']]) {
+            const pair = H.element('div', '', 'fi-cake-pair');
+            const examples = [
+                { sliceSizes: [3, 2, 1], text: "✗ Not 1/3: the slices aren't the same size.", className: 'fi-cake-label--wrong' },
+                { sliceSizes: null, text: '✓ 1/3: all 3 slices are the same size.', className: 'fi-cake-label--right' }
+            ];
+            for (const example of examples) {
                 const figure = H.element('figure');
-                H.squareShape(figure, { cut, parts: 3, shaded: [0] });
-                figure.append(H.element('figcaption', text));
+                H.cake(figure, { slices: 3, left: 2, sliceSizes: example.sliceSizes });
+                figure.append(H.element('figcaption', example.text, example.className));
                 pair.append(figure);
             }
             picture.append(pair);

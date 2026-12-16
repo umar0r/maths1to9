@@ -41,19 +41,23 @@
         return figure;
     }
 
-    function cake(host, { slices, left }) {
-        const svg = pictureSvg(204, 204, `Cake: ${left} of ${slices} equal slices left.`, 'fi-cake');
+    function cake(host, { slices, left, sliceSizes = null }) {
+        const svg = pictureSvg(204, 204, `Cake: ${left} of ${slices} ${sliceSizes ? 'unequal' : 'equal'} slices left.`, 'fi-cake');
+        const sizes = sliceSizes || Array(slices).fill(1);
+        const total = sizes.reduce((sum, size) => sum + size, 0);
+        let angle = -Math.PI / 2;
         const point = (angle, radius = 96) => [102 + radius * Math.cos(angle), 102 + radius * Math.sin(angle)];
         for (let slice = 0; slice < slices; slice++) {
-            const startAngle = -Math.PI / 2 + slice * 2 * Math.PI / slices;
-            const endAngle = -Math.PI / 2 + (slice + 1) * 2 * Math.PI / slices;
+            const startAngle = angle;
+            const endAngle = angle += sizes[slice] / total * 2 * Math.PI;
+            const largeArc = endAngle - startAngle > Math.PI ? 1 : 0;
             const start = point(startAngle), end = point(endAngle);
-            const outline = `M 102 102 L ${start[0]} ${start[1]} A 96 96 0 0 1 ${end[0]} ${end[1]} Z`;
+            const outline = `M 102 102 L ${start[0]} ${start[1]} A 96 96 0 ${largeArc} 1 ${end[0]} ${end[1]} Z`;
             svg.append(svgNode('path', { d: outline, fill: slice < left ? '#f5c97a' : '#fff' }));
             if (slice < left) {
                 const icingStart = point(startAngle, 93), icingEnd = point(endAngle, 93);
                 svg.append(svgNode('path', {
-                    d: `M ${icingStart[0]} ${icingStart[1]} A 93 93 0 0 1 ${icingEnd[0]} ${icingEnd[1]}`,
+                    d: `M ${icingStart[0]} ${icingStart[1]} A 93 93 0 ${largeArc} 1 ${icingEnd[0]} ${icingEnd[1]}`,
                     fill: 'none', stroke: '#f9a8d4', 'stroke-width': 6
                 }));
             }
