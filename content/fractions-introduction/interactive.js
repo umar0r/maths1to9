@@ -14,8 +14,7 @@
             "line": "1 of the 3 slices has been eaten from each cake."
         },
         {
-            "title": "The top number counts the parts you're talking about. The bottom number counts the equal parts in the whole.",
-            "line": "The top number is called the numerator. The bottom number is called the denominator."
+            "title": "The top number counts the parts you're talking about. The bottom number counts the equal parts in the whole."
         },
         {
             "title": "The shaded parts don't have to be next to each other.",
@@ -48,7 +47,7 @@
     }
 
     function drawScreen(root, index) {
-        if (index !== 0) root.append(H.element('p', screens[index].line));
+        if (index !== 0 && screens[index].line) root.append(H.element('p', screens[index].line));
         const picture = H.element('div', '', 'fi-picture');
         root.append(picture);
         const dispose = [];
@@ -77,8 +76,8 @@
                 const bottom = fraction.querySelector('.fi-denominator');
                 block.append(fraction);
                 picture.append(block);
-                dispose.push(H.arrowNote(block, top, '3 slices eaten', 'top'));
-                dispose.push(H.arrowNote(block, bottom, '8 slices in the whole cake', 'bottom'));
+                dispose.push(H.arrowNote(block, top, 'numerator', 'top'));
+                dispose.push(H.arrowNote(block, bottom, 'denominator', 'bottom'));
             }
         } else if (index === 1) {
             const pair = H.element('div', '', 'fi-cake-pair');
