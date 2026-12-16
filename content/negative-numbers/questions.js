@@ -13,7 +13,7 @@
     function mountPractice() {
         const api = window.Maths1to9Lesson;
         return api.runQuestionSet('question-bank', {
-            version: 4, count: api.getLesson().question_bank.session_length,
+            version: 5, count: api.getLesson().question_bank.session_length,
             practiseAgain: true, heading: 'Your practice results',
             pick: window.NegativeNumbers.pick,
             question(item, random) {
@@ -21,20 +21,10 @@
                 const generated = generate(item, random);
                 // Multiplying and dividing questions are just a box or four
                 // choices: no picture.
-                if (generated.signs) return generated;
-                return withAnswerVisual(generated, { thermometer: item.type === 'temperature-rise' });
+                if (generated.signs) return window.LessonMath.question(generated);
+                return window.LessonMath.question(withAnswerVisual(generated, { thermometer: item.type === 'temperature-rise' }));
             },
-            upgrade: (saved, version) => {
-                if (version !== 3) return null;
-                // Keep existing questions and answers. A finished session now
-                // has one final question before its results.
-                const seed = (saved.items.at(-1).seed + 1) >>> 0;
-                return {
-                    ...saved,
-                    items: [...saved.items, { type: 'sign-cards', seed }],
-                    finished: false
-                };
-            }
+            upgrade: () => null
         });
     }
 
@@ -46,7 +36,7 @@
         api.setSectionAction('comparison', { label: 'Check', disabled: true, onClick() {} });
         // Version 2 changed question 3, so older saved answers no longer fit.
         const section = await api.useSectionState('comparison', {
-            version: 2,
+            version: 3,
             initial: () => ({
                 index: 0, screen: 0, furthestScreen: 0, finished: false, cards: {},
                 seed: window.Maths1to9LessonEngine.randomInt(0, 4294967295)
@@ -102,7 +92,7 @@
             list.className = 'negative-learned';
             for (const point of lesson.comparison.summary.points) {
                 const item = document.createElement('li');
-                item.textContent = point.text;
+                window.LessonMath.render(item, point.text);
                 list.append(item);
             }
             root.append(list);
@@ -135,7 +125,7 @@
                 const cardRoot = document.createElement('div');
                 root.append(cardRoot);
                 const readOnly = state.screen < state.index;
-                api.createQuestion(cardRoot, questionConfig(state.screen, readOnly));
+                api.createQuestion(cardRoot, window.LessonMath.question(questionConfig(state.screen, readOnly)));
                 if (readOnly) api.setSectionAction('comparison', {
                     label: 'Next', onClick: () => showScreen(state.screen + 1)
                 });
