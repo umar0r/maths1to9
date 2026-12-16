@@ -24,7 +24,7 @@
                 (_, whole, top, bottom) => `${whole || ''}\\frac{${top}}{${bottom}}`)
                 .replace(/×/g, '\\times ').replace(/÷/g, '\\div ').replace(/−/g, '-')
                 .replace(/remainder/g, '\\text{ remainder }');
-            parts.push({ latex });
+            parts.push({ latex, source: match[0] });
             offset = match.index + match[0].length;
         }
         if (offset < text.length) parts.push({ text: text.slice(offset) });
@@ -39,8 +39,14 @@
         } : text;
     }
 
-    function renderMath(node, latex) {
-        window.katex.render(latex, node, {
+    function renderMath(node, latex, source = latex) {
+        node.replaceChildren();
+        node.setAttribute('role', 'img');
+        node.setAttribute('aria-label', source);
+        const output = document.createElement('span');
+        output.setAttribute('aria-hidden', 'true');
+        node.append(output);
+        window.katex.render(latex, output, {
             throwOnError: false,
             // Only our fixed numerator/denominator classes need this command.
             trust: context => context.command === '\\htmlClass'
@@ -53,7 +59,7 @@
         for (const part of mathsParts(String(text))) {
             if (part.latex) {
                 const maths = document.createElement('span');
-                renderMath(maths, part.latex);
+                renderMath(maths, part.latex, part.source);
                 node.append(maths);
             } else node.append(document.createTextNode(part.text));
         }

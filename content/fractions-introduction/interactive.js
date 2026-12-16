@@ -72,7 +72,7 @@
             if (index === 2) {
                 const block = H.element('div', '', 'fi-annotation');
                 const fraction = H.element('span', '', 'fi-fraction');
-                H.renderMath(fraction, '\\frac{\\htmlClass{fi-numerator}{3}}{\\htmlClass{fi-denominator}{8}}');
+                H.renderMath(fraction, '\\frac{\\htmlClass{fi-numerator}{3}}{\\htmlClass{fi-denominator}{8}}', '3/8');
                 const top = fraction.querySelector('.fi-numerator');
                 const bottom = fraction.querySelector('.fi-denominator');
                 block.append(fraction);
