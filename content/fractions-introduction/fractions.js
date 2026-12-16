@@ -3,10 +3,43 @@
 
     const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
+    function textLatex(text) {
+        const escaped = text.replace(/[\\{}$&#_%^~]/g, character => ({
+            '\\': '\\textbackslash{}', '{': '\\{', '}': '\\}', '$': '\\$',
+            '&': '\\&', '#': '\\#', '_': '\\_', '%': '\\%', '^': '\\textasciicircum{}', '~': '\\textasciitilde{}'
+        })[character]);
+        // Each word can wrap, including feedback on a narrow phone screen.
+        return escaped.split(/(\s+)/).filter(Boolean).map(part => /\s/.test(part)
+            ? '\\ \\allowbreak ' : `\\text{${part}}`).join('');
+    }
+
+    function engineText(text) {
+        if (typeof text !== 'string') return text;
+        const fractions = /(?:(\d+) )?(\d+)\/(\d+)/g;
+        let latex = '', offset = 0, found = false;
+        for (const match of text.matchAll(fractions)) {
+            found = true;
+            latex += textLatex(text.slice(offset, match.index));
+            latex += `${match[1] || ''}\\frac{${match[2]}}{${match[3]}}`;
+            offset = match.index + match[0].length;
+        }
+        return found ? { latex: latex + textLatex(text.slice(offset)) } : text;
+    }
+
+    function renderMath(node, latex) {
+        window.katex.render(latex, node, {
+            throwOnError: false,
+            // Only our fixed numerator/denominator classes need this command.
+            trust: context => context.command === '\\htmlClass'
+        });
+    }
+
     function element(tag, text = '', className = '') {
         const node = document.createElement(tag);
-        node.textContent = text;
         node.className = className;
+        const value = engineText(text);
+        if (value && typeof value === 'object' && typeof value.latex === 'string') renderMath(node, value.latex);
+        else node.textContent = text;
         return node;
     }
 
@@ -263,7 +296,7 @@
         else if (wrong?.label === '6/6') feedback = "6/6 has the same top and bottom number, so it's an improper fraction.";
         else if (wrong?.kind === 'improper') feedback = "9/4 has a bigger top number, so it's an improper fraction.";
         else if (wrong) feedback = `${wrong.label} has a whole number in front, so it's a mixed number.`;
-        return { correct: !wrong, feedback, value: { ...saved, selected: null, locked,
+        return { correct: !wrong, feedback: engineText(feedback), value: { ...saved, selected: null, locked,
             marks: Object.fromEntries(fractionCards.map(card => [card.id, locked.includes(card.id) ? 'right' : 'wrong'])) } };
     }
 
@@ -416,7 +449,7 @@
         }
         const marks = Object.fromEntries(groups.flatMap(group => Array.from({ length: index === 2 ? 1 : 2 }, (_, digit) =>
             [`${group}:${digit}`, lockedGroups.includes(group) ? 'right' : 'wrong'])));
-        return { correct, feedback, value: { ...value, digits: { ...value?.digits }, marks, lockedGroups } };
+        return { correct, feedback: engineText(feedback), value: { ...value, digits: { ...value?.digits }, marks, lockedGroups } };
     }
 
     function gapWidget(index) {
@@ -443,15 +476,24 @@
                     }
                     return node;
                 }
+                function fractionGap(group, label, bottom) {
+                    const fraction = element('span', '', 'fi-gap-fraction');
+                    const numerator = gap(group, label);
+                    numerator.classList.add('fi-gap-numerator');
+                    const denominator = element('span', '', 'fi-gap-denominator');
+                    renderMath(denominator, String(bottom));
+                    fraction.append(numerator, denominator);
+                    return fraction;
+                }
                 const working = element('div', '', 'fi-working');
                 const first = element('div', '', 'fi-working-line');
                 const second = element('div', '', 'fi-working-line');
                 if (index === 2) {
                     first.append(element('span', '19 ÷ 8 ='), gap('whole', 'Whole number'), element('span', 'remainder'), gap('remainder', 'Remainder'));
-                    second.append(element('span', '19/8 ='), gap('mixedWhole', 'Mixed whole number'), gap('top', 'Mixed top number'), element('span', '/8'));
+                    second.append(element('span', '19/8 ='), gap('mixedWhole', 'Mixed whole number'), fractionGap('top', 'Mixed top number', 8));
                 } else {
                     first.append(element('span', '4 × 3 + 2 ='), gap('working', 'First answer'));
-                    second.append(element('span', '4 2/3 ='), gap('top', 'Improper top number'), element('span', '/3'));
+                    second.append(element('span', '4 2/3 ='), fractionGap('top', 'Improper top number', 3));
                 }
                 working.append(first, second);
                 host.append(working);
@@ -480,7 +522,7 @@
         return index === 0 ? healthWidget() : index === 1 ? sortWidget() : gapWidget(index);
     }
 
-    const helpers = { element, healthBar, cake, pizzas, squareShape, arrowNote, tryTitles,
+    const helpers = { element, engineText, renderMath, healthBar, cake, pizzas, squareShape, arrowNote, tryTitles,
         fractionCards, fractionKinds, markHealth, markSort, placeSort, gapNumber, markGaps, guidedWidget };
     if (typeof module === 'object' && module.exports) module.exports = helpers;
     if (typeof window !== 'undefined') window.FractionsIntroduction = helpers;

@@ -72,11 +72,9 @@
             if (index === 2) {
                 const block = H.element('div', '', 'fi-annotation');
                 const fraction = H.element('span', '', 'fi-fraction');
-                const top = H.element('span', '3', 'fi-fraction__top');
-                const bottom = H.element('span', '8');
-                fraction.setAttribute('role', 'img');
-                fraction.setAttribute('aria-label', '3/8');
-                fraction.append(top, bottom);
+                H.renderMath(fraction, '\\frac{\\htmlClass{fi-numerator}{3}}{\\htmlClass{fi-denominator}{8}}');
+                const top = fraction.querySelector('.fi-numerator');
+                const bottom = fraction.querySelector('.fi-denominator');
                 block.append(fraction);
                 picture.append(block);
                 dispose.push(H.arrowNote(block, top, '3 slices eaten', 'top'));
@@ -184,7 +182,7 @@
         const api = window.Maths1to9Lesson;
         api.gateSection('interactive');
         const section = await api.useSectionState('interactive', {
-            version: 2,
+            version: 3,
             initial: () => ({ screen: 0, index: 0, furthestScreen: 0, finished: false, cards: {} }),
             upgrade: () => null
         });
@@ -246,7 +244,7 @@
             root.append(cardRoot);
             api.createQuestion(cardRoot, {
                 sectionId: 'interactive', questionId: `try-${screen + 1}`, questionType: `try-${screen + 1}`,
-                scored: false, input: 'custom', prompt: H.tryTitles[screen], widget,
+                scored: false, input: 'custom', prompt: H.engineText(H.tryTitles[screen]), widget,
                 readOnly, lockedReview: true, autoContinue: false,
                 onFeedback: reportProgress, onContinue: advance
             });
