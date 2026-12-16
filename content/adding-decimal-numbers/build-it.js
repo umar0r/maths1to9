@@ -4,7 +4,7 @@
     const D = window.DecimalAddition;
     const element = (tag, text = '', className = '') => {
         const node = document.createElement(tag);
-        node.textContent = text;
+        window.LessonMath.render(node, text);
         node.className = className;
         return node;
     };

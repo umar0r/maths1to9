@@ -63,6 +63,10 @@ $pageTitle = 'Adding and subtracting decimals';
         </div>
     </noscript>
 
+    <link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+    <script src="../../vendor/katex/katex.min.js"></script>
+    <script src="./math-text.js?v=1"></script>
+
     <!-- Shared browser progress handling -->
     <script src="../../assets/js/progress.js?v=3"></script>
 
