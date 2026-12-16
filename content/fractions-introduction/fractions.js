@@ -13,17 +13,30 @@
             ? '\\ \\allowbreak ' : `\\text{${part}}`).join('');
     }
 
-    function engineText(text) {
-        if (typeof text !== 'string') return text;
-        const fractions = /(?:(\d+) )?(\d+)\/(\d+)/g;
-        let latex = '', offset = 0, found = false;
-        for (const match of text.matchAll(fractions)) {
-            found = true;
-            latex += textLatex(text.slice(offset, match.index));
-            latex += `${match[1] || ''}\\frac{${match[2]}}{${match[3]}}`;
+    function mathsParts(text) {
+        const atom = '(?:(?:\\d+ )?\\d+/\\d+|\\d+(?:\\.\\d+)?)';
+        const maths = new RegExp(`${atom}(?:\\s*[×÷=+−-]\\s*${atom})+(?:\\s+remainder\\s+\\d+)?(?:\\s*=)?|(?:\\d+ )?\\d+/\\d+|${atom}\\s*=`, 'g');
+        const parts = [];
+        let offset = 0;
+        for (const match of text.matchAll(maths)) {
+            if (match.index > offset) parts.push({ text: text.slice(offset, match.index) });
+            const latex = match[0].replace(/(?:(\d+) )?(\d+)\/(\d+)/g,
+                (_, whole, top, bottom) => `${whole || ''}\\frac{${top}}{${bottom}}`)
+                .replace(/×/g, '\\times ').replace(/÷/g, '\\div ').replace(/−/g, '-')
+                .replace(/remainder/g, '\\text{ remainder }');
+            parts.push({ latex });
             offset = match.index + match[0].length;
         }
-        return found ? { latex: latex + textLatex(text.slice(offset)) } : text;
+        if (offset < text.length) parts.push({ text: text.slice(offset) });
+        return parts;
+    }
+
+    function engineText(text) {
+        if (typeof text !== 'string') return text;
+        const parts = mathsParts(text);
+        return parts.some(part => part.latex) ? {
+            latex: parts.map(part => part.latex || textLatex(part.text)).join('')
+        } : text;
     }
 
     function renderMath(node, latex) {
@@ -37,9 +50,13 @@
     function element(tag, text = '', className = '') {
         const node = document.createElement(tag);
         node.className = className;
-        const value = engineText(text);
-        if (value && typeof value === 'object' && typeof value.latex === 'string') renderMath(node, value.latex);
-        else node.textContent = text;
+        for (const part of mathsParts(String(text))) {
+            if (part.latex) {
+                const maths = document.createElement('span');
+                renderMath(maths, part.latex);
+                node.append(maths);
+            } else node.append(document.createTextNode(part.text));
+        }
         return node;
     }
 

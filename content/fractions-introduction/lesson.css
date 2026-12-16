@@ -69,3 +69,7 @@
 .fi-gap-fraction { display: inline-flex; flex-direction: column; align-items: stretch; vertical-align: middle; text-align: center; }
 .fi-gap-numerator { justify-content: center; padding: 0 .15rem .2rem; border-bottom: 1px solid currentColor; }
 .fi-gap-denominator { padding-top: .15rem; }
+
+/* KaTeX supplies layout; every glyph inherits the site's Nunito font. */
+body .katex { font-family: inherit; color: inherit; }
+body .katex * { font-family: inherit !important; }
