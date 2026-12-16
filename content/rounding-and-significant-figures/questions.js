@@ -13,10 +13,10 @@
     function mountPractice() {
         const api = window.Maths1to9Lesson;
         return api.runQuestionSet('question-bank', {
-            version: 8, count: api.getLesson().question_bank.session_length,
+            version: 9, count: api.getLesson().question_bank.session_length,
             practiseAgain: true, heading: 'Your practice results',
             pick: window.Rounding.pick,
-            question: window.Rounding.generate,
+            question: (item, random) => window.LessonMath.question(window.Rounding.generate(item, random)),
             upgrade: () => null
         });
     }
@@ -29,7 +29,7 @@
         sectionEvent('gate');
         api.setSectionAction('comparison', { label: 'Check', disabled: true, onClick() {} });
         const section = await api.useSectionState('comparison', {
-            version: 1,
+            version: 2,
             initial: () => ({
                 index: 0, screen: 0, furthestScreen: 0, finished: false, cards: {},
                 seed: window.Maths1to9LessonEngine.randomInt(0, 4294967295)
@@ -83,7 +83,7 @@
         function renderEnding() {
             const rows = questions.map((question, index) => {
                 const cardRoot = document.createElement('div');
-                return api.createQuestion(cardRoot, questionConfig(index, true)).result();
+                return api.createQuestion(cardRoot, window.LessonMath.question(questionConfig(index, true))).result();
             });
             const scorePanel = document.createElement('div');
             const results = document.createElement('div');
@@ -96,7 +96,7 @@
             summary.innerHTML = `<h3>${escapeHtml(lesson.comparison.summary.title)}</h3>`;
             for (const point of lesson.comparison.summary.points) {
                 const paragraph = document.createElement('p');
-                paragraph.textContent = point.text;
+                window.LessonMath.render(paragraph, point.text);
                 summary.append(paragraph);
             }
             root.append(summary);
@@ -128,7 +128,7 @@
                 const cardRoot = document.createElement('div');
                 root.append(cardRoot);
                 const readOnly = state.screen < state.index;
-                api.createQuestion(cardRoot, questionConfig(state.screen, readOnly));
+                api.createQuestion(cardRoot, window.LessonMath.question(questionConfig(state.screen, readOnly)));
                 if (readOnly) api.setSectionAction('comparison', {
                     label: 'Next', onClick: () => showScreen(state.screen + 1)
                 });

@@ -595,7 +595,7 @@
     ];
     function text(host, tag, value, className) {
         const node = document.createElement(tag);
-        node.textContent = value;
+        window.LessonMath.render(node, value);
         if (className) node.className = className;
         host.append(node);
         return node;
@@ -604,10 +604,12 @@
     function stepText(host, tag, value, className) {
         const node = text(host, tag, '', className);
         const match = /^(Step \d+:)\s*(.*)$/.exec(value);
-        if (!match) node.textContent = value;
+        if (!match) window.LessonMath.render(node, value);
         else {
             text(node, 'strong', match[1]);
-            node.append(` ${match[2]}`);
+            const rest = document.createElement('span');
+            window.LessonMath.render(rest, ` ${match[2]}`);
+            node.append(rest);
         }
         return node;
     }
@@ -764,7 +766,7 @@
         function update(number) {
             if (dot) dot.setAttribute('cx', x(number));
             line.querySelectorAll('.rounding-value[data-value]').forEach(item => item.classList.toggle('is-key', Number(item.dataset.value) === number));
-            if (output) output.textContent = `${format(number)} ≈ ${format(nearest(number))}`;
+            if (output) window.LessonMath.render(output, `${format(number)} ≈ ${format(nearest(number))}`);
             const description = `${valueLabel ?? format(number)} on a line from ${format(base)} to ${format(top)}`;
             line.setAttribute('aria-label', output
                 ? `${description}; to the nearest ${format(10 * step)} it is ${format(nearest(number))}` : description);
