@@ -17,13 +17,13 @@
 
     function parts(value) {
         const text = String(value ?? '');
-        if (/^[\s()−+×÷=-]+$/.test(text) && text.trim()) return [{ latex: latex(text) }];
-        if (/^(?:[−-]\d+(?:\.\d+)?|\([−-]\d+(?:\.\d+)?\))$/.test(text)) return [{ latex: latex(text) }];
+        if (/^[\s()−+×÷=-]+$/.test(text) && text.trim()) return [{ latex: latex(text), source: text }];
+        if (/^(?:[−-]\d+(?:\.\d+)?|\([−-]\d+(?:\.\d+)?\))$/.test(text)) return [{ latex: latex(text), source: text }];
         const result = [];
         let offset = 0;
         for (const match of text.matchAll(expression)) {
             if (match.index > offset) result.push({ text: text.slice(offset, match.index) });
-            result.push({ latex: latex(match[0]) });
+            result.push({ latex: latex(match[0]), source: match[0] });
             offset = match.index + match[0].length;
         }
         if (offset < text.length) result.push({ text: text.slice(offset) });
@@ -36,8 +36,9 @@
             if (part.latex) {
                 const span = document.createElement('span');
                 span.setAttribute('role', 'img');
-                span.setAttribute('aria-label', part.latex);
+                span.setAttribute('aria-label', part.source);
                 window.katex.render(part.latex, span, { throwOnError: false, output: 'html' });
+                span.firstElementChild?.setAttribute('aria-hidden', 'true');
                 node.append(span);
             } else node.append(document.createTextNode(part.text));
         }
