@@ -28,7 +28,7 @@ $pageTitle = 'Rounding whole numbers';
         crossorigin
     >
     <link rel="stylesheet" href="../../assets/css/app.css?v=64">
-    <link rel="stylesheet" href="./lesson.css?v=38">
+    <link rel="stylesheet" href="./lesson.css?v=39">
 </head>
 
 <body
@@ -64,16 +64,16 @@ $pageTitle = 'Rounding whole numbers';
 
     <link rel="stylesheet" href="../../vendor/katex/katex.min.css">
     <script src="../../vendor/katex/katex.min.js"></script>
-    <script src="./math-text.js?v=1"></script>
+    <script src="./math-text.js?v=2"></script>
 
     <!-- Shared browser progress handling -->
     <script src="../../assets/js/progress.js?v=3"></script>
 
-    <script src="./rounding.js?v=74"></script>
+    <script src="./rounding.js?v=75"></script>
 
     <!-- Data and behaviour specific to this lesson -->
-    <script src="./questions.js?v=18"></script>
-    <script src="./interactive.js?v=39"></script>
+    <script src="./questions.js?v=19"></script>
+    <script src="./interactive.js?v=40"></script>
 
     <!-- Shared lesson renderer; loaded last -->
     <script src="../../assets/js/lesson-engine.js?v=83"></script>

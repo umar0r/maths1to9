@@ -164,7 +164,7 @@
             button.className = `button${choice.correct ? ' is-correct' : ''}`;
             button.disabled = true;
             button.setAttribute('aria-pressed', String(choice.correct));
-            button.textContent = choice.label;
+            window.LessonMath.render(button, choice.label);
             group.append(button);
         });
         host.append(group);

@@ -312,3 +312,7 @@ body[data-lesson-id="adding-decimal-numbers"] [data-screen-heading][tabindex="-1
 @media (max-width: 640px) {
     .decimal-selected-calculation { grid-template-columns: 1fr; }
 }
+
+/* KaTeX supplies mathematical layout; all glyphs inherit the site font. */
+body .katex { font-family: inherit; font-size: 1em; color: inherit; }
+body .katex * { font-family: inherit !important; }

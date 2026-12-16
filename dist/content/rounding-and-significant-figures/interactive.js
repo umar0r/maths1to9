@@ -18,7 +18,7 @@
         const api = window.Maths1to9Lesson;
         sectionEvent('explanation', 'gate');
         const section = await api.useSectionState('learn', {
-            version: 16,
+            version: 17,
             initial: () => ({ screen: 0, furthestScreen: 0, finished: false, lineValue: 67, explored: false, taps: {} }),
             upgrade: () => null
         });
@@ -60,11 +60,11 @@
 
             const heading = document.createElement('h3');
             heading.dataset.screenHeading = '';
-            heading.textContent = screen.title;
+            window.LessonMath.render(heading, screen.title);
             root.replaceChildren(heading);
             function paragraph(line) {
                 const node = document.createElement('p');
-                node.textContent = line;
+                window.LessonMath.render(node, line);
                 root.append(node);
             }
             const [intro, ...explanation] = screen.prompt ? [screen.prompt, ...screen.lines] : screen.lines;
@@ -80,7 +80,7 @@
                         revealed.tabIndex = -1;
                         revealed.focus();
                     } else {
-                        feedback.textContent = hint;
+                        window.LessonMath.render(feedback, hint);
                         feedback.className = feedbackClassName('explanation', { correct: false, visible: true });
                         api.setSectionReset('explanation', reset);
                     }
@@ -145,7 +145,7 @@
         sectionEvent('interactive', 'gate');
         api.setSectionAction('interactive', { label: 'Check', disabled: true, onClick() {} });
         const section = await api.useSectionState('interactive', {
-            version: 16,
+            version: 17,
             initial: () => ({
                 // The intro screen is the number line you drag the dot along, before the slides.
                 lineValue: 67, explored: false,
@@ -252,7 +252,7 @@
                         revealed.focus();
                         return;
                     }
-                    feedback.textContent = slide.tapHint;
+                    window.LessonMath.render(feedback, slide.tapHint);
                     feedback.className = engine.feedbackClassName('interactive', { correct: false, visible: true });
                 },
                 onHalf(correct) {
@@ -261,7 +261,7 @@
                         render();
                         return;
                     }
-                    feedback.textContent = slide.placeHint;
+                    window.LessonMath.render(feedback, slide.placeHint);
                     feedback.className = engine.feedbackClassName('interactive', { correct: false, visible: true });
                 },
             });
