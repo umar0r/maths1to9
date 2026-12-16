@@ -23,7 +23,7 @@
 .fi-arrow-note--top { grid-row: 1; }
 .fi-arrow-note--bottom { grid-row: 2; }
 .fi-arrows { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
-.fi-arrows path { fill: none; stroke: #334155; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.fi-arrows path { fill: none; stroke: #334155; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 400px) {
     .fi-pizzas { gap: .35rem; }
     .fi-square-pair { gap: .75rem; }
@@ -50,12 +50,14 @@
     .fi-sort-boxes { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Learn 1 keeps both notes beside the cake, with a clear arrow gutter. */
-.fi-cake-annotation { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(5rem, auto) minmax(5rem, auto); column-gap: 3rem; align-items: center; width: min(100%, 31rem); margin: 1.5rem auto; }
-.fi-cake-detail { position: relative; grid-column: 1; grid-row: 1 / 3; align-self: center; }
+/* Learn 1 puts each note beside its own edge of the cake. */
+.fi-cake-annotation { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 2rem; align-items: center; width: min(100%, 38rem); margin: 1.5rem auto; }
+.fi-cake-annotation .fi-arrow-note--left { grid-column: 1; grid-row: 1; }
+.fi-cake-annotation .fi-arrow-note--right { grid-column: 3; grid-row: 1; }
+.fi-cake-detail { position: relative; grid-column: 2; grid-row: 1; align-self: center; }
 .fi-cake-anchor { position: absolute; width: 0; height: 0; pointer-events: none; }
 .fi-cake-anchor--edge { left: 97%; top: 50%; }
-.fi-cake-anchor--eaten { left: 20%; top: 38%; }
+.fi-cake-anchor--eaten { left: 3%; top: 50%; }
 
 .fi-cake-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; width: min(100%, 30rem); margin: 1.5rem auto; }
 .fi-cake-pair figure { min-width: 0; margin: 0; }

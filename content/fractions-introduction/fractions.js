@@ -144,13 +144,20 @@
             if (!origin.width) return;
             svg.setAttribute('width', origin.width);
             svg.setAttribute('height', origin.height);
-            const sx = label.left - origin.left - 6;
+            const noteOnLeft = label.left + label.width / 2 < end.left + end.width / 2;
+            const sx = (noteOnLeft ? label.right + 8 : label.left - 8) - origin.left;
             const sy = label.top + label.height / 2 - origin.top;
-            const tx = end.right - origin.left + 6;
+            const tx = (noteOnLeft ? end.left - 6 : end.right + 6) - origin.left;
             const ty = end.top + end.height / 2 - origin.top;
+            const length = Math.hypot(tx - sx, ty - sy);
+            // Place value's exact curve and open head in local coordinates.
+            // Rotate the whole arrow to face its target on either side.
+            const localX = length * 0.6, localY = -length * 0.8;
+            const rotation = (Math.atan2(ty - sy, tx - sx) - Math.atan2(localY, localX)) * 180 / Math.PI;
             const path = document.createElementNS(SVG_NAMESPACE, 'path');
-            path.setAttribute('d', `M ${sx} ${sy} C ${sx - 22} ${sy}, ${tx + 20} ${ty}, ${tx} ${ty}` +
-                ` M ${tx + 8} ${ty - 5} L ${tx} ${ty} L ${tx + 8} ${ty + 5}`);
+            path.setAttribute('transform', `translate(${sx} ${sy}) rotate(${rotation})`);
+            path.setAttribute('d', `M 0 0 C ${localX * 0.55} 3, ${localX + 2} ${localY * 0.35}, ${localX} ${localY}`
+                + ` M ${localX - 6} ${localY + 9} L ${localX} ${localY} L ${localX + 6} ${localY + 8}`);
             svg.replaceChildren(path);
         }
         const observer = new ResizeObserver(draw);
