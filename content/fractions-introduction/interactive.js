@@ -7,7 +7,7 @@
     const screens = [
         {
             "title": "A fraction is part of one whole that has been cut into equal parts.",
-            "line": "3 out of the 8 (3/8) cake slices have been eaten."
+            "line": "3/8 of the cake has been eaten."
         },
         {
             "title": "Every part must be the same size.",
@@ -53,8 +53,22 @@
         root.append(picture);
         const dispose = [];
         if (index === 0 || index === 2) {
-            H.cake(picture, { slices: 8, left: 5 });
-            if (index === 0) picture.append(H.element('p', screens[index].line));
+            if (index === 0) {
+                const block = H.element('div', '', 'fi-cake-annotation');
+                const cake = H.element('div', '', 'fi-cake-detail');
+                H.cake(cake, { slices: 8, left: 5 });
+                // Targets sit on the cake edge and inside the white slices.
+                const edge = H.element('span', '', 'fi-cake-anchor fi-cake-anchor--edge');
+                const eaten = H.element('span', '', 'fi-cake-anchor fi-cake-anchor--eaten');
+                edge.setAttribute('aria-hidden', 'true');
+                eaten.setAttribute('aria-hidden', 'true');
+                cake.append(edge, eaten);
+                block.append(cake);
+                picture.append(block);
+                dispose.push(H.arrowNote(block, edge, 'This cake has been cut into 8 equal parts.', 'top'));
+                dispose.push(H.arrowNote(block, eaten, '3 slices have been eaten.', 'bottom'));
+                picture.append(H.element('p', screens[index].line));
+            } else H.cake(picture, { slices: 8, left: 5 });
             if (index === 2) {
                 const block = H.element('div', '', 'fi-annotation');
                 const fraction = H.element('span', '', 'fi-fraction');
