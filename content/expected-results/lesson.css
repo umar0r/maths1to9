@@ -3,7 +3,6 @@
 .prob-frac-top { padding: 0 .2em; border-bottom: 2px solid currentColor; }
 .prob-frac-bottom { padding: 0 .2em; }
 
-.expected-learn { max-width: 44rem; margin-inline: auto; }
 .expected-learn h3 { line-height: 1.35; }
 .expected-learn p { line-height: 1.65; }
 .expected-picture { width: min(100%, 30rem); margin: 1.5rem auto; font-variant-numeric: tabular-nums; }
