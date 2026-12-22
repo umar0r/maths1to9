@@ -93,14 +93,17 @@
                 pair.append(figure);
             }
             picture.append(pair);
+        } else if (index === 3) {
+            // The same picture as the screen before, so 3/8 is still the slices on the plate.
+            H.pizzaAndPlate(picture, { slices: 8, taken: 3 });
+            dispose.push(...bigFraction(picture, 3, 8, 'The top number is smaller…', '…than the bottom number.'));
         } else {
-            const counts = [1, 2, 2, 3, 4];
-            const slicesLeft = [3, 11, 11, 11, 13];
+            const counts = [2, 2, 3, 4];
+            const slicesLeft = [11, 11, 11, 13];
             // The two methods need more than one whole, so they keep quarters.
             const slices = index < 6 ? 8 : 4;
             const labels = index === 4 ? ['8/8 = 1', ''] : index === 5 ? ['1 whole pizza', '3/8'] : [];
-            H.pizzas(picture, { slices, count: counts[index - 3], left: slicesLeft[index - 3], labels });
-            if (index === 3) dispose.push(...bigFraction(picture, 3, 8, 'The top number is smaller…', '…than the bottom number.'));
+            H.pizzas(picture, { slices, count: counts[index - 4], left: slicesLeft[index - 4], labels });
             if (index === 4) caption(picture, '11/8');
             if (index === 5) caption(picture, '1 3/8');
             if (index === 6) {
