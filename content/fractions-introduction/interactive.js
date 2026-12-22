@@ -18,8 +18,8 @@
             "line": "You take 3 of the 8 pizza slices."
         },
         {
-            "title": "A proper fraction is less than one whole.",
-            "line": "All 8 slices (8/8) make 1 whole. Anything less than 8/8, like 3/8, is a proper fraction."
+            "title": "A proper fraction is just part of one whole.",
+            "line": "You don't have a full pizza, so 3/8 is a proper fraction."
         }
     ];
 
@@ -75,7 +75,7 @@
             picture.append(pair);
         } else if (index === 3) {
             H.pulledSlices(picture, { slices: 8, pulled: 3 });
-            dispose.push(...bigFraction(picture, 3, 8, 'The top number is smaller…', '…than the bottom number.'));
+            dispose.push(...bigFraction(picture, 3, 8, 'You have 3 slices…', '…but a full pizza has 8.'));
         }
         return () => dispose.forEach(cleanup => cleanup());
     }

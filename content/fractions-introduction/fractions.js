@@ -174,10 +174,10 @@
         return row;
     }
 
-    // One cake with some slices pulled a little way out, up and to the left.
+    // One pizza with some slices pulled a little way out, up and to the left.
     function pulledSlices(host, { slices, pulled }) {
         const svg = pictureSvg(232, 232,
-            `Cake cut into ${slices} equal slices. ${pulled} of the slices are pulled out a little.`, 'fi-pulled-slices');
+            `Pizza cut into ${slices} equal slices. ${pulled} of the slices are pulled out a little.`, 'fi-pulled-slices');
         const sizes = Array(slices).fill(1);
         // The middle of the pulled slices points to the top left.
         const start = -3 * Math.PI / 4 - pulled * Math.PI / slices;
