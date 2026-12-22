@@ -4,13 +4,15 @@
 .fi-learn [data-screen-heading]:focus { outline: none; }
 .fi-picture { margin: 1.5rem 0; font-variant-numeric: tabular-nums; }
 .fi-svg { display: block; width: 100%; height: auto; }
-.fi-outline { stroke: #334155; stroke-width: 1.5; stroke-linejoin: round; }
+/* Lines stay the same thickness however big the picture is. */
+.fi-outline { stroke: #334155; stroke-width: 1.75px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.fi-gone { stroke: #94a3b8; stroke-width: 1.75px; stroke-dasharray: 5 4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .fi-health { width: min(100%, 32rem); margin: 1.5rem auto; }
 .fi-caption { margin-top: .7rem; text-align: center; }
 .fi-pizzas { display: flex; justify-content: center; align-items: flex-start; gap: .6rem; width: min(100%, 36rem); margin: 1.5rem auto; }
-.fi-pizzas figure { flex: 0 1 8rem; min-width: 0; margin: 0; }
+.fi-pizzas figure { flex: 0 1 14rem; min-width: 0; margin: 0; }
 .fi-pizzas figcaption { margin-top: .5rem; text-align: center; }
-.fi-pizza-plate { width: min(100%, 26rem); margin-inline: auto; }
+.fi-pizza-plate { width: min(100%, 33rem); margin-inline: auto; }
 .fi-cake, .fi-square { width: min(100%, 14rem); margin-inline: auto; }
 
 /* Each note has its own row and a clear horizontal gap for its arrow. */

@@ -97,31 +97,43 @@
         return figure;
     }
 
+    const ICING = '#f9a8d4';
+    const CRUST = '#d98e4a';
+
+    // Every cake and pizza is drawn here, so they all share one style: soft
+    // yellow slices, a coloured rim, thin dark lines, and dashes for slices
+    // that have gone.
+    function roundFood(svg, { x, y, radius, sizes, isLeft, rim, start = -Math.PI / 2 }) {
+        const total = sizes.reduce((sum, size) => sum + size, 0);
+        const rimWidth = radius / 16;
+        const point = (turn, distance) => `${x + distance * Math.cos(turn)} ${y + distance * Math.sin(turn)}`;
+        let turn = start;
+        const slices = sizes.map((size, index) => {
+            const from = turn, to = turn += size / total * 2 * Math.PI;
+            const arc = distance => `A ${distance} ${distance} 0 ${to - from > Math.PI ? 1 : 0} 1 ${point(to, distance)}`;
+            return {
+                left: isLeft(index),
+                outline: `M ${x} ${y} L ${point(from, radius)} ${arc(radius)} Z`,
+                rim: `M ${point(from, radius - rimWidth / 2)} ${arc(radius - rimWidth / 2)}`
+            };
+        });
+        const draw = (d, attributes) => svg.append(svgNode('path', { d, fill: 'none', ...attributes }));
+        // Dashes go down first, so a slice that is left keeps a solid edge.
+        for (const slice of slices) if (!slice.left) draw(slice.outline, { class: 'fi-gone' });
+        for (const slice of slices) {
+            if (!slice.left) continue;
+            draw(slice.outline, { fill: '#f5c97a' });
+            draw(slice.rim, { stroke: rim, 'stroke-width': rimWidth });
+        }
+        for (const slice of slices) if (slice.left) draw(slice.outline, { class: 'fi-outline' });
+    }
+
     function cake(host, { slices, left, sliceSizes = null }) {
         const svg = pictureSvg(204, 204, `Cake: ${left} of ${slices} ${sliceSizes ? 'unequal' : 'equal'} slices left.`, 'fi-cake');
-        const sizes = sliceSizes || Array(slices).fill(1);
-        const total = sizes.reduce((sum, size) => sum + size, 0);
-        let angle = -Math.PI / 2;
-        const point = (angle, radius = 96) => [102 + radius * Math.cos(angle), 102 + radius * Math.sin(angle)];
-        for (let slice = 0; slice < slices; slice++) {
-            const startAngle = angle;
-            const endAngle = angle += sizes[slice] / total * 2 * Math.PI;
-            const largeArc = endAngle - startAngle > Math.PI ? 1 : 0;
-            const start = point(startAngle), end = point(endAngle);
-            const outline = `M 102 102 L ${start[0]} ${start[1]} A 96 96 0 ${largeArc} 1 ${end[0]} ${end[1]} Z`;
-            svg.append(svgNode('path', { d: outline, fill: slice < left ? '#f5c97a' : '#fff' }));
-            if (slice < left) {
-                const icingStart = point(startAngle, 93), icingEnd = point(endAngle, 93);
-                svg.append(svgNode('path', {
-                    d: `M ${icingStart[0]} ${icingStart[1]} A 93 93 0 ${largeArc} 1 ${icingEnd[0]} ${icingEnd[1]}`,
-                    fill: 'none', stroke: '#f9a8d4', 'stroke-width': 6
-                }));
-            }
-            const border = slice < left
-                ? { class: 'fi-outline' }
-                : { stroke: '#94a3b8', 'stroke-width': 1.5, 'stroke-dasharray': '5 4', 'stroke-linejoin': 'round' };
-            svg.append(svgNode('path', { d: outline, fill: 'none', ...border }));
-        }
+        roundFood(svg, {
+            x: 102, y: 102, radius: 96, sizes: sliceSizes || Array(slices).fill(1),
+            isLeft: index => index < left, rim: ICING
+        });
         host.append(svg);
         return svg;
     }
@@ -131,16 +143,11 @@
         for (let pizza = 0; pizza < count; pizza++) {
             const figure = element('figure');
             const remaining = Math.max(0, Math.min(slices, left - pizza * slices));
-            const svg = pictureSvg(104, 104, `Pizza ${pizza + 1}: ${remaining} of ${slices} equal slices left.`);
-            const point = angle => [52 + 49 * Math.cos(angle), 52 + 49 * Math.sin(angle)];
-            for (let slice = 0; slice < slices; slice++) {
-                const start = point(-Math.PI / 2 + slice * 2 * Math.PI / slices);
-                const end = point(-Math.PI / 2 + (slice + 1) * 2 * Math.PI / slices);
-                svg.append(svgNode('path', {
-                    d: `M 52 52 L ${start[0]} ${start[1]} A 49 49 0 0 1 ${end[0]} ${end[1]} Z`,
-                    fill: slice < remaining ? '#f4a259' : '#fff', class: 'fi-outline'
-                }));
-            }
+            const svg = pictureSvg(204, 204, `Pizza ${pizza + 1}: ${remaining} of ${slices} equal slices left.`);
+            roundFood(svg, {
+                x: 102, y: 102, radius: 96, sizes: Array(slices).fill(1),
+                isLeft: index => index < remaining, rim: CRUST
+            });
             figure.append(svg);
             if (labels[pizza]) figure.append(element('figcaption', labels[pizza]));
             row.append(figure);
@@ -151,23 +158,19 @@
 
     // One pizza with some slices moved, at the same size, onto a plate beside it.
     function pizzaAndPlate(host, { slices, taken }) {
-        const svg = pictureSvg(264, 132,
+        const svg = pictureSvg(480, 244,
             `Pizza cut into ${slices} equal slices. ${taken} of the slices are on a plate.`, 'fi-pizza-plate');
-        const angle = 2 * Math.PI / slices;
+        const sizes = Array(slices).fill(1);
         // The taken slices face right, towards the plate.
-        const first = -taken * angle / 2;
-        const slice = (x, y, index, fill) => {
-            const point = turn => `${x + 49 * Math.cos(turn)} ${y + 49 * Math.sin(turn)}`;
-            const start = first + index * angle;
-            svg.append(svgNode('path', {
-                d: `M ${x} ${y} L ${point(start)} A 49 49 0 0 1 ${point(start + angle)} Z`,
-                fill, class: 'fi-outline'
-            }));
-        };
-        svg.append(svgNode('circle', { cx: 200, cy: 66, r: 61, fill: '#f1f5f9', class: 'fi-outline' }));
-        svg.append(svgNode('circle', { cx: 200, cy: 66, r: 52, fill: '#fff', stroke: '#cbd5e1', 'stroke-width': 1.5 }));
-        for (let index = 0; index < slices; index++) slice(56, 66, index, index < taken ? '#fff' : '#f4a259');
-        for (let index = 0; index < taken; index++) slice(174, 66, index, '#f4a259');
+        const start = -taken * Math.PI / slices;
+        roundFood(svg, { x: 102, y: 122, radius: 96, sizes, isLeft: index => index >= taken, rim: CRUST, start });
+        svg.append(svgNode('circle', { cx: 358, cy: 122, r: 119, fill: '#f1f5f9', class: 'fi-outline' }));
+        svg.append(svgNode('circle', { cx: 358, cy: 122, r: 102, fill: '#fff' }));
+        // Only the taken slices are drawn on the plate, with no dashes.
+        const onPlate = svgNode('g');
+        roundFood(onPlate, { x: 310, y: 122, radius: 96, sizes, isLeft: index => index < taken, rim: CRUST, start });
+        onPlate.querySelectorAll('.fi-gone').forEach(slice => slice.remove());
+        svg.append(onPlate);
         host.append(svg);
         return svg;
     }
