@@ -98,6 +98,23 @@
         return figure;
     }
 
+    // A phone battery on its side, cut into equal bars.
+    function battery(host, { parts, full }) {
+        const svg = pictureSvg(260, 104, `Phone battery: ${full} of ${parts} equal bars charged.`, 'fi-battery');
+        const gap = 6;
+        const bar = (220 - gap * (parts - 1)) / parts;
+        svg.append(svgNode('rect', { x: 238, y: 34, width: 14, height: 36, rx: 4, fill: '#e2e8f0', class: 'fi-outline' }));
+        svg.append(svgNode('rect', { x: 2, y: 2, width: 236, height: 100, rx: 12, fill: '#fff', class: 'fi-outline' }));
+        for (let index = 0; index < parts; index++) {
+            svg.append(svgNode('rect', {
+                x: 10 + index * (bar + gap), y: 10, width: bar, height: 84, rx: 4,
+                fill: index < full ? '#22c55e' : '#e2e8f0', class: 'fi-outline'
+            }));
+        }
+        host.append(svg);
+        return svg;
+    }
+
     const RIM = '#f9a8d4';
     const FILLING = '#f5c97a';
 
@@ -259,7 +276,11 @@
         };
     }
 
-    const tryTitles = ['Fill 4/7 of the health bar.'];
+    const tryTitles = [
+        'Fill 4/7 of the health bar.',
+        'Put 5/8 of the pizza on your plate.',
+        'What fraction of the phone battery is charged?'
+    ];
 
     function markHealth(value) {
         const k = Array.from({ length: 7 }, (_, index) => Boolean(value?.full?.[index])).filter(Boolean).length;
@@ -315,12 +336,151 @@
         };
     }
 
-    function guidedWidget() {
-        return healthWidget();
+    function platedSlices(value) {
+        return Array.from({ length: 8 }, (_, index) => Boolean(value?.plate?.[index]));
     }
 
-    const helpers = { element, engineText, renderMath, healthBar, cake, pizzas, pulledSlices, pizzaAndPlate, squareShape, arrowNote, tryTitles,
-        markHealth, guidedWidget };
+    function markPlate(value) {
+        const plate = platedSlices(value);
+        const k = plate.filter(Boolean).length;
+        const correct = k === 5;
+        return { correct, feedback: correct ? 'Yes, 5 of the 8 slices are on your plate.'
+            : k === 8 ? '8 is all the slices. Put 5 on your plate.'
+            : k === 3 ? 'You left 5 on the pizza. Put 5 on your plate.'
+            : `You've put ${k} on your plate. The top number says 5.`,
+        value: { plate, mark: correct ? 'right' : 'wrong' } };
+    }
+
+    // Tap a slice to move it to the plate, and tap it again to put it back.
+    function plateWidget() {
+        return {
+            keepValueOnRetry: true,
+            isEmpty: value => !platedSlices(value).some(Boolean),
+            mark: markPlate,
+            answerText: value => `${platedSlices(value).filter(Boolean).length}/8`,
+            render(host, { value, editable, onChange }) {
+                let current = value, canEdit = editable;
+                const sizes = Array(8).fill(1), turn = 2 * Math.PI / 8;
+                const svg = pictureSvg(480, 244, 'Pizza cut into 8 equal slices, and a plate', 'fi-pizza-plate');
+                svg.setAttribute('role', 'group');
+                const rim = svgNode('circle', { cx: 358, cy: 122, r: 119, fill: '#f1f5f9', class: 'fi-outline fi-plate-rim' });
+                const food = svgNode('g', { 'aria-hidden': 'true' });
+                svg.append(rim, svgNode('circle', { cx: 358, cy: 122, r: 102, fill: '#fff' }), food);
+                // Each slice keeps one clear button over it, so it keeps its focus when it moves.
+                const buttons = sizes.map((_, index) => {
+                    const button = svgNode('path', { role: 'button', class: 'fi-slice-button' });
+                    const move = () => {
+                        if (!canEdit) return;
+                        const plate = platedSlices(current);
+                        plate[index] = !plate[index];
+                        current = { plate };
+                        paint();
+                        onChange(current);
+                    };
+                    button.addEventListener('click', move);
+                    button.addEventListener('keydown', event => {
+                        if (event.key !== 'Enter' && event.key !== ' ') return;
+                        event.preventDefault();
+                        move();
+                    });
+                    svg.append(button);
+                    return button;
+                });
+                host.append(svg);
+                function paint() {
+                    const plate = platedSlices(current);
+                    food.replaceChildren();
+                    roundFood(food, { x: 102, y: 122, radius: 96, sizes, isLeft: index => !plate[index] });
+                    roundFood(food, { x: 358, y: 122, radius: 96, sizes, dashes: false, isLeft: index => plate[index] });
+                    rim.classList.toggle('is-correct', current?.mark === 'right');
+                    rim.classList.toggle('is-incorrect', current?.mark === 'wrong');
+                    buttons.forEach((button, index) => {
+                        const x = plate[index] ? 358 : 102, from = index * turn - Math.PI / 2;
+                        const point = angle => `${x + 96 * Math.cos(angle)} ${122 + 96 * Math.sin(angle)}`;
+                        button.setAttribute('d', `M ${x} 122 L ${point(from)} A 96 96 0 0 1 ${point(from + turn)} Z`);
+                        button.setAttribute('tabindex', canEdit ? '0' : '-1');
+                        button.setAttribute('aria-disabled', String(!canEdit));
+                        button.setAttribute('aria-label', `Slice ${index + 1}, on the ${plate[index] ? 'plate' : 'pizza'}`);
+                    });
+                }
+                paint();
+                return { update(next) { current = next.value; canEdit = next.editable; paint(); },
+                    focus() { buttons[0].focus(); }, destroy() {} };
+            }
+        };
+    }
+
+    const batteryAnswer = { top: 5, bottom: 6 };
+
+    function batteryNumber(value, group) {
+        const digit = value?.digits?.[`${group}:0`] ?? '';
+        return digit === '' ? null : Number(digit);
+    }
+
+    function markBattery(value) {
+        const top = batteryNumber(value, 'top'), bottom = batteryNumber(value, 'bottom');
+        const lockedGroups = Object.keys(batteryAnswer).filter(group => batteryNumber(value, group) === batteryAnswer[group]);
+        const correct = lockedGroups.length === 2;
+        const feedback = correct ? 'Yes, 5 of the 6 bars are charged.'
+            : top === 6 && bottom === 5 ? "That's upside down. All the bars go on the bottom."
+            : top === 1 && bottom === 6 ? "That's the empty bar. Count the charged bars."
+            : bottom === 6 ? 'Count the charged bars for the top number.'
+            : top === 5 ? 'Count all the bars for the bottom number.'
+            : 'Put the charged bars on top and all the bars on the bottom.';
+        const marks = Object.fromEntries(Object.keys(batteryAnswer).map(group =>
+            [`${group}:0`, lockedGroups.includes(group) ? 'right' : 'wrong']));
+        return { correct, feedback, value: { ...value, digits: { ...value?.digits }, marks, lockedGroups } };
+    }
+
+    function batteryWidget() {
+        const groups = Object.keys(batteryAnswer);
+        return {
+            keepValueOnRetry: true,
+            isEmpty: value => groups.some(group => batteryNumber(value, group) === null),
+            mark: markBattery,
+            answerText: value => groups.map(group => batteryNumber(value, group)).join('/'),
+            render(host, { value, editable, onChange }) {
+                battery(host, { parts: batteryAnswer.bottom, full: batteryAnswer.top });
+                const fraction = element('div', '', 'fi-gap-fraction');
+                fraction.setAttribute('role', 'group');
+                fraction.setAttribute('aria-label', 'Your fraction');
+                const slots = groups.map(group => {
+                    const row = element('span', '', `fi-gap-${group}`);
+                    const button = element('button', '', 'digit-card-slot');
+                    button.type = 'button';
+                    button.setAttribute('aria-label', group === 'top' ? 'Top number' : 'Bottom number');
+                    row.append(button);
+                    fraction.append(row);
+                    return { id: `${group}:0`, group, element: button, allowed: saved => !saved?.lockedGroups?.includes(group) };
+                });
+                host.append(fraction);
+                const digits = window.Maths1to9DigitCards.create(host, {
+                    value, editable, slots, active: 'top:0',
+                    groups: { top: { advance: 'none', next: 'bottom' }, bottom: { advance: 'none' } },
+                    onChange
+                });
+                return {
+                    update(next) {
+                        const current = next.value ? JSON.parse(JSON.stringify(next.value)) : null;
+                        if (next.retry && current) {
+                            current.retrying = true;
+                            current.active = slots.find(slot => current.marks?.[slot.id] === 'wrong')?.id || 'top:0';
+                            onChange(current);
+                        }
+                        digits.update({ ...next, value: current, retry: false });
+                    },
+                    focus() { digits.focus(); }, destroy() { digits.destroy(); }
+                };
+            }
+        };
+    }
+
+    function guidedWidget(index) {
+        return [healthWidget, plateWidget, batteryWidget][index]();
+    }
+
+    const helpers = { element, engineText, renderMath, healthBar, battery, cake, pizzas, pulledSlices, pizzaAndPlate, squareShape, arrowNote, tryTitles,
+        markHealth, markPlate, markBattery, guidedWidget };
     if (typeof module === 'object' && module.exports) module.exports = helpers;
     if (typeof window !== 'undefined') window.FractionsIntroduction = helpers;
 

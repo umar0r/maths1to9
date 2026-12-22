@@ -10,6 +10,8 @@
             "whichNot": "interpret-fractions",
             "parts": "interpret-fractions",
             "try-1": "interpret-fractions",
+            "try-2": "interpret-fractions",
+            "try-3": "interpret-fractions",
             "check-1": "interpret-fractions",
             "check-2": "interpret-fractions",
             "check-3": "interpret-fractions",
@@ -108,6 +110,14 @@
     "score_activities": [
         {
             "id": "step:interactive:0",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:1",
+            "kind": "guided"
+        },
+        {
+            "id": "step:interactive:2",
             "kind": "guided"
         }
     ],

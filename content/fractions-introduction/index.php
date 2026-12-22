@@ -28,12 +28,13 @@ $pageTitle = 'Understanding fractions';
         crossorigin
     >
     <link rel="stylesheet" href="../../assets/css/app.css?v=64">
-    <link rel="stylesheet" href="./lesson.css?v=8">
+    <link rel="stylesheet" href="../../assets/css/digit-cards.css?v=2">
+    <link rel="stylesheet" href="./lesson.css?v=9">
 </head>
 
 <body
     data-lesson-id="<?= htmlspecialchars($lessonId, ENT_QUOTES, 'UTF-8') ?>"
-    data-lesson-src="./lesson.json?v=4"
+    data-lesson-src="./lesson.json?v=5"
 >
     <header class="site-header">
         <div class="site-header__inner">
@@ -68,10 +69,12 @@ $pageTitle = 'Understanding fractions';
     <!-- Shared browser progress handling -->
     <script src="../../assets/js/progress.js?v=3"></script>
 
+    <script src="../../assets/js/digit-cards.js?v=2"></script>
+
     <!-- Data and behaviour specific to this lesson -->
-    <script src="./fractions.js?v=14"></script>
+    <script src="./fractions.js?v=15"></script>
     <script src="./questions.js?v=19"></script>
-    <script src="./interactive.js?v=31"></script>
+    <script src="./interactive.js?v=32"></script>
 
     <!-- Shared lesson renderer; loaded last -->
     <script src="../../assets/js/lesson-engine.js?v=83"></script>

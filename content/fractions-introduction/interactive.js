@@ -145,7 +145,7 @@
         const api = window.Maths1to9Lesson;
         api.gateSection('interactive');
         const section = await api.useSectionState('interactive', {
-            version: 6,
+            version: 7,
             initial: () => ({ screen: 0, index: 0, furthestScreen: 0, finished: false, cards: {} }),
             upgrade: () => null
         });
@@ -195,7 +195,7 @@
             api.setSectionBack('interactive', screen > 0 ? { onClick: () => showScreen(screen - 1) } : null);
             // Question cards own Reset, including replaying a finished card.
             api.setSectionReset('interactive', null);
-            const widget = H.guidedWidget();
+            const widget = H.guidedWidget(screen);
             const draw = widget.render;
             widget.render = (host, options) => {
                 dispose();

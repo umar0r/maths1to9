@@ -54,3 +54,17 @@
 /* KaTeX supplies layout; every glyph inherits the site's Nunito font. */
 body .katex { font-family: inherit; font-weight: inherit; color: inherit; }
 body .katex * { font-family: inherit !important; }
+
+/* Try it 2: tap a slice to move it. */
+.fi-slice-button { fill: transparent; cursor: pointer; touch-action: manipulation; }
+.fi-slice-button[aria-disabled="true"] { cursor: default; }
+.fi-slice-button:focus { outline: none; }
+.fi-slice-button:focus-visible { stroke: var(--primary-dark); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.fi-plate-rim.is-correct { fill: var(--success-background); stroke: var(--success); }
+.fi-plate-rim.is-incorrect { fill: var(--error-background); stroke: var(--error); }
+
+/* Try it 3: number card boxes, one over the other like a fraction. */
+.fi-battery { width: min(100%, 18rem); margin: 1.5rem auto; }
+.fi-gap-fraction { display: flex; flex-direction: column; width: fit-content; margin: 1.5rem auto; }
+.fi-gap-top { padding: 0 .3rem .4rem; border-bottom: 2px solid currentColor; }
+.fi-gap-bottom { padding: .4rem .3rem 0; }
