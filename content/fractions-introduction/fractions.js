@@ -48,7 +48,7 @@
         node.append(output);
         window.katex.render(latex, output, {
             throwOnError: false,
-            // Only our fixed numerator/denominator classes need this command.
+            // Only our fixed top/bottom number classes need this command.
             trust: context => context.command === '\\htmlClass'
         });
     }

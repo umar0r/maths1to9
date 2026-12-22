@@ -14,11 +14,11 @@
             "line": "1 of the 3 slices has been eaten from each cake."
         },
         {
-            "title": "The top number counts the parts you're talking about. The bottom number counts the equal parts in the whole."
+            "title": "This is what the two numbers mean."
         },
         {
-            "title": "A proper fraction is less than one whole, so its top number is smaller than its bottom number.",
-            "line": "3 out of the 4 (3/4) pizza slices are left."
+            "title": "This is known as a proper fraction.",
+            "line": "It's less than one whole."
         },
         {
             "title": "An improper fraction is one whole or more, so its top number is the same as its bottom number or bigger.",
@@ -42,6 +42,19 @@
         host.append(H.element('div', text, 'fi-caption'));
     }
 
+    // A big fraction with one arrow note to each of its numbers.
+    function bigFraction(host, top, bottom, topNote, bottomNote) {
+        const block = H.element('div', '', 'fi-annotation');
+        const fraction = H.element('span', '', 'fi-fraction');
+        H.renderMath(fraction, `\\frac{\\htmlClass{fi-top}{${top}}}{\\htmlClass{fi-bottom}{${bottom}}}`, `${top}/${bottom}`);
+        block.append(fraction);
+        host.append(block);
+        return [
+            H.arrowNote(block, fraction.querySelector('.fi-top'), topNote, 'top'),
+            H.arrowNote(block, fraction.querySelector('.fi-bottom'), bottomNote, 'bottom')
+        ];
+    }
+
     function drawScreen(root, index) {
         if (index !== 0 && screens[index].line) root.append(H.element('p', screens[index].line));
         const picture = H.element('div', '', 'fi-picture');
@@ -63,15 +76,7 @@
             dispose.push(H.arrowNote(block, eaten, '3 slices have been eaten.', 'left'));
             picture.append(H.element('p', screens[index].line));
         } else if (index === 2) {
-            const block = H.element('div', '', 'fi-annotation');
-            const fraction = H.element('span', '', 'fi-fraction');
-            H.renderMath(fraction, '\\frac{\\htmlClass{fi-numerator}{3}}{\\htmlClass{fi-denominator}{8}}', '3/8');
-            const top = fraction.querySelector('.fi-numerator');
-            const bottom = fraction.querySelector('.fi-denominator');
-            block.append(fraction);
-            picture.append(block);
-            dispose.push(H.arrowNote(block, top, 'numerator', 'top'));
-            dispose.push(H.arrowNote(block, bottom, 'denominator', 'bottom'));
+            dispose.push(...bigFraction(picture, 3, 8, "the parts you're talking about", 'the equal parts in the whole'));
         } else if (index === 1) {
             const pair = H.element('div', '', 'fi-cake-pair');
             const examples = [
@@ -90,7 +95,7 @@
             const slicesLeft = [3, 7, 7, 11, 13];
             const labels = index === 4 ? ['4/4 = 1', ''] : index === 5 ? ['1 whole pizza', '3/4'] : [];
             H.pizzas(picture, { slices: 4, count: counts[index - 3], left: slicesLeft[index - 3], labels });
-            if (index === 3) caption(picture, '3/4');
+            if (index === 3) dispose.push(...bigFraction(picture, 3, 4, 'The top number is smaller…', '…than the bottom number.'));
             if (index === 4) caption(picture, '7/4');
             if (index === 5) caption(picture, '1 3/4');
             if (index === 6) {
