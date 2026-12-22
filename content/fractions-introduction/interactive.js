@@ -94,8 +94,7 @@
             }
             picture.append(pair);
         } else if (index === 3) {
-            // The same picture as the screen before, so 3/8 is still the slices on the plate.
-            H.pizzaAndPlate(picture, { slices: 8, taken: 3 });
+            H.pizzas(picture, { slices: 8, count: 1, left: 8, picked: 3 });
             dispose.push(...bigFraction(picture, 3, 8, 'The top number is smaller…', '…than the bottom number.'));
         } else {
             const counts = [2, 2, 3, 4];

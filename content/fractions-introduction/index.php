@@ -72,9 +72,9 @@ $pageTitle = 'Understanding fractions';
     <script src="../../assets/js/digit-cards.js?v=2"></script>
 
     <!-- Data and behaviour specific to this lesson -->
-    <script src="./fractions.js?v=7"></script>
+    <script src="./fractions.js?v=8"></script>
     <script src="./questions.js?v=19"></script>
-    <script src="./interactive.js?v=22"></script>
+    <script src="./interactive.js?v=23"></script>
 
     <!-- Shared lesson renderer; loaded last -->
     <script src="../../assets/js/lesson-engine.js?v=83"></script>
