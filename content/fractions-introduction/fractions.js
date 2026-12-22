@@ -20,8 +20,9 @@
         let offset = 0;
         for (const match of text.matchAll(maths)) {
             if (match.index > offset) parts.push({ text: text.slice(offset, match.index) });
+            // \dfrac keeps the digits the size of the words; \frac shrinks them to 70%.
             const latex = match[0].replace(/(?:(\d+) )?(\d+)\/(\d+)/g,
-                (_, whole, top, bottom) => `${whole || ''}\\frac{${top}}{${bottom}}`)
+                (_, whole, top, bottom) => `${whole || ''}\\dfrac{${top}}{${bottom}}`)
                 .replace(/×/g, '\\times ').replace(/÷/g, '\\div ').replace(/−/g, '-')
                 .replace(/remainder/g, '\\text{ remainder }');
             parts.push({ latex, source: match[0] });
