@@ -2,28 +2,19 @@
     "id": "fractions-introduction-01",
     "slug": "fractions-introduction",
     "title": "Understanding fractions",
-    "subtitle": "What the top and bottom numbers mean, and the three ways to write a fraction.",
+    "subtitle": "What the top and bottom numbers mean.",
     "assessment": {
         "question_types": {
             "shaded": "interpret-fractions",
             "whichShape": "interpret-fractions",
             "whichNot": "interpret-fractions",
             "parts": "interpret-fractions",
-            "kind": "interpret-fractions",
             "try-1": "interpret-fractions",
-            "try-2": "interpret-fractions",
             "check-1": "interpret-fractions",
             "check-2": "interpret-fractions",
             "check-3": "interpret-fractions",
-            "toMixed": "mixed-and-improper-fractions",
-            "toMixedGap": "mixed-and-improper-fractions",
-            "toImproper": "mixed-and-improper-fractions",
-            "toImproperGap": "mixed-and-improper-fractions",
-            "slices": "mixed-and-improper-fractions",
-            "try-3": "mixed-and-improper-fractions",
-            "try-4": "mixed-and-improper-fractions",
-            "check-4": "mixed-and-improper-fractions",
-            "check-5": "mixed-and-improper-fractions"
+            "check-4": "interpret-fractions",
+            "check-5": "interpret-fractions"
         }
     },
     "explanation": {
@@ -117,18 +108,6 @@
     "score_activities": [
         {
             "id": "step:interactive:0",
-            "kind": "guided"
-        },
-        {
-            "id": "step:interactive:1",
-            "kind": "guided"
-        },
-        {
-            "id": "step:interactive:2",
-            "kind": "guided"
-        },
-        {
-            "id": "step:interactive:3",
             "kind": "guided"
         }
     ],

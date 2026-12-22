@@ -20,28 +20,8 @@
         {
             "title": "A proper fraction is less than one whole.",
             "line": "All 8 slices (8/8) make 1 whole. Anything less than 8/8, like 3/8, is a proper fraction."
-        },
-        {
-            "title": "An improper fraction is one whole or more.",
-            "line": "Anything less than 8/8 is a proper fraction. 8/8 or more, like 11/8, is an improper fraction."
-        },
-        {
-            "title": "A mixed number is a whole number and a fraction written together.",
-            "line": "11/8 of a pizza is 1 whole pizza and 3/8 more: 1 3/8."
-        },
-        {
-            "title": "Divide to change an improper fraction into a mixed number.",
-            "line": "Here are the 11 slices again. 8 slices make 1 whole, and 3 are left over."
-        },
-        {
-            "title": "Multiply, then add, to change a mixed number into an improper fraction.",
-            "line": "Now you have 2 wholes and 3 slices. That's 19 slices."
         }
     ];
-
-    function caption(host, text) {
-        host.append(H.element('div', text, 'fi-caption'));
-    }
 
     // A big fraction with one arrow note to each of its numbers.
     function bigFraction(host, top, bottom, topNote, bottomNote) {
@@ -96,22 +76,6 @@
         } else if (index === 3) {
             H.pulledSlices(picture, { slices: 8, pulled: 3 });
             dispose.push(...bigFraction(picture, 3, 8, 'The top number is smaller…', '…than the bottom number.'));
-        } else {
-            const counts = [2, 2, 2, 3];
-            const slicesLeft = [11, 11, 11, 19];
-            const labels = index === 4 ? ['8 slices', '3 more slices'] : index === 5 ? ['1 whole pizza', '3/8']
-                : index === 6 ? ['1 whole', '3 left over'] : ['8 slices', '8 slices', '3 slices'];
-            H.pizzas(picture, { slices: 8, count: counts[index - 4], left: slicesLeft[index - 4], labels, dashes: index === 5 });
-            if (index === 4) dispose.push(...bigFraction(picture, 11, 8, 'You have 11 slices…', '…but one whole is only 8 slices.'));
-            if (index === 5) caption(picture, '1 3/8');
-            if (index === 6) {
-                caption(picture, '11 ÷ 8 = 1 remainder 3');
-                caption(picture, '11/8 = 1 3/8');
-            }
-            if (index === 7) {
-                caption(picture, '2 × 8 + 3 = 19');
-                caption(picture, '2 3/8 = 19/8');
-            }
         }
         return () => dispose.forEach(cleanup => cleanup());
     }
@@ -122,7 +86,7 @@
         document.getElementById('lesson-section-explanation').append(root);
         api.gateSection('explanation');
         const section = await api.useSectionState('learn', {
-            version: 4,
+            version: 5,
             initial: () => ({ screen: 0, furthestScreen: 0, finished: false }),
             upgrade: () => null
         });
@@ -181,7 +145,7 @@
         const api = window.Maths1to9Lesson;
         api.gateSection('interactive');
         const section = await api.useSectionState('interactive', {
-            version: 5,
+            version: 6,
             initial: () => ({ screen: 0, index: 0, furthestScreen: 0, finished: false, cards: {} }),
             upgrade: () => null
         });
@@ -231,7 +195,7 @@
             api.setSectionBack('interactive', screen > 0 ? { onClick: () => showScreen(screen - 1) } : null);
             // Question cards own Reset, including replaying a finished card.
             api.setSectionReset('interactive', null);
-            const widget = H.guidedWidget(screen);
+            const widget = H.guidedWidget();
             const draw = widget.render;
             widget.render = (host, options) => {
                 dispose();
