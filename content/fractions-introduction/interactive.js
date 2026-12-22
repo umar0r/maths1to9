@@ -14,7 +14,8 @@
             "line": "1 of the 3 slices has been eaten from each cake."
         },
         {
-            "title": "This is what the two numbers mean."
+            "title": "This is what the two numbers mean.",
+            "line": "You take 3 of the 8 pizza slices."
         },
         {
             "title": "This is known as a proper fraction.",
@@ -76,7 +77,9 @@
             dispose.push(H.arrowNote(block, eaten, '3 slices have been eaten.', 'left'));
             picture.append(H.element('p', screens[index].line));
         } else if (index === 2) {
-            dispose.push(...bigFraction(picture, 3, 8, "the parts you're talking about", 'the equal parts in the whole'));
+            H.pizzaAndPlate(picture, { slices: 8, taken: 3 });
+            dispose.push(...bigFraction(picture, 3, 8, 'how many slices are on your plate (numerator)',
+                'how many equal slices the pizza was cut into (denominator)'));
         } else if (index === 1) {
             const pair = H.element('div', '', 'fi-cake-pair');
             const examples = [

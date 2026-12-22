@@ -149,6 +149,29 @@
         return row;
     }
 
+    // One pizza with some slices moved, at the same size, onto a plate beside it.
+    function pizzaAndPlate(host, { slices, taken }) {
+        const svg = pictureSvg(264, 132,
+            `Pizza cut into ${slices} equal slices. ${taken} of the slices are on a plate.`, 'fi-pizza-plate');
+        const angle = 2 * Math.PI / slices;
+        // The taken slices face right, towards the plate.
+        const first = -taken * angle / 2;
+        const slice = (x, y, index, fill) => {
+            const point = turn => `${x + 49 * Math.cos(turn)} ${y + 49 * Math.sin(turn)}`;
+            const start = first + index * angle;
+            svg.append(svgNode('path', {
+                d: `M ${x} ${y} L ${point(start)} A 49 49 0 0 1 ${point(start + angle)} Z`,
+                fill, class: 'fi-outline'
+            }));
+        };
+        svg.append(svgNode('circle', { cx: 200, cy: 66, r: 61, fill: '#f1f5f9', class: 'fi-outline' }));
+        svg.append(svgNode('circle', { cx: 200, cy: 66, r: 52, fill: '#fff', stroke: '#cbd5e1', 'stroke-width': 1.5 }));
+        for (let index = 0; index < slices; index++) slice(56, 66, index, index < taken ? '#fff' : '#f4a259');
+        for (let index = 0; index < taken; index++) slice(174, 66, index, '#f4a259');
+        host.append(svg);
+        return svg;
+    }
+
     function squareShape(host, { cut, parts, shaded = [] }) {
         const svg = pictureSvg(204, 204,
             `Square cut into ${parts} ${cut === 'unequal' ? 'unequal' : 'equal'} parts, ${shaded.length} shaded.`,
@@ -537,7 +560,7 @@
         return index === 0 ? healthWidget() : index === 1 ? sortWidget() : gapWidget(index);
     }
 
-    const helpers = { element, engineText, renderMath, healthBar, cake, pizzas, squareShape, arrowNote, tryTitles,
+    const helpers = { element, engineText, renderMath, healthBar, cake, pizzas, pizzaAndPlate, squareShape, arrowNote, tryTitles,
         fractionCards, fractionKinds, markHealth, markSort, placeSort, gapNumber, markGaps, guidedWidget };
     if (typeof module === 'object' && module.exports) module.exports = helpers;
     if (typeof window !== 'undefined') window.FractionsIntroduction = helpers;
