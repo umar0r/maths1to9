@@ -22,8 +22,8 @@
             "line": "It's less than one whole."
         },
         {
-            "title": "This is known as an improper fraction.",
-            "line": "The top number is the same as the bottom number, or bigger."
+            "title": "An improper fraction is one whole or more.",
+            "line": "A proper fraction, like 3/8, is less than one whole. 11/8 is more than one whole, so it's improper."
         },
         {
             "title": "A mixed number is a whole number and a fraction written together.",
