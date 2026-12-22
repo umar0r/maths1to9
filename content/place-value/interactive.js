@@ -59,7 +59,7 @@
             root.innerHTML = `<h3 data-screen-heading>${escapeHtml(screen.title)}</h3>`;
             for (const line of screen.lines) {
                 const paragraph = document.createElement('p');
-                paragraph.textContent = line;
+                window.LessonMath.render(paragraph, line);
                 root.append(paragraph);
             }
             const visual = document.createElement('div');
@@ -101,7 +101,7 @@
         sectionEvent('interactive', 'gate');
         api.setSectionAction('interactive', { label: 'Check', disabled: true, onClick() {} });
         const section = await api.useSectionState('interactive', {
-            version: 22,
+            version: 23,
             initial: () => ({
                 index: 0, screen: 0, furthestScreen: 0, finished: false, cards: {},
                 seed: window.Maths1to9LessonEngine.randomInt(0, 4294967295)
@@ -158,14 +158,14 @@
             const example = questions[index];
             const cardRoot = document.createElement('div');
             container.append(cardRoot);
-            api.createQuestion(cardRoot, {
+            api.createQuestion(cardRoot, window.LessonMath.question({
                 ...window.PlaceValue.prepare(example, window.Maths1to9LessonEngine.seededRandom(state.seed + index)), sectionId: 'interactive', questionId: `example-${index + 1}`,
                 scored: false, readOnly, autoContinue: false,
                 onFeedback(result) {
                     reportProgress();
                 },
                 onContinue: continueExample
-            });
+            }));
         }
 
         function render() {

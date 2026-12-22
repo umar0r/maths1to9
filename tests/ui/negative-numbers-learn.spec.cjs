@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { expectText } = require('./maths-text.cjs');
 const { MAIN_ACTION, watchForErrors } = require('./helpers.cjs');
 const main = page => page.locator(`${MAIN_ACTION}:visible`);
 const root = page => page.locator('.nn-learn:visible');
@@ -141,7 +142,7 @@ for (const width of [1280, 375]) {
                 await expect(root(page).locator('.nn-pattern-row')).toHaveCount(6);
                 await expect(card).toHaveCount(0);
                 const lastRow = root(page).locator('.nn-pattern-row').last();
-                await expect(lastRow.locator('span')).toHaveText(['3 − (−2)', '= 5']);
+                await expectText(lastRow.locator(':scope > span'), ['3 − (−2)', '= 5']);
                 await expect(lastRow.locator('small')).toHaveText('up 5');
             }
             if (screen === 7) {

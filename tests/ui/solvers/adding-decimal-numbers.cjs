@@ -1,4 +1,6 @@
 // Solve from the visible operands, independently of the generator's answers.
+const { read, withText } = require('../maths-text.cjs');
+
 const cents = text => Math.round(Number(text.replace(/[£,]/g, '').replace('−', '-')) * 100);
 const decimal = total => (total / 100).toFixed(2);
 
@@ -8,7 +10,7 @@ module.exports = async function solve(page) {
     let changed = false;
     const build = page.locator('.decimal-build-chart:visible');
     if (await build.count()) {
-        const text = await page.locator('[data-screen-heading]:visible').first().innerText();
+        const text = await read(page.locator('[data-screen-heading]:visible').first());
         const [leftText, rightText] = text.match(/\d+(?:\.\d+)?/g);
         const a = cents(leftText), b = cents(rightText);
         const answer = text.includes('−') ? a - b : a + b;
@@ -59,7 +61,7 @@ module.exports = async function solve(page) {
     }
     const prompt = page.locator('.question-prompt:visible');
     if (!await prompt.count()) return false;
-    const text = await prompt.innerText();
+    const text = await read(prompt);
     const conceptual = [
         [/^Sam works/, 'Sam should have lined up the decimal points.'],
         [/^Why can/, "7.6 has no hundredths, so a 0 there doesn't change it."],
@@ -67,7 +69,7 @@ module.exports = async function solve(page) {
         [/^Which working/, '2.40 + 1.35 − 0.50']
     ].find(([pattern]) => pattern.test(text));
     if (conceptual) {
-        const choice = page.getByRole('button', { name: conceptual[1], exact: true });
+        const choice = await withText(page.locator('.question-card-options:visible button'), conceptual[1]);
         if ((await choice.getAttribute('class')).includes('is-selected')) return false;
         await choice.click();
         return true;
@@ -87,7 +89,7 @@ module.exports = async function solve(page) {
     const options = page.locator('.question-card-options:visible button');
     if (await options.count()) {
         for (const option of await options.all()) {
-            const parts = (await option.innerText()).match(/−|\+|\d+(?:\.\d+)?/g);
+            const parts = (await read(option)).match(/−|\+|\d+(?:\.\d+)?/g);
             let result = cents(parts[0]);
             for (let index = 1; index < parts.length; index += 2) result += (parts[index] === '+' ? 1 : -1) * cents(parts[index + 1]);
             if (result === answer) {

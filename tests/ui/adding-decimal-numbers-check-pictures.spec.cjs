@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const solve = require('./solvers/adding-decimal-numbers.cjs');
+const { readAll, expectText } = require('./maths-text.cjs');
 const { MAIN_ACTION, watchForErrors } = require('./helpers.cjs');
 const main = page => page.locator(`${MAIN_ACTION}:visible`);
 const back = page => page.getByRole('button', { name: 'Previous screen', exact: true });
@@ -30,7 +31,7 @@ for (const width of [1280, 375]) {
 
             // Check 1: Sam's working, right-aligned.
             await walkTo(page, () => page.url().endsWith('#check-1'));
-            await expect(prompt(page)).toHaveText('Sam works out 5.8 + 0.34 like this. What has Sam done wrong?');
+            await expectText(prompt(page), 'Sam works out 5.8 + 0.34 like this. What has Sam done wrong?');
             const sam = page.locator('.decimal-sam-working');
             await expect(sam).toBeVisible();
             await expect(sam.locator('figcaption')).toHaveText("Sam's working");
@@ -76,7 +77,7 @@ for (const width of [1280, 375]) {
             // The right answer is now lining up the points, and the old label is gone.
             const options = page.locator('.question-card-options:visible button');
             await expect(options).toHaveCount(4);
-            const labels = await options.allTextContents();
+            const labels = await readAll(options);
             expect(labels).toContain('Sam should have lined up the decimal points.');
             expect(labels).not.toContain("The 8 is tenths and the 4 is hundredths, so they don't belong in the same column.");
             await solve(page);
@@ -93,7 +94,7 @@ for (const width of [1280, 375]) {
 
             // Check 3: the lesson's column table with the tenths lit.
             await walkTo(page, () => page.url().endsWith('#check-3'));
-            await expect(prompt(page)).toHaveText('The tenths make 6 + 4 = 10. What do you write?');
+            await expectText(prompt(page), 'The tenths make 6 + 4 = 10. What do you write?');
             const table = page.locator('.decimal-check-table .digit-column-table');
             await expect(table).toHaveCount(1);
             await expect(table.locator('thead th .digit-column-table__heading')).toHaveText(['units', 'point', 'tenths', 'hundredths']);
@@ -118,7 +119,7 @@ for (const width of [1280, 375]) {
             await expect(page).toHaveURL(/#check-4$/);
 
             // Check 4: the receipt, with no total line.
-            await expect(prompt(page)).toHaveText('Which working gives the total to pay?');
+            await expectText(prompt(page), 'Which working gives the total to pay?');
             const receipt = page.locator('.decimal-check-receipt');
             await expect(receipt).toBeVisible();
             await expect(receipt.locator('svg')).toHaveAttribute('aria-label',

@@ -479,7 +479,7 @@
 
     function element(tag, text = '', className = '') {
         const node = document.createElement(tag);
-        node.textContent = text;
+        window.LessonMath.render(node, text);
         node.className = className;
         return node;
     }
@@ -1518,7 +1518,7 @@
             } else if (rowIndex === 0) {
                 const arrow = element('td', '', 'pv-times-table__arrow');
                 arrow.rowSpan = rows.length;
-                arrow.innerHTML = `<div><span>${step}</span><svg viewBox="0 0 40 96" aria-hidden="true"><path d="M36 6C8 18 8 72 28 86" /><path d="M18 88 31 88 28 74" /></svg></div>`;
+                window.LessonMath.html(arrow, `<div><span>${step}</span><svg viewBox="0 0 40 96" aria-hidden="true"><path d="M36 6C8 18 8 72 28 86" /><path d="M18 88 31 88 28 74" /></svg></div>`);
                 line.append(arrow);
             }
             row.cells.forEach((cell, index) => line.append(element('td', cell, [row.highlighted === index ? 'is-highlighted' : '', index === 0 ? 'pv-times-table__first' : ''].join(' ').trim())));
@@ -1604,7 +1604,7 @@
             });
             const digit = Number(digits[index]);
             const place = 10 ** (2 - index);
-            equation.textContent = `${digit} × ${place} = ${digit * place}`;
+            window.LessonMath.render(equation, `${digit} × ${place} = ${digit * place}`);
         }
         paint();
     }
@@ -1644,7 +1644,7 @@
         function paint() {
             buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === selected())));
             const index = selected(), digit = Number(digits[index]);
-            detail.textContent = `${digit} is in the ${explorerColumns[index].toLowerCase()} column. ${digit} × ${scaleValue(1, index - 5)} = ${scaleValue(digit, index - 5)}${digit === 0 ? '. Zero holds this place.' : ''}`;
+            window.LessonMath.render(detail, `${digit} is in the ${explorerColumns[index].toLowerCase()} column. ${digit} × ${scaleValue(1, index - 5)} = ${scaleValue(digit, index - 5)}${digit === 0 ? '. Zero holds this place.' : ''}`);
         }
         paint();
     }

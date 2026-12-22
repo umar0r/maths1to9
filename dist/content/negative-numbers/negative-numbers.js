@@ -421,7 +421,7 @@
 
     function paragraph(host, text, className = '') {
         const node = document.createElement('p');
-        node.textContent = text;
+        window.LessonMath.render(node, text);
         node.className = className;
         host.append(node);
         return node;
@@ -458,7 +458,7 @@
     // lesson. Any working goes in here, on its own line, never in a separate
     // box underneath. Learn passes 'explanation'; Try it passes 'interactive'.
     function feedbackBox(host, sectionId, options) {
-        const box = window.Maths1to9LessonEngine.createFeedback(sectionId, options);
+        const box = window.Maths1to9LessonEngine.createFeedback(sectionId, { ...options, text: window.LessonMath.engine(options.text) });
         host.append(box);
         return box;
     }
@@ -468,7 +468,7 @@
         if (sum) {
             const working = document.createElement('span');
             working.className = 'nn-box-sum';
-            working.textContent = sum;
+            window.LessonMath.render(working, sum);
             box.append(working);
         }
         return box;
@@ -547,7 +547,7 @@
         const trail = paragraph(host, '', 'negative-equation');
         function show(jumps) {
             update(3 + jumps);
-            trail.textContent = Array.from({ length: jumps + 1 }, (_, i) => signed(3 + i)).join(' → ');
+            window.LessonMath.render(trail, Array.from({ length: jumps + 1 }, (_, i) => signed(3 + i)).join(' → '));
         }
         show(state.jumps);
         slider(host, 'Spaces moved right', 0, 4, state.jumps, jumps => {
@@ -563,7 +563,7 @@
         const update = () => {
             picture.replaceChildren();
             drawLine(picture, state.start, state.start + state.amount, state.start + state.amount);
-            sum.textContent = working(state.start, state.amount).replace(/\.$/, '');
+            window.LessonMath.render(sum, working(state.start, state.amount).replace(/\.$/, ''));
         };
         slider(host, 'Starting number', -10, 2, state.start, start => {
             section.update(saved => { saved.start = start; });
@@ -684,7 +684,7 @@
         let value = savedDot(question);
         let hint;
         const showHint = () => {
-            hint.textContent = value === end ? '' : dragHint(question, value);
+            window.LessonMath.render(hint, value === end ? '' : dragHint(question, value));
             hint.classList.toggle('is-visible', hint.textContent !== '');
         };
         const askToCheck = () => setAction({
@@ -835,7 +835,7 @@
                         host.classList.add('negative-answer-widget--thermometer');
                         control = document.createElement('div');
                         control.className = 'nn-thermometer nn-side negative-answer-control';
-                        draw = value => { control.innerHTML = sidewaysThermometer(value, { min, max, showLevel: true }); };
+                        draw = value => { window.LessonMath.html(control, sidewaysThermometer(value, { min, max, showLevel: true })); };
                         host.append(control);
                     } else {
                         draw = drawLine(host, start, end, start, false, { min, max, hops: true });
@@ -956,7 +956,7 @@
     function drawGrid(host, cell) {
         const grid = document.createElement('div');
         grid.className = 'nn-sign-grid';
-        grid.innerHTML = '<span class="nn-grid-label">×</span><span class="nn-grid-label">+</span><span class="nn-grid-label">−</span>';
+        window.LessonMath.html(grid, '<span class="nn-grid-label">×</span><span class="nn-grid-label">+</span><span class="nn-grid-label">−</span>');
         SIGN_GRID.forEach((square, i) => {
             if (i % 2 === 0) grid.insertAdjacentHTML('beforeend', `<span class="nn-grid-label">${square.row}</span>`);
             grid.append(cell(square, i));
@@ -1011,7 +1011,7 @@
                         item.className = 'nn-sign-rule';
                         const parts = rule.signs.map((sign, index) => (index === rule.gap
                             ? '<span class="nn-sign-gap"></span>' : symbol(sign)));
-                        item.innerHTML = `${parts[0]} × ${parts[1]} = ${parts[2]}`;
+                        window.LessonMath.html(item, `${parts[0]} × ${parts[1]} = ${parts[2]}`);
                         list.append(item);
                         const gap = item.querySelector('.nn-sign-gap');
                         gap.setAttribute('aria-label', `Line ${line + 1}: missing sign`);
@@ -1031,7 +1031,7 @@
                         const sign = rules[line].signs[rules[line].gap];
                         const placed = document.createElement('span');
                         placed.className = 'nn-punch-card nn-sign-placed';
-                        placed.textContent = sign;
+                        window.LessonMath.render(placed, sign);
                         gaps[line].replaceWith(placed);
                         gaps[line] = placed;
                     }
@@ -1057,7 +1057,7 @@
                         const card = document.createElement('button');
                         card.type = 'button';
                         card.className = 'nn-punch-card nn-sign-card';
-                        card.textContent = sign;
+                        window.LessonMath.render(card, sign);
                         card.setAttribute('aria-label', `${name(sign)}: drag it into a gap, or tap to fill the next gap`);
                         tray.append(card);
                         let drag = null;

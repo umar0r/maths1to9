@@ -20,7 +20,7 @@
 
     function element(tag, text = '', className = '') {
         const node = document.createElement(tag);
-        node.textContent = text;
+        window.LessonMath.render(node, text);
         node.className = className;
         return node;
     }
@@ -568,7 +568,7 @@
                 });
             }
             if (done && screen.feedback) root.append(window.Maths1to9LessonEngine.createFeedback('explanation', {
-                correct: true, text: screen.feedback
+                correct: true, text: window.LessonMath.engine(screen.feedback)
             }));
             api.setSectionBack('explanation', state.screen > 0 ? {
                 onClick: () => showScreen(state.screen - 1)
@@ -599,7 +599,7 @@
         sectionEvent('interactive', 'gate');
         api.setSectionAction('interactive', { label: 'Check', disabled: true, onClick() {} });
         const section = await api.useSectionState('interactive', {
-            version: 15,
+            version: 16,
             initial: () => ({ index: 0, screen: 0, furthestScreen: 0, finished: false, cards: {} }),
             upgrade: () => null
         });
@@ -668,7 +668,7 @@
             function showFeedback(result) {
                 receipt?.update(result.correct);
             }
-            api.createQuestion(cardRoot, {
+            api.createQuestion(cardRoot, window.LessonMath.question({
                 sectionId: 'interactive', questionId: problem.id,
                 questionType: problem.operator === '−' ? 'column-subtraction' : 'column-addition',
                 input: 'custom', prompt: '', widget, scored: false, readOnly,
@@ -684,7 +684,7 @@
                     showFeedback(result);
                 },
                 onContinue: continueExample
-            });
+            }));
             if (state.finished) api.completeSection('interactive');
             if (readOnly) api.setSectionAction('interactive', state.screen === questions.length - 1
                 ? { label: 'Continue', onClick: leaveTryIt }

@@ -283,3 +283,7 @@
 .pv-tap-card:disabled { color: inherit; opacity: 1; cursor: default; }
 
 .pv-learned { display: grid; gap: .9rem; margin: 1.25rem 0 0; padding-left: 1.25rem; line-height: 1.5; }
+
+/* KaTeX supplies mathematical layout; all glyphs inherit the site font. */
+body .katex { font-family: inherit; font-size: 1em; font-weight: inherit; color: inherit; }
+body .katex * { font-family: inherit !important; }

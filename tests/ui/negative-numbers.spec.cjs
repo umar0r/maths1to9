@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const solve = require('./solvers/negative-numbers.cjs');
+const { read, readAll, expectText, expectContains } = require('./maths-text.cjs');
 const { MAIN_ACTION, watchForErrors, goToStage } = require('./helpers.cjs');
 
 const score = page => page.evaluate(() => window.Maths1to9Lesson.getScore().points);
@@ -39,7 +40,7 @@ for (const width of [1280, 375]) {
         test('the Practice number line selects and resets the answer', async ({ page }) => {
             await page.goto('content/negative-numbers/#question-bank-question-1', { waitUntil: 'networkidle' });
             await page.evaluate(() => window.Maths1to9Lesson.goToSection('question-bank', { unlock: true }));
-            const sum = (await prompt(page).innerText()).match(/^Work out (\d+) − (\d+)\.$/);
+            const sum = (await read(prompt(page))).match(/^Work out (\d+) − (\d+)\.$/);
             expect(sum).not.toBeNull();
             const start = Number(sum[1]);
             const answer = start - Number(sum[2]);
@@ -85,10 +86,10 @@ for (const width of [1280, 375]) {
         test('the sideways Practice thermometer is the answer control', async ({ page }) => {
             await page.goto('content/negative-numbers/', { waitUntil: 'networkidle' });
             await page.evaluate(() => window.Maths1to9Lesson.goToSection('question-bank', { unlock: true }));
-            for (let step = 0; step < 20 && !(await prompt(page).innerText()).startsWith('It is '); step++) {
+            for (let step = 0; step < 20 && !(await read(prompt(page))).startsWith('It is '); step++) {
                 if (!await solve(page)) await mainAction(page).click();
             }
-            const sum = (await prompt(page).innerText()).match(/^It is −(\d+)°C.* goes up by (\d+)°C/);
+            const sum = (await read(prompt(page))).match(/^It is −(\d+)°C.* goes up by (\d+)°C/);
             expect(sum).not.toBeNull();
             const start = -Number(sum[1]);
             const answer = start + Number(sum[2]);
@@ -144,7 +145,7 @@ for (const width of [1280, 375]) {
             await expect(thermometer).toHaveClass(/nn-side/);
             await expect(thermometer).toHaveAttribute('aria-valuenow', String(answer));
             await expect(page.locator('.question-card:visible .retained-result__answer')).toHaveCount(0);
-            await expect(page.locator('.question-card:visible .question-feedback')).toContainText('Going up moves you right.');
+            await expectContains(page.locator('.question-card:visible .question-feedback'), 'Going up moves you right.');
         });
 
         test('new work survives retries, reloads, Back and two more Practice sessions', async ({ page }) => {
@@ -188,18 +189,18 @@ for (const width of [1280, 375]) {
                         await solve(page);
                         if (kind === 'choice') {
                             await expect(options).toHaveCount(4);
-                            const rightLabel = await page.locator('.question-card-options:visible button.is-selected').innerText();
-                            const labels = await options.allTextContents();
+                            const rightLabel = await read(page.locator('.question-card-options:visible button.is-selected'));
+                            const labels = await readAll(options);
                             const feedbacks = new Set();
                             for (const label of labels.filter(label => label !== rightLabel)) {
-                                await page.getByRole('button', { name: label, exact: true }).click();
+                                await options.nth(labels.indexOf(label)).click();
                                 await reload(page); // answering, with the selected wrong option
                                 await button.click();
                                 await expect(button).toHaveText('Try again');
-                                const feedback = await page.locator('.question-feedback:visible').innerText();
+                                const feedback = await read(page.locator('.question-feedback:visible'));
                                 feedbacks.add(feedback);
                                 await reload(page); // wrong
-                                await expect(page.locator('.question-feedback:visible')).toHaveText(feedback);
+                                await expectText(page.locator('.question-feedback:visible'), feedback);
                                 await button.click();
                             }
                             expect(feedbacks.size).toBe(3);
@@ -297,7 +298,7 @@ for (const width of [1280, 375]) {
 
 test('negative-numbers: the old last Try it link keeps earlier work and leads to Practice', async ({ page }) => {
     await page.goto('content/negative-numbers/#try-it-8', { waitUntil: 'networkidle' });
-    await expect(prompt(page)).toHaveText('Tap each card to multiply 1 by it.');
+    await expectText(prompt(page), 'Tap each card to multiply 1 by it.');
     await solve(page);
     await expect(mainAction(page)).toBeEnabled();
     const points = await score(page);
@@ -314,7 +315,7 @@ test('negative-numbers: the old last Try it link keeps earlier work and leads to
     // Use a full load so the legacy state is read again.
     await page.goto('content/negative-numbers/?legacy=1#try-it-9', { waitUntil: 'networkidle' });
     await expect(page).toHaveURL(/#try-it-7$/);
-    await expect(prompt(page)).toHaveText('Now tap each card to multiply −1 by it.');
+    await expectText(prompt(page), 'Now tap each card to multiply −1 by it.');
     await expect(mainAction(page)).toBeEnabled();
     expect(await score(page)).toBe(points);
     await mainAction(page).click();
@@ -358,7 +359,7 @@ for (const width of [1280, 375]) {
         await line.press('ArrowLeft');
         await expect(page.locator('.negative-hop:visible')).toHaveCount(1);
         await expect(page.locator('.negative-hop-count:visible')).toHaveText('−1');
-        await expect(page.locator('.question-feedback.is-incorrect:visible')).toHaveText('You went left. Taking away a negative is the same as adding, so go right.');
+        await expectText(page.locator('.question-feedback.is-incorrect:visible'), 'You went left. Taking away a negative is the same as adding, so go right.');
         await page.reload({ waitUntil: 'networkidle' });
         await expect(page.locator('.negative-line--movable:visible')).toHaveAttribute('aria-label', /The dot is on 4/);
         // Once the dot has moved, the main button is Check.
@@ -375,8 +376,8 @@ for (const width of [1280, 375]) {
         await mainAction(page).click();
         await expect(page.locator('.negative-line--solved:visible')).toHaveCount(1);
         await expect(page.locator('.negative-hop-count:visible')).toHaveText('+3');
-        await expect(page.locator('.question-feedback.is-correct:visible')).toContainText('Correct. Taking away −3 is the same as adding 3, so you moved 3 places right.');
-        await expect(page.locator('.question-feedback.is-correct:visible .nn-box-sum')).toHaveText('5 − (−3) = 5 + 3 = 8');
+        await expectContains(page.locator('.question-feedback.is-correct:visible'), 'Correct. Taking away −3 is the same as adding 3, so you moved 3 places right.');
+        await expectText(page.locator('.question-feedback.is-correct:visible .nn-box-sum'), '5 − (−3) = 5 + 3 = 8');
         await expect(mainAction(page)).toBeEnabled();
         await page.reload({ waitUntil: 'networkidle' });
         await expect(page.locator('.negative-line--solved:visible')).toHaveCount(1);

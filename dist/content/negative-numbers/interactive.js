@@ -123,7 +123,7 @@
 
         function paragraph(text, className = '') {
             const node = document.createElement('p');
-            node.textContent = text;
+            window.LessonMath.render(node, text);
             node.className = className;
             root.append(node);
             return node;
@@ -184,7 +184,7 @@
             caption.setAttribute('aria-live', 'polite');
             function draw() {
                 const value = state.temperature;
-                picture.innerHTML = thermometer(value, scale);
+                window.LessonMath.html(picture, thermometer(value, scale));
                 caption.textContent = value === 0 ? "It's 0°C. Zero is neither positive nor negative." :
                     `It's ${signed(value)}°C. That's ${Math.abs(value)} degrees ${value < 0 ? 'below' : 'above'} zero, so it's a ${value < 0 ? 'negative' : 'positive'} number.`;
             }
@@ -218,7 +218,7 @@
             picture.className = 'nn-thermometer nn-side';
             picture.setAttribute('role', 'img');
             picture.setAttribute('aria-label', 'The thermometer lying on its side, from −10 on the left to 10 on the right, showing −3°C.');
-            picture.innerHTML = window.NegativeNumbers.sidewaysThermometer(-3);
+            window.LessonMath.html(picture, window.NegativeNumbers.sidewaysThermometer(-3));
             root.append(picture);
         }
 
@@ -228,7 +228,7 @@
             const end = item.start + item.steps * item.direction;
             const line = document.createElement('div');
             line.className = 'nn-number-line nn-drawn';
-            line.innerHTML = numberLine({ ...item, hops: item.steps, position: end });
+            window.LessonMath.html(line, numberLine({ ...item, hops: item.steps, position: end }));
             line.setAttribute('role', 'img');
             line.setAttribute('aria-label', `Start ${signed(item.start)}, ${item.steps} steps ${item.direction < 0 ? 'left' : 'right'}, landing on ${signed(end)}.`);
             root.append(line);
@@ -243,7 +243,7 @@
                 const subtract = 3 - answer;
                 const row = document.createElement('div');
                 row.className = answer >= 4 ? 'nn-pattern-row nn-highlight' : 'nn-pattern-row';
-                row.innerHTML = `<span>3 − ${subtract < 0 ? `(${signed(subtract)})` : subtract}</span><span>= ${answer}</span><small>${answer ? `up ${answer}` : ''}</small>`;
+                window.LessonMath.html(row, `<span>3 − ${subtract < 0 ? `(${signed(subtract)})` : subtract}</span><span>= ${answer}</span><small>${answer ? `up ${answer}` : ''}</small>`);
                 return row;
             }
 
@@ -255,7 +255,7 @@
             const card = document.createElement('button');
             card.type = 'button';
             card.className = 'nn-punch-card nn-pattern-card';
-            card.textContent = '−1';
+            window.LessonMath.render(card, '−1');
             card.setAttribute('aria-label', '−1, show the next sum');
             card.style.gridRow = state.pattern;
             pattern.append(card);
@@ -275,7 +275,7 @@
             const screen = screens[state.screen];
             // Each screen's main idea is its only heading; the Learn section
             // title is hidden in lesson.json.
-            root.innerHTML = `<h3 data-screen-heading tabindex="-1">${screen.heading}</h3>`;
+            window.LessonMath.html(root, `<h3 data-screen-heading tabindex="-1">${screen.heading}</h3>`);
             screen.lines.forEach(text => paragraph(text));
             if (screen.kind === 'thermometer') exploreThermometer();
             else if (screen.kind === 'sideways') showSidewaysThermometer();
@@ -288,17 +288,17 @@
             } else if (screen.kind === 'read') {
                 const sum = document.createElement('div');
                 sum.className = 'nn-read-sum';
-                sum.innerHTML = '<span>3</span><span class="nn-part nn-selected">−<small>subtract</small></span><span class="nn-part nn-negative nn-selected">(−2)<small>negative 2</small></span>';
+                window.LessonMath.html(sum, '<span>3</span><span class="nn-part nn-selected">−<small>subtract</small></span><span class="nn-part nn-negative nn-selected">(−2)<small>negative 2</small></span>');
                 root.append(sum);
                 screen.afterSum.forEach(text => paragraph(text));
             } else if (screen.kind === 'fee') {
                 const removed = state.feeRemoved;
                 const statement = document.createElement('div');
                 statement.className = 'nn-statement';
-                statement.innerHTML = `<div class="nn-statement-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 12 3l9 6v1H3zM5 11h2v7H5zm6 0h2v7h-2zm6 0h2v7h-2zM3 19h18v2H3z"/></svg>Your bank account</div>
+                window.LessonMath.html(statement, `<div class="nn-statement-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 12 3l9 6v1H3zM5 11h2v7H5zm6 0h2v7h-2zm6 0h2v7h-2zM3 19h18v2H3z"/></svg>Your bank account</div>
                     <div class="nn-statement-row"><span>Balance</span><span>£5</span></div>
                     <div class="nn-statement-row nn-fee ${removed ? 'nn-fee-removed' : ''}"><span>Fee</span><span>−£2</span></div>
-                    <div class="nn-statement-row nn-statement-total"><span>Balance now</span><span>£${removed ? 5 : 3}</span></div>`;
+                    <div class="nn-statement-row nn-statement-total"><span>Balance now</span><span>£${removed ? 5 : 3}</span></div>`);
                 root.append(statement);
                 paragraph('5 + (−2) = 3', 'nn-fee-sum');
                 if (!removed) {
@@ -324,7 +324,7 @@
                 const sum = document.createElement('div');
                 sum.className = 'nn-transform nn-sum';
                 const original = changed ? `<span>${signed(screen.start)} − (−${screen.steps}) =</span> ` : '';
-                sum.innerHTML = `${original}<span>${signed(screen.start)}</span> <span class="nn-transform-signs ${changed ? 'nn-changed' : ''}"><span class="nn-before">− (−</span><span class="nn-after">+</span></span> <span>${screen.steps}<span class="${changed ? 'nn-gone' : ''}">)</span></span>`;
+                window.LessonMath.html(sum, `${original}<span>${signed(screen.start)}</span> <span class="nn-transform-signs ${changed ? 'nn-changed' : ''}"><span class="nn-before">− (−</span><span class="nn-after">+</span></span> <span>${screen.steps}<span class="${changed ? 'nn-gone' : ''}">)</span></span>`);
                 root.append(sum);
                 if (!changed) {
                     tapTarget(sum.querySelector('.nn-transform-signs'), instruction, () => {
@@ -493,11 +493,11 @@
             function paint() {
                 const { part, seen, last } = reveal;
                 const done = solved(page);
-                heading.textContent = part === 0 ? page.question.prompt : 'Now tap each card to multiply −1 by it.';
-                factor.textContent = `${signed(factors[part])} × `;
+                window.LessonMath.render(heading, part === 0 ? page.question.prompt : 'Now tap each card to multiply −1 by it.');
+                window.LessonMath.render(factor, `${signed(factors[part])} × `);
                 slot.textContent = last === null ? '' : signed(last);
                 slot.classList.toggle('is-filled', last !== null);
-                answer.textContent = last === null ? '?' : signed(factors[part] * last);
+                window.LessonMath.render(answer, last === null ? '?' : signed(factors[part] * last));
                 answer.classList.toggle('is-revealed', last !== null);
                 buttons.forEach((button, index) => {
                     const value = values[index];
@@ -508,7 +508,7 @@
                     button.disabled = done;
                 });
                 if (done && !feedback) {
-                    feedback = createFeedback('interactive', { correct: true, text: page.question.feedback });
+                    feedback = createFeedback('interactive', { correct: true, text: window.LessonMath.engine(page.question.feedback) });
                     body.append(feedback);
                 }
             }
@@ -534,7 +534,7 @@
 
             const machine = document.createElement('div');
             machine.className = 'nn-machine';
-            machine.innerHTML = `
+            window.LessonMath.html(machine, `
                 <div class="nn-machine__body">
                     <div class="nn-machine__lights"><span></span><span></span><span></span></div>
                     <div class="nn-machine__front" role="group" aria-label="Signs in the machine">
@@ -544,7 +544,7 @@
                     </div>
                 </div>
                 <div class="nn-machine__belt" aria-hidden="true"><span class="nn-machine__token"></span></div>
-                <div class="nn-machine__tray" aria-live="polite"></div>`;
+                <div class="nn-machine__tray" aria-live="polite"></div>`);
             const cards = [...machine.querySelectorAll('.nn-punch-card')];
             const token = machine.querySelector('.nn-machine__token');
             const tray = machine.querySelector('.nn-machine__tray');
@@ -572,7 +572,7 @@
                 const shown = conveyor.seen.length > 0;
                 cards.forEach((card, side) => {
                     const sign = conveyor.signs[side];
-                    card.textContent = sign;
+                    window.LessonMath.render(card, sign);
                     card.setAttribute('aria-label', `${side === 0 ? 'First' : 'Second'} card: ${sign === '+' ? 'plus' : 'minus'}. Tap to flip it.`);
                     card.classList.remove('is-flipping');
                     if (side === flipped) {
@@ -581,9 +581,9 @@
                     }
                 });
                 machine.classList.toggle('is-running', shown);
-                token.textContent = shown ? answer : '';
+                window.LessonMath.render(token, shown ? answer : '');
                 token.hidden = !shown;
-                tray.textContent = shown ? answer : '';
+                window.LessonMath.render(tray, shown ? answer : '');
                 tray.setAttribute('aria-label', shown ? `${left} × ${right} = ${answer}` : 'Empty');
                 if (flipped !== null) {
                     [token, tray].forEach(node => {
@@ -596,7 +596,7 @@
                     const reason = left === right
                         ? `The signs are the same, so the answer is ${word(answer)}.`
                         : `The signs are different, so the answer is ${word(answer)}.`;
-                    const next = createFeedback('interactive', { correct: true, text: reason });
+                    const next = createFeedback('interactive', { correct: true, text: window.LessonMath.engine(reason) });
                     if (feedback) feedback.replaceWith(next);
                     else body.append(next);
                     feedback = next;
@@ -611,7 +611,7 @@
             const heading = document.createElement('h3');
             heading.dataset.screenHeading = '';
             heading.className = 'question-prompt';
-            heading.textContent = question.prompt;
+            window.LessonMath.render(heading, question.prompt);
             const body = document.createElement('div');
             body.className = 'nn-learn';
             container.append(heading, body);
@@ -631,12 +631,12 @@
             const prepared = NN.prepare(question, window.Maths1to9LessonEngine.seededRandom(state.seed + number));
             const cardRoot = document.createElement('div');
             container.append(cardRoot);
-            api.createQuestion(cardRoot, {
+            api.createQuestion(cardRoot, window.LessonMath.question({
                 ...prepared, sectionId: 'interactive', questionId: `example-${number + 1}`,
                 scored: false, readOnly,
                 onFeedback: reportProgress,
                 onContinue: continuePage
-            });
+            }));
         }
 
         // The words page shows the four completed multiplication rules.
@@ -650,7 +650,7 @@
             for (const [first, second, answer] of window.NegativeNumbers.multiplicationSigns) {
                 const item = document.createElement('li');
                 item.className = 'nn-sign-rule';
-                item.innerHTML = `${word(first)} × ${word(second)} = ${word(answer)}`;
+                window.LessonMath.html(item, `${word(first)} × ${word(second)} = ${word(answer)}`);
                 list.append(item);
             }
             page.append(list);
@@ -678,7 +678,7 @@
             if (page.kind !== 'question') {
                 const heading = document.createElement('h3');
                 heading.dataset.screenHeading = '';
-                heading.textContent = 'When you multiply, the two signs tell you the sign of the answer.';
+                window.LessonMath.render(heading, 'When you multiply, the two signs tell you the sign of the answer.');
                 root.append(heading);
             }
             api.setSectionBack('interactive', state.screen > 0 ? {

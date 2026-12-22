@@ -28,7 +28,7 @@ $pageTitle = 'Negative numbers';
         crossorigin
     >
     <link rel="stylesheet" href="../../assets/css/app.css?v=64">
-    <link rel="stylesheet" href="./lesson.css?v=79">
+    <link rel="stylesheet" href="./lesson.css?v=81">
 </head>
 
 <body
@@ -62,14 +62,18 @@ $pageTitle = 'Negative numbers';
         </div>
     </noscript>
 
+    <link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+    <script src="../../vendor/katex/katex.min.js"></script>
+    <script src="./math-text.js?v=3"></script>
+
     <!-- Shared browser progress handling -->
     <script src="../../assets/js/progress.js?v=3"></script>
 
-    <script src="./negative-numbers.js?v=46"></script>
+    <script src="./negative-numbers.js?v=47"></script>
 
     <!-- Data and behaviour specific to this lesson -->
-    <script src="./questions.js?v=30"></script>
-    <script src="./interactive.js?v=104"></script>
+    <script src="./questions.js?v=32"></script>
+    <script src="./interactive.js?v=106"></script>
 
     <!-- Shared lesson renderer; loaded last -->
     <script src="../../assets/js/lesson-engine.js?v=83"></script>

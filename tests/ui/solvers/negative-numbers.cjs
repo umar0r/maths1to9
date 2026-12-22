@@ -1,4 +1,6 @@
 // Solve from the displayed calculation, rather than inspecting answer flags.
+const { read, readAll, withText } = require('../maths-text.cjs');
+
 const number = text => Number(text.replace('−', '-'));
 const signed = value => String(value).replace('-', '−');
 
@@ -17,7 +19,7 @@ module.exports = async function solve(page) {
     }
     const prompt = page.locator('.question-prompt:visible');
     if (!await prompt.count()) return false;
-    const text = await prompt.innerText();
+    const text = await read(prompt);
     // The sign machine: flipping one card is enough.
     if (text.startsWith('Tap a card to flip its sign')) {
         await page.locator('.nn-punch-card:visible').first().click();
@@ -25,8 +27,12 @@ module.exports = async function solve(page) {
     }
     const options2 = page.locator('.question-card-options:visible button');
     const line = page.getByRole('slider', { name: 'Choose an answer on the number line' });
+    const choose = async name => {
+        await (await withText(options2, name)).click();
+        return true;
+    };
     const give = async value => {
-        if (await options2.count()) await page.getByRole('button', { name: signed(value), exact: true }).click();
+        if (await options2.count()) await choose(signed(value));
         else if (await line.isVisible()) {
             const min = Number(await line.getAttribute('aria-valuemin'));
             const max = Number(await line.getAttribute('aria-valuemax'));
@@ -37,14 +43,13 @@ module.exports = async function solve(page) {
         } else await page.locator('.question-card:visible input[type=text]').fill(signed(value));
     };
     const numbers = (text.match(/[−-]?\d+/g) || []).map(number);
-    const choose = name => page.getByRole('button', { name, exact: true }).click().then(() => true);
     // Question-bank Practice questions.
     let match;
     if ((match = text.match(/^Work out \(−([\d.]+)\) × \(−([\d.]+)\)\.$/))) { await give(Math.round(Number(match[1]) * 10 * Number(match[2])) / 10); return true; }
     if ((match = text.match(/^Work out −(\d+) ÷ −(\d+), then/))) return choose(`${match[1] / match[2]}, then −${match[1] / match[2]}`);
     if ((match = text.match(/^Work out \(−(\d+)\) × \(−\1\)\./))) return choose(String(match[1] * match[1]));
     if (text === 'Which of these has a positive answer?') {
-        const right = (await options2.allTextContents()).find(label => /^\d+ − \(−\d+\)$/.test(label.trim()));
+        const right = (await readAll(options2)).find(label => /^\d+ − \(−\d+\)$/.test(label.trim()));
         return choose(right.trim());
     }
     if (text.startsWith('What number is exactly halfway between')) { await give((numbers[0] + numbers[1]) / 2); return true; }
@@ -70,12 +75,12 @@ module.exports = async function solve(page) {
     }
     if (text.includes('? +')) { await give(numbers[1] - numbers[0]); return true; }
     if (text.startsWith('Adding ')) {
-        const labels = await options2.allInnerTexts();
+        const labels = await readAll(options2);
         const right = labels.find(label => {
             const sums = label.split(' and ').map(sum => (sum.match(/[−-]?\d+/g) || []).map(number));
             return sums.every(([a, b, c]) => a + b === c) && sums.some(s => s[2] > 0) && sums.some(s => s[2] < 0);
         });
-        await page.getByRole('button', { name: right, exact: true }).click();
+        await choose(right);
         return true;
     }
     if (/^Work out [−-]?\d+ − \d+\.$/.test(text)) { await give(numbers[0] - numbers[1]); return true; }
@@ -92,13 +97,13 @@ module.exports = async function solve(page) {
         'You start on a positive number and take away a bigger number. What happens?': 'You go past zero, so the answer is negative.'
     };
     if (understanding[text]) {
-        await page.getByRole('button', { name: understanding[text], exact: true }).click();
+        await choose(understanding[text]);
     } else if (calculation) {
         const start = number(calculation[1]), amount = Number(calculation[2]);
         if (text.startsWith('Sam writes:')) {
-            await page.getByRole('button', { name: `He changed ${signed(start)} to ${signed(-start)}. The answer is ${signed(start + amount)}.`, exact: true }).click();
+            await choose(`He changed ${signed(start)} to ${signed(-start)}. The answer is ${signed(start + amount)}.`);
         } else if (await options.count()) {
-            await page.getByRole('button', { name: `${signed(start)} + ${amount}`, exact: true }).click();
+            await choose(`${signed(start)} + ${amount}`);
         } else {
             await give(start + amount);
         }
