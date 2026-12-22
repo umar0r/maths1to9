@@ -34,8 +34,8 @@
             "line": "Here are the 11 slices again. 8 slices make 1 whole, and 3 are left over."
         },
         {
-            "title": "To change a mixed number into an improper fraction, times the whole number by the bottom number, then add the top number.",
-            "line": "3 whole pizzas and 1 slice make 13 slices."
+            "title": "Multiply, then add, to change a mixed number into an improper fraction.",
+            "line": "Now you have 2 wholes and 3 slices. That's 19 slices."
         }
     ];
 
@@ -97,12 +97,11 @@
             H.pulledSlices(picture, { slices: 8, pulled: 3 });
             dispose.push(...bigFraction(picture, 3, 8, 'The top number is smaller…', '…than the bottom number.'));
         } else {
-            const counts = [2, 2, 2, 4];
-            const slicesLeft = [11, 11, 11, 13];
-            const slices = index < 7 ? 8 : 4;
+            const counts = [2, 2, 2, 3];
+            const slicesLeft = [11, 11, 11, 19];
             const labels = index === 4 ? ['8 slices', '3 more slices'] : index === 5 ? ['1 whole pizza', '3/8']
-                : index === 6 ? ['1 whole', '3 left over'] : [];
-            H.pizzas(picture, { slices, count: counts[index - 4], left: slicesLeft[index - 4], labels, dashes: index === 5 || index === 7 });
+                : index === 6 ? ['1 whole', '3 left over'] : ['8 slices', '8 slices', '3 slices'];
+            H.pizzas(picture, { slices: 8, count: counts[index - 4], left: slicesLeft[index - 4], labels, dashes: index === 5 });
             if (index === 4) dispose.push(...bigFraction(picture, 11, 8, 'You have 11 slices…', '…but one whole is only 8 slices.'));
             if (index === 5) caption(picture, '1 3/8');
             if (index === 6) {
@@ -110,8 +109,8 @@
                 caption(picture, '11/8 = 1 3/8');
             }
             if (index === 7) {
-                caption(picture, '3 × 4 + 1 = 13');
-                caption(picture, '3 1/4 = 13/4');
+                caption(picture, '2 × 8 + 3 = 19');
+                caption(picture, '2 3/8 = 19/8');
             }
         }
         return () => dispose.forEach(cleanup => cleanup());
