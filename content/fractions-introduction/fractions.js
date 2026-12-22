@@ -138,7 +138,7 @@
         return svg;
     }
 
-    function pizzas(host, { slices, count, left, labels = [] }) {
+    function pizzas(host, { slices, count, left, labels = [], dashes = true }) {
         const row = element('div', '', 'fi-pizzas');
         for (let pizza = 0; pizza < count; pizza++) {
             const figure = element('figure');
@@ -146,7 +146,7 @@
             const svg = pictureSvg(204, 204, `Pizza ${pizza + 1}: ${remaining} of ${slices} equal slices left.`);
             roundFood(svg, {
                 x: 102, y: 102, radius: 96, sizes: Array(slices).fill(1),
-                isLeft: index => index < remaining
+                isLeft: index => index < remaining, dashes
             });
             figure.append(svg);
             if (labels[pizza]) figure.append(element('figcaption', labels[pizza]));

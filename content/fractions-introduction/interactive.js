@@ -22,8 +22,8 @@
             "line": "It's less than one whole."
         },
         {
-            "title": "An improper fraction is one whole or more, so its top number is the same as its bottom number or bigger.",
-            "line": "11 slices make 11/8 of a pizza."
+            "title": "This is known as an improper fraction.",
+            "line": "The top number is the same as the bottom number, or bigger."
         },
         {
             "title": "A mixed number is a whole number and a fraction written together.",
@@ -101,9 +101,9 @@
             const slicesLeft = [11, 11, 11, 13];
             // The two methods need more than one whole, so they keep quarters.
             const slices = index < 6 ? 8 : 4;
-            const labels = index === 4 ? ['8/8 = 1', ''] : index === 5 ? ['1 whole pizza', '3/8'] : [];
-            H.pizzas(picture, { slices, count: counts[index - 4], left: slicesLeft[index - 4], labels });
-            if (index === 4) caption(picture, '11/8');
+            const labels = index === 4 ? ['8 slices', '3 more slices'] : index === 5 ? ['1 whole pizza', '3/8'] : [];
+            H.pizzas(picture, { slices, count: counts[index - 4], left: slicesLeft[index - 4], labels, dashes: index !== 4 });
+            if (index === 4) dispose.push(...bigFraction(picture, 11, 8, 'You have 11 slices…', '…but one whole is only 8 slices.'));
             if (index === 5) caption(picture, '1 3/8');
             if (index === 6) {
                 caption(picture, '11 ÷ 4 = 2 remainder 3');
