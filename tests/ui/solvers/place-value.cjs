@@ -1,4 +1,6 @@
 // Read each answer from the visible card and manipulate its input controls.
+const { read, readAll, withText } = require('../maths-text.cjs');
+
 const num = text => Number(String(text).replace(/,/g, '').replace(/−/g, '-'));
 const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 const tens = ['', 'ten', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
@@ -92,7 +94,7 @@ async function solve(page, memory = {}) {
     /* The tap-and-look cards say Continue instead of Check before they are marked. */
     const looking = action === 'Continue' && await card.locator('.pv-flip, .pv-play:not(.pv-play--words)').count() > 0;
     if (action !== 'Check' && !looking) return false;
-    const prompt = await card.locator('.question-prompt').innerText();
+    const prompt = await read(card.locator('.question-prompt'));
     if (looking) {
         memory.looked ??= new Set();
         if (memory.looked.has(prompt)) return false;
@@ -171,13 +173,13 @@ async function solve(page, memory = {}) {
     }
     let answer = answerFor(prompt, choice);
     if (answer === null) {
-        const labels = await options.allTextContents();
+        const labels = await readAll(options);
         answer = labels.find(label => {
             const m = label.match(/^([−-]?[\d.]+) ([<>]) ([−-]?[\d.]+)$/);
             return m && (m[2] === '<' ? num(m[1]) < num(m[3]) : num(m[1]) > num(m[3]));
         });
     }
-    if (choice) await options.filter({ hasText: new RegExp(`^${answer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).click();
+    if (choice) await (await withText(options, answer)).click();
     else await card.locator('input[type=text]').fill(answer);
     return true;
 }

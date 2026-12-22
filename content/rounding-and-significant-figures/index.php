@@ -28,7 +28,7 @@ $pageTitle = 'Rounding whole numbers';
         crossorigin
     >
     <link rel="stylesheet" href="../../assets/css/app.css?v=64">
-    <link rel="stylesheet" href="./lesson.css?v=39">
+    <link rel="stylesheet" href="./lesson.css?v=40">
 </head>
 
 <body

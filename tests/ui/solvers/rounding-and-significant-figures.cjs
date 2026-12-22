@@ -2,6 +2,8 @@
 // lesson data, the number lines and an independent exact reference.
 const { roundToPower, roundSig, withCommas } = require('../../helpers/decimals.cjs');
 
+const { read, withText } = require('../maths-text.cjs');
+
 const clean = text => String(text).replace(/[,£\s]/g, '');
 const numberOf = text => Number(clean(text));
 
@@ -105,7 +107,7 @@ module.exports = async function solve(page) {
     // Practice number-line questions: tap the end the number is closest to.
     const linePrompt = page.locator('.question-prompt:visible');
     if (await linePrompt.count()) {
-        const match = (await linePrompt.innerText()).match(/^Tap the number (\d[\d,]*) is closest to\.$/);
+        const match = (await read(linePrompt)).match(/^Tap the number (\d[\d,]*) is closest to\.$/);
         if (match) {
             const number = Number(clean(match[1]));
             const ends = await page.locator('.rounding-end:visible')
@@ -140,7 +142,7 @@ module.exports = async function solve(page) {
     if (await main.isEnabled()) return false;
     const prompt = page.locator('.question-prompt:visible');
     if (!await prompt.count()) return false;
-    const text = await prompt.innerText();
+    const text = await read(prompt);
     let answer;
     if (text.startsWith('Amir says')) answer = 'The 5 rounds the tenths up, giving 5.0';
     else if (text.startsWith('Which steps')) answer = await page.evaluate(() => window.Rounding.checks()
@@ -168,7 +170,7 @@ module.exports = async function solve(page) {
     const options = page.locator('.question-card-options:visible button');
     if (await options.count()) {
         if (!/Amir|Which steps/.test(text)) answer = withCommas(answer);
-        await page.getByRole('button', { name: answer, exact: true }).click();
+        await (await withText(options, answer)).click();
     } else await page.locator('.question-card:visible input[type=text]').fill(answer);
     return true;
 };

@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const solve = require('./solvers/adding-decimal-numbers.cjs');
+const { read, readAll, expectText, expectContains } = require('./maths-text.cjs');
 const { MAIN_ACTION, watchForErrors, goToStage } = require('./helpers.cjs');
 const main = page => page.locator(`${MAIN_ACTION}:visible`);
 const score = page => page.evaluate(() => window.Maths1to9Lesson.getScore().points);
@@ -65,17 +66,17 @@ for (const width of [1280, 375]) {
                         await slot.click();
                         await page.getByRole('button', { name: `Digit ${(digit + 1) % 10}`, exact: true }).click();
                     } else if (kind === 'choice') {
-                        const right = await page.locator('.question-card-options:visible button.is-selected').innerText();
-                        const labels = await options.allTextContents();
-                        await page.getByRole('button', { name: labels.find(label => label !== right), exact: true }).click();
+                        const right = await read(page.locator('.question-card-options:visible button.is-selected'));
+                        const labels = await readAll(options);
+                        await options.nth(labels.findIndex(label => label !== right)).click();
                     } else await page.locator('.question-card:visible input[type=text]').fill('99999');
                     await reload(page);
                     await expect(feedback(page)).toHaveCount(0);
                     await main(page).click();
                     await expect(main(page)).toHaveText('Try again');
-                    const message = await feedback(page).innerText();
+                    const message = await read(feedback(page));
                     await reload(page);
-                    await expect(feedback(page)).toHaveText(message);
+                    await expectText(feedback(page), message);
                     await main(page).click();
                     await solve(page);
                 }
@@ -164,7 +165,7 @@ for (const width of [1280, 375]) {
                 const engine = window.Maths1to9LessonEngine;
                 const items = window.DecimalAddition.pickSteps(engine.seededRandom(1503238553));
                 await window.Maths1to9Progress.saveLessonActivityState('adding-decimal-numbers', 'question-bank', {
-                    sharedState: 1, version: 8,
+                    sharedState: 1, version: 9,
                     data: { session: 1, items, index: 0, screen: 0, finished: false, earlier: [], cards: {} }
                 });
                 return items.map(item => window.DecimalAddition.generateStep(item).prompt);
@@ -197,7 +198,7 @@ for (const width of [1280, 375]) {
             await expect(feedback(page)).toHaveCount(0);
             // The heading itself says where the digits go; there is no second instruction line.
             await expect(build.locator('.decimal-build-instruction')).toHaveCount(0);
-            await expect(page.locator('[data-screen-heading]:visible').first()).toHaveText("Work out 5.3 + 12.46 by putting each digit under the column it's worth.");
+            await expectText(page.locator('[data-screen-heading]:visible').first(), "Work out 5.3 + 12.46 by putting each digit under the column it's worth.");
             await shot('try3-empty');
             await put('a:units', 5); await put('a:tenths', 3);
             await shot('try3-half');
@@ -214,14 +215,14 @@ for (const width of [1280, 375]) {
             await main(page).click();
             await expect(main(page)).toHaveText('Try again');
             await expect(feedback(page)).toHaveCount(1);
-            await expect(feedback(page)).toHaveText('The 3 in 5.3 is 3 tenths.');
+            await expectText(feedback(page), 'The 3 in 5.3 is 3 tenths.');
             await reload(page);
-            await expect(feedback(page)).toHaveText('The 3 in 5.3 is 3 tenths.');
+            await expectText(feedback(page), 'The 3 in 5.3 is 3 tenths.');
             await main(page).click();
             await solve(page);
             await main(page).click();
             await expect(feedback(page)).toHaveCount(1);
-            await expect(feedback(page)).toHaveText('5.30 + 12.46 = 17.76.');
+            await expectText(feedback(page), '5.30 + 12.46 = 17.76.');
             await shot('try3-right');
             const earned = await score(page);
             await page.getByRole('button', { name: 'Reset card', exact: true }).click();
@@ -229,7 +230,7 @@ for (const width of [1280, 375]) {
             await solve(page); await main(page).click();
             expect(await score(page)).toBe(earned);
             await reload(page);
-            await expect(feedback(page)).toHaveText('5.30 + 12.46 = 17.76.');
+            await expectText(feedback(page), '5.30 + 12.46 = 17.76.');
             await main(page).click();
             await expect(page).toHaveURL(/#question-bank-question-1$/);
             await solve(page); await main(page).click(); await main(page).click();
@@ -254,14 +255,14 @@ for (const width of [1280, 375]) {
                     await expect(feedback(page)).toHaveCount(0);
                     await main(page).click();
                     await expect(main(page)).toHaveText('Try again');
-                    await expect(feedback(page)).toContainText(`${right} hundredth`);
+                    await expectContains(feedback(page), `${right} hundredth`);
                     await shot('practice2-wrong');
                     await reload(page); await main(page).click(); await solve(page);
                     const answer = build.locator('[data-slot="answer:hundredths"]');
                     await put('answer:hundredths', (Number(await answer.innerText()) + 1) % 10);
                     await expect(feedback(page)).toHaveCount(0);
                     await main(page).click();
-                    await expect(feedback(page)).toContainText('Check the hundredths:');
+                    await expectContains(feedback(page), 'Check the hundredths:');
                     await main(page).click(); await solve(page);
                 }
                 await main(page).click();

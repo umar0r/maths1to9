@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const solve = require('./solvers/rounding-and-significant-figures.cjs');
+const { expectText } = require('./maths-text.cjs');
 const { MAIN_ACTION, watchForErrors, goToStage } = require('./helpers.cjs');
 
 const score = page => page.evaluate(() => window.Maths1to9Lesson.getScore().points);
@@ -104,7 +105,7 @@ for (const width of [1280, 375]) {
             await expect(page.locator('.rounding-tryit .rounding-value--above')).toHaveText('53,481');
             await expect(page.getByText('53,481 is past the halfway mark, 53,450, so it rounds up.', { exact: true })).toBeVisible();
             await expect(page.getByText('So 53,481 is closer to 53,500.', { exact: true })).toBeVisible();
-            await expect(page.locator('.significant-equation:visible')).toHaveText('53,481 ≈ 53,500');
+            await expectText(page.locator('.significant-equation:visible'), '53,481 ≈ 53,500');
             // The instruction goes once there is nothing left to do, so no
             // arrow has a line of words to cross at phone width.
             await expect(page.getByText('Tap which half of the line 53,481 goes on?', { exact: true })).toHaveCount(0);
@@ -120,7 +121,7 @@ for (const width of [1280, 375]) {
             await expect(heading(page)).toHaveText(SLIDE_A);
             await mainAction(page).click();
             await expect(heading(page)).toHaveText(SLIDE_LINE);
-            await expect(page.locator('.significant-equation:visible')).toHaveText('53,481 ≈ 53,500');
+            await expectText(page.locator('.significant-equation:visible'), '53,481 ≈ 53,500');
             await expect(mainAction(page)).toHaveText('Continue');
             await mainAction(page).click();
 

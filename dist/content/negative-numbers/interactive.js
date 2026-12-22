@@ -367,7 +367,7 @@
         sectionEvent('interactive', 'gate');
         api.setSectionAction('interactive', { label: 'Check', disabled: true, onClick() {} });
         const section = await api.useSectionState('interactive', {
-            version: 10,
+            version: 9,
             initial: () => ({
                 index: 0, screen: 0, furthestScreen: 0, finished: false, cards: {},
                 solved: {},
@@ -375,7 +375,17 @@
                 conveyor: { signs: ['+', '+'], seen: [] },
                 seed: window.Maths1to9LessonEngine.randomInt(0, 4294967295)
             }),
-            upgrade: () => null
+            upgrade: (saved, version) => {
+                if (version !== 7 && version !== 8) return null;
+                // The sign cards moved to Practice. Keep the other Try it answers.
+                const moveScreen = screen => Math.min(screen > firstMultiply + 1 ? screen - 1 : screen, lastPage);
+                return {
+                    ...saved,
+                    index: moveScreen(saved.index),
+                    screen: moveScreen(saved.screen),
+                    furthestScreen: moveScreen(saved.furthestScreen)
+                };
+            }
         });
         const state = section.state;
         section.save();

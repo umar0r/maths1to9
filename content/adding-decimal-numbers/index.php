@@ -29,7 +29,7 @@ $pageTitle = 'Adding and subtracting decimals';
     >
     <link rel="stylesheet" href="../../assets/css/app.css?v=64">
     <link rel="stylesheet" href="../../assets/css/digit-cards.css?v=2">
-    <link rel="stylesheet" href="./lesson.css?v=45">
+    <link rel="stylesheet" href="./lesson.css?v=46">
 </head>
 
 <body

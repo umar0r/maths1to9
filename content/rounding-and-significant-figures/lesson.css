@@ -541,5 +541,5 @@ button.significant-digit {
 }
 
 /* KaTeX supplies mathematical layout; all glyphs inherit the site font. */
-body .katex { font-family: inherit; font-size: 1em; color: inherit; }
+body .katex { font-family: inherit; font-size: 1em; font-weight: inherit; color: inherit; }
 body .katex * { font-family: inherit !important; }

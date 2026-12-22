@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const solve = require('./solvers/adding-decimal-numbers.cjs');
+const { read, readAll, expectText, expectContains } = require('./maths-text.cjs');
 const { MAIN_ACTION, watchForErrors } = require('./helpers.cjs');
 const main = page => page.locator(`${MAIN_ACTION}:visible`);
 const feedback = page => page.locator('.question-feedback:visible');
@@ -30,7 +31,7 @@ async function start(page) {
     await page.evaluate(async () => {
         const items = window.DecimalAddition.pickSteps(window.Maths1to9LessonEngine.seededRandom(1503238553));
         await window.Maths1to9Progress.saveLessonActivityState('adding-decimal-numbers', 'question-bank', {
-            sharedState: 1, version: 8,
+            sharedState: 1, version: 9,
             data: { session: 1, items, index: 0, screen: 0, finished: false, earlier: [], cards: {} }
         });
     });
@@ -126,18 +127,18 @@ test.describe('adding-decimal-numbers every Practice kind has working space', ()
                 if (await choices.count()) {
                     await expect(choices).toHaveCount(4);
                     await solve(page);
-                    const right = await page.locator('.question-card-options:visible button.is-selected').innerText();
-                    const wrong = (await choices.allTextContents()).map((label, index) => ({ label, index })).filter(choice => choice.label !== right);
+                    const right = await read(page.locator('.question-card-options:visible button.is-selected'));
+                    const wrong = (await readAll(choices)).map((label, index) => ({ label, index })).filter(choice => choice.label !== right);
                     const messages = new Set();
                     for (const { index } of wrong) {
                         await choices.nth(index).click();
                         await expect(feedback(page)).toHaveCount(0);
                         await main(page).click();
                         await expect(main(page)).toHaveText('Try again');
-                        const message = await feedback(page).innerText();
+                        const message = await read(feedback(page));
                         messages.add(message);
                         await page.reload({ waitUntil: 'networkidle' });
-                        await expect(feedback(page)).toHaveText(message);
+                        await expectText(feedback(page), message);
                         await main(page).click();
                         await expect(choices.nth(index)).toBeDisabled();
                     }
@@ -163,7 +164,7 @@ test.describe('adding-decimal-numbers every Practice kind has working space', ()
                     await page.getByRole('button', { name: `Digit ${(digit + 1) % 10}`, exact: true }).click();
                     await expect(feedback(page)).toHaveCount(0);
                     await main(page).click();
-                    await expect(feedback(page)).toContainText('Check the hundredths:');
+                    await expectContains(feedback(page), 'Check the hundredths:');
                     await expect(hundredths).toHaveClass(/is-incorrect/);
                     await expect(page.getByRole('button', { name: 'Tenths answer digit', exact: true })).toHaveClass(/is-correct/);
                     const retained = await page.locator('.digit-card-slot:visible').allTextContents();
@@ -180,9 +181,9 @@ test.describe('adding-decimal-numbers every Practice kind has working space', ()
                 await main(page).click();
                 await expect(main(page)).toHaveText('Continue');
                 await expect(feedback(page)).toHaveCount(1);
-                const text = await feedback(page).innerText();
+                const text = await read(feedback(page));
                 await page.reload({ waitUntil: 'networkidle' });
-                await expect(feedback(page)).toHaveText(text);
+                await expectText(feedback(page), text);
                 const points = await page.evaluate(() => window.Maths1to9Lesson.getScore().points);
                 await page.getByRole('button', { name: 'Reset card', exact: true }).click();
                 await solve(page); await main(page).click();
