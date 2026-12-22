@@ -6,26 +6,22 @@
 .fi-svg { display: block; width: 100%; height: auto; }
 .fi-outline { stroke: #334155; stroke-width: 1.5; stroke-linejoin: round; }
 .fi-health { width: min(100%, 32rem); margin: 1.5rem auto; }
-.fi-caption { margin-top: .7rem; text-align: center; font-size: clamp(1.1rem, 4vw, 1.4rem); font-weight: 800; }
+.fi-caption { margin-top: .7rem; text-align: center; }
 .fi-pizzas { display: flex; justify-content: center; align-items: flex-start; gap: .6rem; width: min(100%, 36rem); margin: 1.5rem auto; }
 .fi-pizzas figure { flex: 0 1 8rem; min-width: 0; margin: 0; }
-.fi-pizzas figcaption { margin-top: .5rem; text-align: center; font-size: .85rem; }
+.fi-pizzas figcaption { margin-top: .5rem; text-align: center; }
 .fi-cake, .fi-square { width: min(100%, 14rem); margin-inline: auto; }
-.fi-square-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; width: min(100%, 30rem); margin: 1.5rem auto; }
-.fi-square-pair figure { min-width: 0; margin: 0; }
-.fi-square-pair figcaption { margin-top: .6rem; text-align: center; font-size: .9rem; }
 
 /* Each note has its own row and a clear horizontal gap for its arrow. */
-.fi-annotation { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr); grid-template-rows: 3.25rem 3.25rem; column-gap: 3rem; align-items: center; width: min(100%, 18rem); margin: 1.5rem auto; }
-.fi-fraction { grid-column: 1; grid-row: 1 / 3; display: block; text-align: center; font-size: 2rem; font-weight: 800; line-height: 1.6; }
-.fi-arrow-note { grid-column: 2; font-size: .8rem; line-height: 1.3; color: #334155; }
+.fi-annotation { position: relative; display: grid; grid-template-columns: 3rem max-content; grid-template-rows: 3.25rem 3.25rem; column-gap: 3rem; align-items: center; width: fit-content; margin: 1.5rem auto; }
+.fi-fraction { grid-column: 1; grid-row: 1 / 3; display: block; text-align: center; font-size: 2rem; line-height: 1.6; }
+.fi-arrow-note { grid-column: 2; line-height: 1.3; }
 .fi-arrow-note--top { grid-row: 1; }
 .fi-arrow-note--bottom { grid-row: 2; }
 .fi-arrows { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
 .fi-arrows path { fill: none; stroke: #334155; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 400px) {
     .fi-pizzas { gap: .35rem; }
-    .fi-square-pair { gap: .75rem; }
 }
 
 /* Seven 40px touch targets fit inside the card at 375px. */
@@ -36,12 +32,12 @@
 .fi-sort-tray { min-height: 3rem; margin: 1rem 0; }
 .fi-sort-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin: 1rem 0; }
 .fi-sort-box { min-width: 0; border: 1.5px solid #64748b; border-radius: .6rem; padding: .5rem; }
-.fi-sort-target { width: 100%; min-height: 44px; padding: .3rem; border: 0; background: transparent; font: inherit; font-weight: 800; cursor: pointer; }
+.fi-sort-target { width: 100%; min-height: 44px; padding: .3rem; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .fi-sort-layer { min-height: 3rem; padding-top: .5rem; }
-.fi-sort-card { min-width: 4rem; min-height: 44px; padding: .5rem .7rem; border: 2px solid #94a3b8; border-radius: .5rem; background: #f8fafc; color: #0f172a; font: inherit; font-weight: 800; white-space: nowrap; cursor: pointer; touch-action: none; }
+.fi-sort-card { min-width: 4rem; min-height: 44px; padding: .5rem .7rem; border: 2px solid #94a3b8; border-radius: .5rem; background: #f8fafc; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; touch-action: none; }
 .fi-sort-card.is-selected { border-color: #2563eb; background: #dbeafe; }
 .fi-sort-flight { position: fixed; z-index: 2000; margin: 0; pointer-events: none; }
-.fi-working { margin: 1.5rem 0; font-size: clamp(.95rem, 3.8vw, 1.25rem); font-weight: 800; }
+.fi-working { margin: 1.5rem 0; }
 .fi-working-line { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: 1rem 0; }
 .fi-number-gap { display: inline-flex; gap: .15rem; vertical-align: middle; }
 .fi-number-gap .digit-card-slot { width: 1.9rem; height: 2.5rem; min-width: 0; font-size: 1.2rem; }
@@ -60,7 +56,7 @@
 
 .fi-cake-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; width: min(100%, 30rem); margin: 1.5rem auto; }
 .fi-cake-pair figure { min-width: 0; margin: 0; }
-.fi-cake-pair figcaption { margin-top: .6rem; font-size: .85rem; line-height: 1.45; text-align: center; }
+.fi-cake-pair figcaption { margin-top: .6rem; line-height: 1.45; text-align: center; }
 .fi-cake-label--wrong { color: var(--error-dark); }
 .fi-cake-label--right { color: var(--success-dark); }
 
@@ -71,5 +67,5 @@
 .fi-gap-denominator { padding-top: .15rem; }
 
 /* KaTeX supplies layout; every glyph inherits the site's Nunito font. */
-body .katex { font-family: inherit; color: inherit; }
+body .katex { font-family: inherit; font-weight: inherit; color: inherit; }
 body .katex * { font-family: inherit !important; }

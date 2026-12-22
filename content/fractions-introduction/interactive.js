@@ -51,34 +51,31 @@
         const picture = H.element('div', '', 'fi-picture');
         root.append(picture);
         const dispose = [];
-        if (index === 0 || index === 2) {
-            if (index === 0) {
-                const block = H.element('div', '', 'fi-cake-annotation');
-                const cake = H.element('div', '', 'fi-cake-detail');
-                H.cake(cake, { slices: 8, left: 5 });
-                // Both targets sit at the edge, so neither arrow crosses the cake.
-                const edge = H.element('span', '', 'fi-cake-anchor fi-cake-anchor--edge');
-                const eaten = H.element('span', '', 'fi-cake-anchor fi-cake-anchor--eaten');
-                edge.setAttribute('aria-hidden', 'true');
-                eaten.setAttribute('aria-hidden', 'true');
-                cake.append(edge, eaten);
-                block.append(cake);
-                picture.append(block);
-                dispose.push(H.arrowNote(block, edge, 'This cake has been cut into 8 equal parts.', 'right'));
-                dispose.push(H.arrowNote(block, eaten, '3 slices have been eaten.', 'left'));
-                picture.append(H.element('p', screens[index].line));
-            } else H.cake(picture, { slices: 8, left: 5 });
-            if (index === 2) {
-                const block = H.element('div', '', 'fi-annotation');
-                const fraction = H.element('span', '', 'fi-fraction');
-                H.renderMath(fraction, '\\frac{\\htmlClass{fi-numerator}{3}}{\\htmlClass{fi-denominator}{8}}', '3/8');
-                const top = fraction.querySelector('.fi-numerator');
-                const bottom = fraction.querySelector('.fi-denominator');
-                block.append(fraction);
-                picture.append(block);
-                dispose.push(H.arrowNote(block, top, 'numerator', 'top'));
-                dispose.push(H.arrowNote(block, bottom, 'denominator', 'bottom'));
-            }
+        if (index === 0) {
+            const block = H.element('div', '', 'fi-cake-annotation');
+            const cake = H.element('div', '', 'fi-cake-detail');
+            H.cake(cake, { slices: 8, left: 5 });
+            // Both targets sit at the edge, so neither arrow crosses the cake.
+            const edge = H.element('span', '', 'fi-cake-anchor fi-cake-anchor--edge');
+            const eaten = H.element('span', '', 'fi-cake-anchor fi-cake-anchor--eaten');
+            edge.setAttribute('aria-hidden', 'true');
+            eaten.setAttribute('aria-hidden', 'true');
+            cake.append(edge, eaten);
+            block.append(cake);
+            picture.append(block);
+            dispose.push(H.arrowNote(block, edge, 'This cake has been cut into 8 equal parts.', 'right'));
+            dispose.push(H.arrowNote(block, eaten, '3 slices have been eaten.', 'left'));
+            picture.append(H.element('p', screens[index].line));
+        } else if (index === 2) {
+            const block = H.element('div', '', 'fi-annotation');
+            const fraction = H.element('span', '', 'fi-fraction');
+            H.renderMath(fraction, '\\frac{\\htmlClass{fi-numerator}{3}}{\\htmlClass{fi-denominator}{8}}', '3/8');
+            const top = fraction.querySelector('.fi-numerator');
+            const bottom = fraction.querySelector('.fi-denominator');
+            block.append(fraction);
+            picture.append(block);
+            dispose.push(H.arrowNote(block, top, 'numerator', 'top'));
+            dispose.push(H.arrowNote(block, bottom, 'denominator', 'bottom'));
         } else if (index === 1) {
             const pair = H.element('div', '', 'fi-cake-pair');
             const examples = [
