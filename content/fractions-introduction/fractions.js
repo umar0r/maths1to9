@@ -262,7 +262,7 @@
     const tryTitles = [
         'Fill 4/7 of the health bar.',
         'Put each fraction in the right box.',
-        'Change 19/8 into a mixed number.',
+        'Change 21/8 into a mixed number.',
         'Change 4 2/3 into an improper fraction.'
     ];
     const fractionCards = [
@@ -480,7 +480,7 @@
     }
 
     function gapAnswers(index) {
-        return index === 2 ? { whole: 2, remainder: 3, mixedWhole: 2, top: 3 } : { working: 14, top: 14 };
+        return index === 2 ? { whole: 2, remainder: 5, mixedWhole: 2, top: 5 } : { working: 14, top: 14 };
     }
 
     function markGaps(index, value) {
@@ -489,11 +489,11 @@
         const correct = lockedGroups.length === groups.length;
         let feedback;
         if (index === 2) {
-            const firstRight = gapNumber(value, 'whole') === 2 && gapNumber(value, 'remainder') === 3;
-            feedback = correct ? 'Yes, 19/8 = 2 3/8.'
-                : firstRight ? 'Use your first line: 2 is the whole number, and 3 goes on top.'
-                : gapNumber(value, 'whole') === 3 ? '3 pizzas need 24 slices. You only have 19.'
-                : 'How many 8s go into 19? How many are left over?';
+            const firstRight = gapNumber(value, 'whole') === 2 && gapNumber(value, 'remainder') === 5;
+            feedback = correct ? 'Yes, 21/8 = 2 5/8.'
+                : firstRight ? 'Use your first line: 2 is the whole number, and 5 goes on top.'
+                : gapNumber(value, 'whole') === 3 ? '3 wholes need 24 slices. You only have 21.'
+                : 'How many 8s go into 21? How many are left over?';
         } else {
             const working = gapNumber(value, 'working');
             feedback = correct ? 'Yes, 4 2/3 = 14/3.'
@@ -516,7 +516,7 @@
             mark: value => markGaps(index, value),
             answerText: value => groups.map(group => gapNumber(value, group)).join(', '),
             render(host, { value, editable, onChange }) {
-                if (index === 2) pizzas(host, { slices: 8, count: 3, left: 19 });
+                if (index === 2) pizzas(host, { slices: 8, count: 3, left: 21 });
                 const slots = [];
                 function gap(group, label) {
                     const node = element('span', '', 'fi-number-gap');
@@ -545,8 +545,8 @@
                 const first = element('div', '', 'fi-working-line');
                 const second = element('div', '', 'fi-working-line');
                 if (index === 2) {
-                    first.append(element('span', '19 ÷ 8 ='), gap('whole', 'Whole number'), element('span', 'remainder'), gap('remainder', 'Remainder'));
-                    second.append(element('span', '19/8 ='), gap('mixedWhole', 'Mixed whole number'), fractionGap('top', 'Mixed top number', 8));
+                    first.append(element('span', '21 ÷ 8 ='), gap('whole', 'Whole number'), element('span', 'remainder'), gap('remainder', 'Remainder'));
+                    second.append(element('span', '21/8 ='), gap('mixedWhole', 'Mixed whole number'), fractionGap('top', 'Mixed top number', 8));
                 } else {
                     first.append(element('span', '4 × 3 + 2 ='), gap('working', 'First answer'));
                     second.append(element('span', '4 2/3 ='), fractionGap('top', 'Improper top number', 3));

@@ -181,7 +181,7 @@
         const api = window.Maths1to9Lesson;
         api.gateSection('interactive');
         const section = await api.useSectionState('interactive', {
-            version: 4,
+            version: 5,
             initial: () => ({ screen: 0, index: 0, furthestScreen: 0, finished: false, cards: {} }),
             upgrade: () => null
         });
