@@ -30,8 +30,8 @@
             "line": "11/8 of a pizza is 1 whole pizza and 3/8 more: 1 3/8."
         },
         {
-            "title": "To change an improper fraction into a mixed number, divide the top number by the bottom number.",
-            "line": "11 slices make 2 whole pizzas with 3 slices left over."
+            "title": "Divide to change an improper fraction into a mixed number.",
+            "line": "Here are the 11 slices again. 8 slices make 1 whole, and 3 are left over."
         },
         {
             "title": "To change a mixed number into an improper fraction, times the whole number by the bottom number, then add the top number.",
@@ -97,17 +97,17 @@
             H.pulledSlices(picture, { slices: 8, pulled: 3 });
             dispose.push(...bigFraction(picture, 3, 8, 'The top number is smaller…', '…than the bottom number.'));
         } else {
-            const counts = [2, 2, 3, 4];
+            const counts = [2, 2, 2, 4];
             const slicesLeft = [11, 11, 11, 13];
-            // The two methods need more than one whole, so they keep quarters.
-            const slices = index < 6 ? 8 : 4;
-            const labels = index === 4 ? ['8 slices', '3 more slices'] : index === 5 ? ['1 whole pizza', '3/8'] : [];
-            H.pizzas(picture, { slices, count: counts[index - 4], left: slicesLeft[index - 4], labels, dashes: index !== 4 });
+            const slices = index < 7 ? 8 : 4;
+            const labels = index === 4 ? ['8 slices', '3 more slices'] : index === 5 ? ['1 whole pizza', '3/8']
+                : index === 6 ? ['1 whole', '3 left over'] : [];
+            H.pizzas(picture, { slices, count: counts[index - 4], left: slicesLeft[index - 4], labels, dashes: index === 5 || index === 7 });
             if (index === 4) dispose.push(...bigFraction(picture, 11, 8, 'You have 11 slices…', '…but one whole is only 8 slices.'));
             if (index === 5) caption(picture, '1 3/8');
             if (index === 6) {
-                caption(picture, '11 ÷ 4 = 2 remainder 3');
-                caption(picture, '11/4 = 2 3/4');
+                caption(picture, '11 ÷ 8 = 1 remainder 3');
+                caption(picture, '11/8 = 1 3/8');
             }
             if (index === 7) {
                 caption(picture, '3 × 4 + 1 = 13');
