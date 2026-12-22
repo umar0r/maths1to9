@@ -18,12 +18,12 @@
             "line": "You take 3 of the 8 pizza slices."
         },
         {
-            "title": "This is known as a proper fraction.",
-            "line": "It's less than one whole."
+            "title": "A proper fraction is less than one whole.",
+            "line": "All 8 slices (8/8) make 1 whole. Anything less than 8/8, like 3/8, is a proper fraction."
         },
         {
             "title": "An improper fraction is one whole or more.",
-            "line": "A proper fraction, like 3/8, is less than one whole. 11/8 is more than one whole, so it's improper."
+            "line": "Anything less than 8/8 is a proper fraction. 8/8 or more, like 11/8, is an improper fraction."
         },
         {
             "title": "A mixed number is a whole number and a fraction written together.",
