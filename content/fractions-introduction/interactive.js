@@ -11,7 +11,7 @@
         },
         {
             "title": "Every part must be the same size.",
-            "line": "1 of the 3 slices has been eaten from each cake."
+            "line": "3 of the 8 slices have been eaten from each cake."
         },
         {
             "title": "This is what the two numbers mean.",
@@ -23,11 +23,11 @@
         },
         {
             "title": "An improper fraction is one whole or more, so its top number is the same as its bottom number or bigger.",
-            "line": "7 quarter slices make 7/4 of a pizza."
+            "line": "11 slices make 11/8 of a pizza."
         },
         {
             "title": "A mixed number is a whole number and a fraction written together.",
-            "line": "7/4 of a pizza is 1 whole pizza and 3/4 more: 1 3/4."
+            "line": "11/8 of a pizza is 1 whole pizza and 3/8 more: 1 3/8."
         },
         {
             "title": "To change an improper fraction into a mixed number, divide the top number by the bottom number.",
@@ -83,24 +83,26 @@
         } else if (index === 1) {
             const pair = H.element('div', '', 'fi-cake-pair');
             const examples = [
-                { sliceSizes: [3, 2, 1], text: "✗ Not 1/3: the slices aren't the same size.", className: 'fi-cake-label--wrong' },
-                { sliceSizes: null, text: '✓ 1/3: all 3 slices are the same size.', className: 'fi-cake-label--right' }
+                { sliceSizes: [3, 1, 2, 3, 2, 1, 1, 1], text: "✗ Not 3/8: the slices aren't the same size.", className: 'fi-cake-label--wrong' },
+                { sliceSizes: null, text: '✓ 3/8: all 8 slices are the same size.', className: 'fi-cake-label--right' }
             ];
             for (const example of examples) {
                 const figure = H.element('figure');
-                H.cake(figure, { slices: 3, left: 2, sliceSizes: example.sliceSizes });
+                H.cake(figure, { slices: 8, left: 5, sliceSizes: example.sliceSizes });
                 figure.append(H.element('figcaption', example.text, example.className));
                 pair.append(figure);
             }
             picture.append(pair);
         } else {
             const counts = [1, 2, 2, 3, 4];
-            const slicesLeft = [3, 7, 7, 11, 13];
-            const labels = index === 4 ? ['4/4 = 1', ''] : index === 5 ? ['1 whole pizza', '3/4'] : [];
-            H.pizzas(picture, { slices: 4, count: counts[index - 3], left: slicesLeft[index - 3], labels });
-            if (index === 3) dispose.push(...bigFraction(picture, 3, 4, 'The top number is smaller…', '…than the bottom number.'));
-            if (index === 4) caption(picture, '7/4');
-            if (index === 5) caption(picture, '1 3/4');
+            const slicesLeft = [3, 11, 11, 11, 13];
+            // The two methods need more than one whole, so they keep quarters.
+            const slices = index < 6 ? 8 : 4;
+            const labels = index === 4 ? ['8/8 = 1', ''] : index === 5 ? ['1 whole pizza', '3/8'] : [];
+            H.pizzas(picture, { slices, count: counts[index - 3], left: slicesLeft[index - 3], labels });
+            if (index === 3) dispose.push(...bigFraction(picture, 3, 8, 'The top number is smaller…', '…than the bottom number.'));
+            if (index === 4) caption(picture, '11/8');
+            if (index === 5) caption(picture, '1 3/8');
             if (index === 6) {
                 caption(picture, '11 ÷ 4 = 2 remainder 3');
                 caption(picture, '11/4 = 2 3/4');
