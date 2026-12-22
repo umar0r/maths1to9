@@ -17,10 +17,6 @@
             "title": "The top number counts the parts you're talking about. The bottom number counts the equal parts in the whole."
         },
         {
-            "title": "The shaded parts don't have to be next to each other.",
-            "line": "5 out of the 32 (5/32) triangles are shaded."
-        },
-        {
             "title": "A proper fraction is less than one whole, so its top number is smaller than its bottom number.",
             "line": "3 out of the 4 (3/4) pizza slices are left."
         },
@@ -89,23 +85,19 @@
                 pair.append(figure);
             }
             picture.append(pair);
-        } else if (index === 3) {
-            // No two shaded triangles share an edge or a corner.
-            H.squareShape(picture, { cut: 'triangles', parts: 32, shaded: [0, 6, 17, 22, 28] });
-            caption(picture, '5/32');
         } else {
             const counts = [1, 2, 2, 3, 4];
             const slicesLeft = [3, 7, 7, 11, 13];
-            const labels = index === 5 ? ['4/4 = 1', ''] : index === 6 ? ['1 whole pizza', '3/4'] : [];
-            H.pizzas(picture, { slices: 4, count: counts[index - 4], left: slicesLeft[index - 4], labels });
-            if (index === 4) caption(picture, '3/4');
-            if (index === 5) caption(picture, '7/4');
-            if (index === 6) caption(picture, '1 3/4');
-            if (index === 7) {
+            const labels = index === 4 ? ['4/4 = 1', ''] : index === 5 ? ['1 whole pizza', '3/4'] : [];
+            H.pizzas(picture, { slices: 4, count: counts[index - 3], left: slicesLeft[index - 3], labels });
+            if (index === 3) caption(picture, '3/4');
+            if (index === 4) caption(picture, '7/4');
+            if (index === 5) caption(picture, '1 3/4');
+            if (index === 6) {
                 caption(picture, '11 ÷ 4 = 2 remainder 3');
                 caption(picture, '11/4 = 2 3/4');
             }
-            if (index === 8) {
+            if (index === 7) {
                 caption(picture, '3 × 4 + 1 = 13');
                 caption(picture, '3 1/4 = 13/4');
             }
@@ -119,7 +111,7 @@
         document.getElementById('lesson-section-explanation').append(root);
         api.gateSection('explanation');
         const section = await api.useSectionState('learn', {
-            version: 3,
+            version: 4,
             initial: () => ({ screen: 0, furthestScreen: 0, finished: false }),
             upgrade: () => null
         });

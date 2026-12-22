@@ -159,14 +159,6 @@
             shapes.push([[2, 2], [102, 2], [102, 202], [2, 202]]);
             shapes.push([[102, 2], [202, 2], [202, 202 / 3], [102, 202 / 3]]);
             shapes.push([[102, 202 / 3], [202, 202 / 3], [202, 202], [102, 202]]);
-        } else if (cut === 'triangles') {
-            for (let row = 0; row < 4; row++) {
-                for (let col = 0; col < 4; col++) {
-                    const x = 2 + col * 50, y = 2 + row * 50;
-                    shapes.push([[x, y], [x + 50, y], [x + 50, y + 50]]);
-                    shapes.push([[x, y], [x + 50, y + 50], [x, y + 50]]);
-                }
-            }
         } else {
             for (let part = 0; part < parts; part++) {
                 const start = 2 + part * 200 / parts;
