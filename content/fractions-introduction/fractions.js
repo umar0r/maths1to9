@@ -99,13 +99,11 @@
 
     const RIM = '#f9a8d4';
     const FILLING = '#f5c97a';
-    // Slices picked out from a whole pizza.
-    const PICKED = '#f0897a';
 
     // Every cake and pizza is drawn here, so they all share one style: soft
     // yellow slices, a pink rim, thin dark lines, and dashes for slices
     // that have gone.
-    function roundFood(svg, { x, y, radius, sizes, isLeft, picked = 0, start = -Math.PI / 2 }) {
+    function roundFood(svg, { x, y, radius, sizes, isLeft, dashes = true, start = -Math.PI / 2 }) {
         const total = sizes.reduce((sum, size) => sum + size, 0);
         const rimWidth = radius / 16;
         const point = (turn, distance) => `${x + distance * Math.cos(turn)} ${y + distance * Math.sin(turn)}`;
@@ -121,10 +119,10 @@
         });
         const draw = (d, attributes) => svg.append(svgNode('path', { d, fill: 'none', ...attributes }));
         // Dashes go down first, so a slice that is left keeps a solid edge.
-        for (const slice of slices) if (!slice.left) draw(slice.outline, { class: 'fi-gone' });
-        for (const [index, slice] of slices.entries()) {
+        if (dashes) for (const slice of slices) if (!slice.left) draw(slice.outline, { class: 'fi-gone' });
+        for (const slice of slices) {
             if (!slice.left) continue;
-            draw(slice.outline, { fill: index < picked ? PICKED : FILLING });
+            draw(slice.outline, { fill: FILLING });
             draw(slice.rim, { stroke: RIM, 'stroke-width': rimWidth });
         }
         for (const slice of slices) if (slice.left) draw(slice.outline, { class: 'fi-outline' });
@@ -140,19 +138,15 @@
         return svg;
     }
 
-    // `picked` colours the first slices of the first pizza differently.
-    function pizzas(host, { slices, count, left, picked = 0, labels = [] }) {
+    function pizzas(host, { slices, count, left, labels = [] }) {
         const row = element('div', '', 'fi-pizzas');
         for (let pizza = 0; pizza < count; pizza++) {
             const figure = element('figure');
             const remaining = Math.max(0, Math.min(slices, left - pizza * slices));
-            const pickedHere = pizza === 0 ? picked : 0;
-            const svg = pictureSvg(204, 204, pickedHere
-                ? `Pizza cut into ${slices} equal slices. ${pickedHere} of them are a different colour.`
-                : `Pizza ${pizza + 1}: ${remaining} of ${slices} equal slices left.`);
+            const svg = pictureSvg(204, 204, `Pizza ${pizza + 1}: ${remaining} of ${slices} equal slices left.`);
             roundFood(svg, {
                 x: 102, y: 102, radius: 96, sizes: Array(slices).fill(1),
-                isLeft: index => index < remaining, picked: pickedHere
+                isLeft: index => index < remaining
             });
             figure.append(svg);
             if (labels[pizza]) figure.append(element('figcaption', labels[pizza]));
@@ -160,6 +154,20 @@
         }
         host.append(row);
         return row;
+    }
+
+    // One cake with some slices pulled a little way out, up and to the left.
+    function pulledSlices(host, { slices, pulled }) {
+        const svg = pictureSvg(232, 232,
+            `Cake cut into ${slices} equal slices. ${pulled} of the slices are pulled out a little.`, 'fi-pulled-slices');
+        const sizes = Array(slices).fill(1);
+        // The middle of the pulled slices points to the top left.
+        const start = -3 * Math.PI / 4 - pulled * Math.PI / slices;
+        const shared = { radius: 96, sizes, dashes: false, start };
+        roundFood(svg, { ...shared, x: 130, y: 130, isLeft: index => index >= pulled });
+        roundFood(svg, { ...shared, x: 112, y: 112, isLeft: index => index < pulled });
+        host.append(svg);
+        return svg;
     }
 
     // One pizza with some slices moved, at the same size, onto a plate beside it.
@@ -569,7 +577,7 @@
         return index === 0 ? healthWidget() : index === 1 ? sortWidget() : gapWidget(index);
     }
 
-    const helpers = { element, engineText, renderMath, healthBar, cake, pizzas, pizzaAndPlate, squareShape, arrowNote, tryTitles,
+    const helpers = { element, engineText, renderMath, healthBar, cake, pizzas, pulledSlices, pizzaAndPlate, squareShape, arrowNote, tryTitles,
         fractionCards, fractionKinds, markHealth, markSort, placeSort, gapNumber, markGaps, guidedWidget };
     if (typeof module === 'object' && module.exports) module.exports = helpers;
     if (typeof window !== 'undefined') window.FractionsIntroduction = helpers;

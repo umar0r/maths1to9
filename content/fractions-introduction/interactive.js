@@ -94,7 +94,7 @@
             }
             picture.append(pair);
         } else if (index === 3) {
-            H.pizzas(picture, { slices: 8, count: 1, left: 8, picked: 3 });
+            H.pulledSlices(picture, { slices: 8, pulled: 3 });
             dispose.push(...bigFraction(picture, 3, 8, 'The top number is smaller…', '…than the bottom number.'));
         } else {
             const counts = [2, 2, 3, 4];

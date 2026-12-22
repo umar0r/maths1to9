@@ -12,6 +12,7 @@
 .fi-pizzas { display: flex; justify-content: center; align-items: flex-start; gap: .6rem; width: min(100%, 36rem); margin: 1.5rem auto; }
 .fi-pizzas figure { flex: 0 1 14rem; min-width: 0; margin: 0; }
 .fi-pizzas figcaption { margin-top: .5rem; text-align: center; }
+.fi-pulled-slices { width: min(100%, 16rem); margin-inline: auto; }
 .fi-pizza-plate { width: min(100%, 33rem); margin-inline: auto; }
 .fi-cake, .fi-square { width: min(100%, 14rem); margin-inline: auto; }
 
